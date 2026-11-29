@@ -1050,12 +1050,40 @@
             transition: transform 240ms ease;
         }
 
-        .popular-badge,
-        .online-badge {
+        .game-card-badges {
+            position: absolute;
+            inset: 10px 10px auto;
+            z-index: 3;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .game-card-notes,
+        .game-card-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .game-card-status {
+            align-items: flex-end;
+        }
+
+        .popular-badge {
             position: absolute;
             top: 10px;
             left: 10px;
             z-index: 3;
+        }
+
+        .popular-badge,
+        .online-badge,
+        .device-badge,
+        .feature-badge,
+        .new-badge {
             min-height: 27px;
             padding: 4px 9px;
             display: inline-flex;
@@ -1068,7 +1096,7 @@
             box-shadow: 0 5px 11px rgba(20, 47, 73, 0.24);
             font-size: 10px;
             font-weight: 1000;
-            line-height: 1;
+            line-height: 1.2;
             white-space: nowrap;
         }
 
@@ -1096,25 +1124,16 @@
             background: #2457a7;
         }
 
-        .device-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 3;
-            min-height: 27px;
-            padding: 4px 9px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+        .device-badge,
+        .feature-badge {
+            max-width: 100%;
             color: #fff;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .device-badge {
             background: rgba(5, 40, 58, 0.9);
-            border: 2px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 5px 11px rgba(20, 47, 73, 0.24);
-            font-size: 10px;
-            font-weight: 1000;
-            line-height: 1;
-            white-space: nowrap;
         }
 
         .device-badge::before {
@@ -1124,43 +1143,12 @@
         }
 
         .feature-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 3;
-            min-height: 27px;
-            padding: 4px 9px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            color: #fff;
             background: rgba(75, 52, 119, 0.92);
-            border: 2px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 5px 11px rgba(20, 47, 73, 0.24);
-            font-size: 10px;
-            font-weight: 1000;
-            line-height: 1;
-            white-space: nowrap;
         }
 
         .new-badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 3;
-            min-height: 27px;
-            padding: 4px 9px;
-            display: inline-flex;
-            align-items: center;
             color: #fff;
             background: var(--coral);
-            border: 2px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 5px 11px rgba(20, 47, 73, 0.24);
-            font-size: 10px;
-            font-weight: 1000;
-            line-height: 1;
         }
 
         .open-hint {
@@ -1936,45 +1924,28 @@
                 font-size: 22px;
             }
 
-            .popular-badge,
-            .online-badge {
+            .game-card-badges {
+                inset: 9px 9px auto;
+            }
+
+            .popular-badge {
                 top: 9px;
                 left: 9px;
-                min-height: 25px;
-                padding: 4px 8px;
-                font-size: 9px;
             }
 
-            .popular-badge::before {
-                font-size: 9px;
-            }
-
-            .device-badge {
-                top: 9px;
-                right: 9px;
-                min-height: 25px;
-                padding: 4px 8px;
-                font-size: 9px;
-            }
-
-            .device-badge::before {
-                font-size: 9px;
-            }
-
+            .popular-badge,
+            .online-badge,
+            .device-badge,
             .feature-badge,
             .new-badge {
-                top: 9px;
                 min-height: 25px;
                 padding: 4px 8px;
                 font-size: 9px;
             }
 
-            .feature-badge {
-                right: 9px;
-            }
-
-            .new-badge {
-                left: 9px;
+            .popular-badge::before,
+            .device-badge::before {
+                font-size: 9px;
             }
 
             .creator {
@@ -2269,7 +2240,7 @@
         </div>
     </dialog>
 
-    <script src="data/games.generated.js?v=20261125"></script>
+    <script src="data/games.generated.js?v=20261129"></script>
     <script>
         const games = (window.GAME_DATA ?? [])
             .filter((game) => game.published)
@@ -2386,6 +2357,19 @@
             return isRecentlyPublished(game) ? '<span class="new-badge">NEW</span>' : "";
         }
 
+        function gameCardBadgesMarkup(game) {
+            const notes = deviceBadgeMarkup(game.deviceNote) + featureBadgeMarkup(game.featureNote);
+            const status = newBadgeMarkup(game) + onlineBadgeMarkup(game);
+            if (!notes && !status) return "";
+
+            return `
+                <span class="game-card-badges">
+                    <span class="game-card-notes">${notes}</span>
+                    <span class="game-card-status">${status}</span>
+                </span>
+            `;
+        }
+
         function renderQuickGames() {
             const mobileOnly = mobileQuickQuery.matches;
             const quickGames = mobileOnly
@@ -2458,11 +2442,8 @@
                         data-open-game="${game.slug}"
                         aria-label="${game.title}の せつめいを みる"
                     >
-                        ${onlineBadgeMarkup(game)}
-                        ${newBadgeMarkup(game)}
-                        ${deviceBadgeMarkup(game.deviceNote)}
-                        ${featureBadgeMarkup(game.featureNote)}
                         <span class="game-visual">
+                            ${gameCardBadgesMarkup(game)}
                             <img
                                 class="game-screen"
                                 src="${game.titleImage}"

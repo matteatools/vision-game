@@ -614,7 +614,6 @@ window.GAME_DATA = [
       "robot-factory"
     ],
     "sitemap": true,
-    "featureNote": "100しゅるい",
     "seo": {
       "playTitle": "せかいどうぶつえん｜めとあたまのゲームパーク",
       "playDescription": "五×五の文字盤から上下左右につながる動物の名前を見つけ、百種類の仲間を集める無料Webゲームです。",
@@ -734,7 +733,7 @@ window.GAME_DATA = [
       "color-ghosts"
     ],
     "sitemap": true,
-    "featureNote": "正解なし・36タイプ",
+    "featureNote": "せいかくしんだんあそび",
     "seo": {
       "playTitle": "めんタルしんだん｜めとあたまのゲームパーク",
       "playDescription": "十二の場面で自分に近い行動を選び、三十六種類のめんキャラから結果を見る無料の診断ゲームです。",
@@ -774,7 +773,6 @@ window.GAME_DATA = [
       "total-ten"
     ],
     "sitemap": true,
-    "featureNote": "全50ステージ",
     "seo": {
       "playTitle": "せいれいおくり｜めとあたまのゲームパーク",
       "playDescription": "ランタンのせいれいを移して同じ仲間をそろえ、空へ送る順番を考える無料のWebパズルゲームです。",
@@ -819,7 +817,6 @@ window.GAME_DATA = [
       "post-office"
     ],
     "sitemap": true,
-    "featureNote": "○△で推理",
     "seo": {
       "playTitle": "ペコのひみつのおべんとう｜めとあたまのゲームパーク",
       "playDescription": "○と△のヒントとこれまでの記録を比べ、三つのおかずと場所を推理する無料のWebゲームです。",
@@ -859,7 +856,6 @@ window.GAME_DATA = [
       "number-bubbles"
     ],
     "sitemap": true,
-    "featureNote": "3コース・4つの遊び方",
     "newDescription": "けいさんカードあそびをデジタルで",
     "seo": {
       "playTitle": "かめせんにんのけいさんあそび｜めとあたまのゲームパーク",
@@ -904,7 +900,7 @@ window.GAME_DATA = [
       "alien-search"
     ],
     "sitemap": true,
-    "featureNote": "ひらがな・カタカナ",
+    "deviceNote": "タブレット・タッチペンがおすすめ",
     "newDescription": "よくみて、おぼえてひらがなとカタカナを書こう。",
     "seo": {
       "playTitle": "つるせんにんの しょどうきょうしつ｜めとあたまのゲームパーク",
@@ -947,7 +943,6 @@ window.GAME_DATA = [
     "sitemap": true,
     "onlineOrder": 7,
     "onlineLabel": "きょうりょく",
-    "featureNote": "5コース・ヒーローバトル",
     "newDescription": "あんざんパワーでモンスターをたおせ！",
     "seo": {
       "playTitle": "あんざんヒーロー｜めとあたまのゲームパーク",
