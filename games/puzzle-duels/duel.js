@@ -63,19 +63,20 @@ export function createDuel(adapter) {
     for(let seat=0;seat<2;seat++){const node=$('duel-score'+seat);node.textContent=(seat===s.seat?'あなた':'あいて')+' '+state['score'+seat]+'点';node.className=seat===s.seat?'duel-mine':'';}
     $('duel-clock').textContent=elapsed<0?'あと '+Math.ceil(-elapsed/1000):'あと '+Math.max(0,Math.ceil((duration-elapsed)/1000))+'秒';
     if(elapsed>=duration||s.data.forfeit!=null){adapter.lock(true);finish(s);return;}
-    const ready=elapsed>=0&&time>=state.since+(game==='post'?500:650);
+    const visibleAt=Math.max(start(s),state.since+(game==='post'?500:650));
+    const ready=time>=visibleAt;
     const question=s.data.questions[state.round];
     if(ready&&question&&s.painted!==state.round){s.painted=state.round;adapter.question(JSON.parse(question.board),state.round);}
     const locked=!ready||!s.connected||s.pending||time<state['last'+s.seat]+700;
     adapter.lock(locked);
-    adapter.clock?.(Math.ceil((duration-Math.max(0,elapsed))/1000),Math.max(0,Math.ceil((Math.max(start(s),state.since)+s.data.level-time)/1000)));
-    if(time>=s.feedbackUntil)message(!s.connected?'通信を確認しています…':s.data.online?.[1-s.seat]===false?'相手の接続を待っています。':elapsed<0?'もうすぐスタート！':adapter.instruction);
-    if(game==='post'&&ready&&s.connected&&!s.pending&&time>=Math.max(start(s),state.since)+s.data.level)answer('',true);
+    adapter.clock?.(Math.ceil((duration-Math.max(0,elapsed))/1000),Math.max(0,Math.ceil((visibleAt+s.data.level-time)/1000)));
+    if(time>=s.feedbackUntil)message(!ready&&elapsed>=0?'つぎの問題を準備しています…':!s.connected?'通信を確認しています…':s.data.online?.[1-s.seat]===false?'相手の接続を待っています。':elapsed<0?'もうすぐスタート！':adapter.instruction);
+    if(game==='post'&&ready&&s.connected&&!s.pending&&time>=visibleAt+s.data.level)answer('',true);
   }
   async function answer(value,tick=false){
     const s=session;if(!s||s.pending||!s.connected||!s.data.guest)return;
     const time=now(s),state=s.data.state,round=state.round,q=s.data.questions[round];
-    if(time<start(s)||time>=start(s)+duration||time<state.since+(game==='post'?500:650)||(!tick&&time<state['last'+s.seat]+700)||!q)return;
+    if((!tick&&s.painted!==round)||time<start(s)||time>=start(s)+duration||time<state.since+(game==='post'?500:650)||(!tick&&time<state['last'+s.seat]+700)||!q)return;
     s.pending=true;adapter.lock(true);
     try{
       const reply=await runTransaction(child(s.room,'state'),old=>{

@@ -13,10 +13,18 @@ export function makeQuestions(game,level,ids=[]) {
       // leave at the next delivery, whether or not a player collected them.
       const counts={};rows.flat().forEach(c=>{if(c)counts[c]=(counts[c]||0)+1;});
       rows=rows.map(row=>row.map(c=>counts[c]===5?null:c)).slice(0,4);
-      const color=COLORS[Math.floor(Math.random()*COLORS.length)];
-      const remaining=rows.flat().filter(c=>c===color).length;
-      const amount=remaining<5 && Math.random()<.55?5-remaining:1+Math.floor(Math.random()*5);
-      rows.unshift(Array.from({length:amount},()=>color));
+      const remaining={};rows.flat().forEach(c=>{if(c)remaining[c]=(remaining[c]||0)+1;});
+      // Build five across deliveries, never deliver an instant five-letter row.
+      const candidates=COLORS.filter(c=>remaining[c]>=2&&remaining[c]<=4);
+      let incoming;
+      if(candidates.length&&Math.random()<.45){
+        const target=candidates[Math.floor(Math.random()*candidates.length)];
+        incoming=Array(5-remaining[target]).fill(target);
+      }else{
+        const pool=shuffle([...COLORS]),amount=1+Math.floor(Math.random()*3);
+        incoming=Array.from({length:amount},(_,i)=>Math.random()<.65?pool[0]:pool[i]);
+      }
+      rows.unshift(incoming);
       const totals={};rows.flat().forEach(c=>{if(c)totals[c]=(totals[c]||0)+1;});
       questions[index]={board:JSON.stringify(rows),answer:Object.values(totals).includes(5)?'yes':'none'};
     }
