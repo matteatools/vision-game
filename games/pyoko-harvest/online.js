@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import { getDatabase, ref, child, get, set, onValue, onDisconnect, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
-import { MATCH_MS, COUNTDOWN_MS, makeSchedule, tally } from './match.js';
+import { MATCH_MS, COUNTDOWN_MS, CLAIM_GRACE_MS, makeSchedule, tally } from './match.js';
 
 const $ = id => document.getElementById(id);
 const dialog = $('harvest-room');
@@ -61,7 +61,7 @@ async function enter(create, resume) {
         code=String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0');
         room=ref(db,'harvestRooms/'+code);
         try {
-          await set(room,{created:serverTimestamp(),size,schedule,host:{uid,token}});
+          await set(room,{created:serverTimestamp(),size,schedule,grace:CLAIM_GRACE_MS,host:{uid,token}});
           seat=0;break;
         } catch(e){if(!/permission/i.test(e.code))throw e;}
       }
@@ -74,7 +74,7 @@ async function enter(create, resume) {
     const data=(await get(room)).val();
     if(data?.[seat===0?'host':'guest']?.uid!==uid || data?.[seat===0?'host':'guest']?.token!==token)
       throw Error('この部屋には入り直せません。新しい部屋に入ってね。');
-    s=session={room,uid,token,seat,code,data,offset:0,connected:false,stops:[],timer:null,pending:null,finished:false,shown:false,finalizing:false};
+    s=session={room,uid,token,seat,code,data,offset:0,connected:false,stops:[],timer:null,pending:new Set(),finished:false,shown:false,finalizing:false};
     save(s);
     $('harvest-entry').hidden=true;
     $('harvest-number').textContent='部屋番号 '+code;
@@ -107,7 +107,7 @@ async function enter(create, resume) {
   }finally{entering=false;$('harvest-entry').disabled=false;}
 }
 function finish(s) {
-  if(s.finalizing || !s.connected)return;
+  if(s.finalizing || !s.connected || s.pending.size)return;
   s.finalizing=true;
   get(s.room).then(snap=>{
     if(session!==s)return;
@@ -136,20 +136,21 @@ function render(s) {
   const elapsed=now(s)-startTime(s);
   if(data.forfeit!=null||elapsed>=MATCH_MS){
     window.harvestBoard.frame({scores:tally(data.schedule,data.claims),seat:s.seat,left:0,event:null,locked:true,countdown:0,message:'結果を確認しています…'});
-    finish(s);return;
+    if(data.forfeit!=null||elapsed>=MATCH_MS+(data.grace||0)+100)finish(s);return;
   }
   const active=Object.entries(data.schedule).find(([,e])=>e.at<=elapsed&&elapsed<e.until);
-  const event=active&&!data.claims?.[active[0]]?{...active[1],id:active[0]}:null;
+  const event=active&&!data.claims?.[active[0]]&&!s.pending.has(active[0])?{...active[1],id:active[0]}:null;
   const message=!s.connected?'通信を確認しています…':data.online?.[1-s.seat]===false?'相手の接続を待っています。':elapsed<0?'もうすぐスタート！':'おやさいは 早い者勝ち！';
   window.harvestBoard.frame({scores:tally(data.schedule,data.claims),seat:s.seat,left:Math.ceil((MATCH_MS-Math.max(0,elapsed))/1000),event,
-    locked:!s.connected||s.pending!==null||elapsed<0,countdown:elapsed<0?Math.ceil(-elapsed/1000):0,message});
+    locked:!s.connected||elapsed<0,countdown:elapsed<0?Math.ceil(-elapsed/1000):0,message});
 }
 export async function hit(index,id) {
   const s=session;
-  if(!s||s.pending!==null||!s.connected)return;
+  if(!s||s.finished||s.pending.has(id)||!s.connected)return;
   const event=s.data.schedule[id],elapsed=now(s)-startTime(s);
   if(!event||event.hole!==index||elapsed<event.at||elapsed>=event.until||elapsed>=MATCH_MS||s.data.claims?.[id])return;
-  s.pending=id;
+  s.pending.add(id);
+  window.harvestBoard.feedback('タッチ！ 確認中…',false);
   render(s);
   try {
     const result = await runTransaction(child(s.room,'claims/'+id), current =>
@@ -163,7 +164,7 @@ export async function hit(index,id) {
       if(/permission/i.test(e.code))window.harvestBoard.feedback('あと一歩！',false);
       else showMessage('送信を確認しています…');
     }
-  }finally{if(session===s){s.pending=null;render(s);}}
+  }finally{if(session===s){s.pending.delete(id);render(s);}}
 }
 export async function leave() {
   if(entering)return;

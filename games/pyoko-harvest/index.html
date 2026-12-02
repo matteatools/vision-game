@@ -1451,7 +1451,14 @@
                     friend.alt = "";
                     friend.draggable = false;
                     hole.appendChild(friend);
-                    hole.addEventListener("click", () => handleHole(index));
+                    hole.addEventListener("pointerdown", event => {
+                        if (state.runMode === "online" && event.isPrimary && event.button === 0) handleHole(index);
+                    });
+                    hole.addEventListener("click", event => {
+                        // Pointer input is handled on contact; retain keyboard activation.
+                        if (state.runMode === "online" && event.detail > 0) return;
+                        handleHole(index);
+                    });
                     elements.grid.appendChild(hole);
                 }
             }

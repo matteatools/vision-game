@@ -1,10 +1,11 @@
 export const MATCH_MS = 30000;
 export const COUNTDOWN_MS = 3000;
+export const CLAIM_GRACE_MS = 300;
 export const TYPES = ['carrot', 'pumpkin', 'sweetpotato', 'rabbit'];
 
 export function makeSchedule(size) {
   const schedule = {};
-  const base = {4:1100,9:900,16:760}[size];
+  const base = {4:1500,9:1300,16:1150}[size];
   if (!base) throw Error('畑を選んでください。');
   let previousHole = -1;
   let previousRabbit = false;
@@ -15,7 +16,8 @@ export function makeSchedule(size) {
     const type = rabbit ? 'rabbit' : TYPES[Math.floor(Math.random()*3)];
     let hole = Math.floor(Math.random()*(size-1));
     if (hole >= previousHole && previousHole >= 0) hole++;
-    const duration = Math.min(at >= 20000 ? Math.round(base*0.8) : base, MATCH_MS-at);
+    if(MATCH_MS-at<1000)break;
+    const duration = Math.min(at >= 20000 ? Math.max(1000,Math.round(base*0.8)) : base, MATCH_MS-at);
     schedule[index++] = { at, until:at+duration, hole, type };
     at += duration + (rabbit ? 260 : 120);
     previousHole = hole;
