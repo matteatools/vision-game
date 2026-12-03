@@ -65,19 +65,23 @@ export function createDuel(adapter) {
     if(elapsed>=duration||s.data.forfeit!=null){adapter.lock(true);finish(s);return;}
     const visibleAt=Math.max(start(s),state.since+(game==='post'?500:650));
     const ready=time>=visibleAt;
+    const answerWindow=game==='post'?Math.max(1200,s.data.level===1000?1500:s.data.level):s.data.level;
+    if(game==='post'&&!ready&&s.waitingRound!==state.round){s.waitingRound=state.round;adapter.wait?.();}
     const question=s.data.questions[state.round];
-    if(ready&&question&&s.painted!==state.round){s.painted=state.round;adapter.question(JSON.parse(question.board),state.round);}
+    if(ready&&question&&s.painted!==state.round&&!(game==='post'&&s.pending)){s.painted=state.round;adapter.question(JSON.parse(question.board),state.round);}
     const locked=!ready||!s.connected||s.pending||time<state['last'+s.seat]+700;
     adapter.lock(locked);
-    adapter.clock?.(Math.ceil((duration-Math.max(0,elapsed))/1000),Math.max(0,Math.ceil((visibleAt+s.data.level-time)/1000)));
+    adapter.clock?.(Math.ceil((duration-Math.max(0,elapsed))/1000),Math.max(0,Math.ceil((visibleAt+answerWindow-time)/1000)));
     if(time>=s.feedbackUntil)message(!ready&&elapsed>=0?'つぎの問題を準備しています…':!s.connected?'通信を確認しています…':s.data.online?.[1-s.seat]===false?'相手の接続を待っています。':elapsed<0?'もうすぐスタート！':adapter.instruction);
-    if(game==='post'&&ready&&s.connected&&!s.pending&&time>=visibleAt+s.data.level)answer('',true);
+    if(game==='post'&&ready&&s.connected&&!s.pending&&time>=visibleAt+answerWindow)answer('',true);
   }
   async function answer(value,tick=false){
     const s=session;if(!s||s.pending||!s.connected||!s.data.guest)return;
     const time=now(s),state=s.data.state,round=state.round,q=s.data.questions[round];
     if((!tick&&s.painted!==round)||time<start(s)||time>=start(s)+duration||time<state.since+(game==='post'?500:650)||(!tick&&time<state['last'+s.seat]+700)||!q)return;
     s.pending=true;adapter.lock(true);
+    if(game==='post'&&tick){adapter.wait?.();s.painted=-1;s.feedbackUntil=now(s)+700;message('つぎのてがみを確認しています…');}
+    if(game==='post'&&!tick){s.feedbackUntil=now(s)+700;message('ふえを受け付けたよ！ 確認中…');adapter.tap?.();}
     try{
       const reply=await runTransaction(child(s.room,'state'),old=>{
         if(old?.round!==round)return;

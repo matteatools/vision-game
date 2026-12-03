@@ -3267,9 +3267,11 @@
                 question(rows) {
                     clearBoard();
                     rows.forEach((row, r) => row.forEach((color, c) => {
-                        if (color) createMail(color, r, c, r === 0);
+                        if (color) createMail(color, r, c, false);
                     }));
                 },
+                wait() { clearBoard(); },
+                tap() { initAudio(); playWhistle(); },
                 lock(value) { onlineLocked = value; elements.whistles.forEach(b => b.disabled = value); },
                 score(value) { elements.delivered.textContent = value; },
                 clock(left, next) { elements.workTime.textContent = left; elements.timerNumber.textContent = next; },
@@ -3285,10 +3287,15 @@
                     elements.whistles.forEach(b => b.disabled = false); goTitle();
                 }
             };
+            elements.whistles.forEach(button => button.addEventListener("pointerdown", event => {
+                if (mode !== "online" || !event.isPrimary || event.button !== 0) return;
+                event.stopImmediatePropagation();
+                if (!onlineLocked) onlineAnswer("yes");
+            }, true));
             elements.whistles.forEach(button => button.addEventListener("click", event => {
                 if (mode !== "online") return;
                 event.stopImmediatePropagation();
-                if (!onlineLocked) onlineAnswer("yes");
+                if (!onlineLocked && event.detail === 0) onlineAnswer("yes");
             }, true));
             document.addEventListener("keydown", event => {
                 if (mode !== "online" || event.code !== "Space") return;
