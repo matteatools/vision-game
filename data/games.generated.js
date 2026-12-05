@@ -623,7 +623,7 @@ window.GAME_DATA = [
   },
   {
     "slug": "kemono-karate",
-    "title": "けもの空手 一手入魂！",
+    "title": "けものからて",
     "published": true,
     "publishedAt": "2026-08-25",
     "href": "games/kemono-karate/",
@@ -656,9 +656,9 @@ window.GAME_DATA = [
     "onlineLabel": "たいせん",
     "featureNote": "2人で心理戦",
     "seo": {
-      "playTitle": "けもの空手 一手入魂！｜めとあたまのゲームパーク",
+      "playTitle": "けものからて｜めとあたまのゲームパーク",
       "playDescription": "ためる・まもる・はなつの三手から相手の考えを読み、先に三本を取る二人対戦・一人対戦対応の無料Webゲームです。",
-      "guideTitle": "けもの空手 一手入魂！｜相手の考えを読む心理戦ゲーム",
+      "guideTitle": "けものからて｜相手の考えを読む心理戦ゲーム",
       "guideDescription": "ためる・まもる・はなつの関係と気合いを使い、相手の次の一手を考えて対戦するゲームの遊び方を紹介します。"
     }
   },
@@ -999,7 +999,7 @@ window.GAME_DATA = [
   },
   {
     "slug": "classroom-werewolf",
-    "title": "教室人狼（きょうしつじんろう）",
+    "title": "きょうしつじんろう",
     "published": true,
     "publishedAt": "2026-12-05",
     "href": "games/classroom-werewolf/",
@@ -1032,10 +1032,10 @@ window.GAME_DATA = [
     "featureNote": "中学年以上おすすめ",
     "newDescription": "はなしあいと とうひょうで おおかみを みつけよう。",
     "seo": {
-      "playTitle": "教室人狼｜めとあたまのゲームパーク",
+      "playTitle": "きょうしつじんろう｜めとあたまのゲームパーク",
       "playDescription": "4〜10人で顔を合わせて話し合い、端末で投票する人狼ゲームです。一人用の「放課後の教室」も遊べます。",
-      "guideTitle": "教室人狼の遊び方｜話し合いと投票のゲーム",
-      "guideDescription": "教室人狼の部屋の作り方や投票のしかたと、一人用「放課後の教室」の遊び方を紹介します。"
+      "guideTitle": "きょうしつじんろうの遊び方｜話し合いと投票のゲーム",
+      "guideDescription": "きょうしつじんろうの部屋の作り方や投票のしかたと、一人用「放課後の教室」の遊び方を紹介します。"
     }
   }
 ];
