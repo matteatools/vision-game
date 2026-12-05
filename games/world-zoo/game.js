@@ -26,11 +26,11 @@
   ];
 
   const PRACTICE_STAGES = [
-    { id: "bear", title: "① みちを なぞろう", message: "ひかっている『く → ま』を なぞって、ゆびを はなそう。", showName: true, showPath: true, hints: 0 },
-    { id: "fox", title: "② なまえから さがそう", message: "つぎは『きつね』。みちは じぶんで みつけよう。", showName: true, showPath: false, hints: 0 },
-    { id: "mouse", title: "③ なまえを かくして さがそう", message: "まだ みつけていない どうぶつなら、どれを みつけても せいかいだよ。", showName: false, showPath: false, hints: 0, acceptAny: true },
-    { id: "hamster", title: "④ せきぞうヒントを つかおう", message: "『ヒント』を 1かい おして、せきぞうを みよう。そのあと、まだ みつけていない どうぶつを さがそう。", showName: false, showPath: false, hints: 1, acceptAny: true },
-    { id: "wolf", title: "⑤ さいしょの もじヒント", message: "『ヒント』を 2かい おして、さいしょの もじまで みよう。さいごの どうぶつを さがそう。", showName: false, showPath: false, hints: 2, acceptAny: true },
+    { id: "bear", message: "『く → ま』を なぞって、ゆびを はなそう。", showName: true, showPath: true, hints: 0 },
+    { id: "fox", message: "つぎは『きつね』を なぞろう。", showName: true, showPath: false, hints: 0 },
+    { id: "mouse", message: "まだ みつけていない どうぶつを さがそう。", showName: false, showPath: false, hints: 0, acceptAny: true },
+    { id: "hamster", message: "『ヒント』を おして、せきぞうの どうぶつを さがそう。", showName: false, showPath: false, hints: 1, acceptAny: true },
+    { id: "wolf", message: "『ヒント』を 2かい おすと、さいしょの もじも わかるよ。", showName: false, showPath: false, hints: 2, acceptAny: true },
   ];
   const PRACTICE_ANIMAL_IDS = PRACTICE_STAGES.map((stage) => stage.id);
   function createDefaultSave() {
@@ -75,7 +75,7 @@
   }
   function wantsBgm() {
       return bgmOn && !document.hidden && Boolean(game) &&
-          !modalRoot.querySelector("#game-roster-title") &&
+          !modalRoot.querySelector("#game-roster-title, #title-settings-heading") &&
           ((currentView === "practice" && !practiceBgmComplete) ||
           (currentView === "game" &&
           (game.foundTargetIds.size < game.targets.length || game.searchAfterClear)));
@@ -261,26 +261,27 @@
   function renderTitle() {
     app.innerHTML = `
       <section class="screen title-screen" aria-labelledby="title-heading">
-        <img class="title-art" src="assets/ui/title-world-zoo-v3.webp" alt="">
-        <div class="title-scrim" aria-hidden="true"></div>
-        <div class="title-progress" aria-label="ふっかつした どうぶつ ${save.revived.length}ひき、ぜんぶで ${ROSTER_SIZE}ひき">
-          <span>ふっかつ</span><strong>${save.revived.length} / ${ROSTER_SIZE}</strong>
-        </div>
-        <div class="title-logo">
-          <p>もじで いのちを もどす</p>
-          <div class="title-emblem">
-            <img class="title-logo-art" src="assets/ui/title-logo-illustrated-v2.webp" alt="">
-            <h1 class="visually-hidden" id="title-heading">せかいどうぶつえん</h1>
+        <div class="title-scene">
+          <img class="title-art" src="assets/ui/title-world-zoo-v3.webp" alt="">
+          <div class="title-scrim" aria-hidden="true"></div>
+          <div class="title-logo">
+            <div class="title-emblem">
+              <img class="title-logo-art" src="assets/ui/title-logo-illustrated-v2.webp" alt="">
+              <h1 class="visually-hidden" id="title-heading">せかいどうぶつえん</h1>
+            </div>
           </div>
         </div>
-        <nav class="title-menu" aria-label="メニュー">
-          <button class="title-button title-practice-button" id="practiceButton" type="button">れんしゅう</button>
-          <button class="title-button title-start-button" id="startButton" type="button">スタート</button>
-          <button class="title-list-button" id="zooButton" type="button">どうぶつリスト <span>${save.revived.length} / ${ROSTER_SIZE}</span></button>
-          <button class="title-park-link" id="parkButton" type="button">← ゲームパークへ もどる</button>
-          ${soundToggleButton("title-sound-toggle")}
-          <p class="bgm-credit">BGM：<a href="https://otologic.jp/free/bgm/other01.html" target="_blank" rel="noopener noreferrer">OtoLogic「妖精の森2」</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
-        </nav>
+        <div class="title-controls">
+          <nav class="title-menu" aria-label="メニュー">
+            <button class="title-button title-practice-button" id="practiceButton" type="button">れんしゅう</button>
+            <button class="title-button title-start-button" id="startButton" type="button">スタート</button>
+            <button class="title-list-button" id="zooButton" type="button">どうぶつリスト <span aria-label="ふっかつした どうぶつ ${save.revived.length}ひき、ぜんぶで ${ROSTER_SIZE}ひき">${save.revived.length} / ${ROSTER_SIZE}</span></button>
+          </nav>
+          <div class="title-utilities">
+            <button id="parkButton" type="button">← ゲームパークへ</button>
+            <button id="titleSettingsButton" type="button" aria-haspopup="dialog">おと・クレジット</button>
+          </div>
+        </div>
       </section>`;
     document.getElementById("startButton").addEventListener("click", () => {
       ensureAudio();
@@ -290,6 +291,57 @@
     document.getElementById("practiceButton").addEventListener("click", startPractice);
     document.getElementById("zooButton").addEventListener("click", () => setView("zoo"));
     document.getElementById("parkButton").addEventListener("click", returnToGamePark);
+    document.getElementById("titleSettingsButton").addEventListener("click", showTitleSettings);
+  }
+
+  function showTitleSettings() {
+    const playing = currentView === "practice" || currentView === "game";
+    openModal(`
+      <div class="panel modal-card title-settings" role="dialog" aria-modal="true" aria-labelledby="title-settings-heading">
+        <h2 id="title-settings-heading">${playing ? "メニュー" : "おとの せってい"}</h2>
+        <label class="title-audio-option"><span>おんがく</span><input id="titleMusic" type="checkbox" ${bgmOn ? "checked" : ""}></label>
+        <label class="title-audio-option"><span>こうかおん</span><input id="titleEffects" type="checkbox" ${save.sound ? "checked" : ""}></label>
+        <details class="title-credits">
+          <summary>音源クレジット</summary>
+          <p>BGM：<a href="https://otologic.jp/free/bgm/other01.html" target="_blank" rel="noopener noreferrer">OtoLogic「妖精の森2」</a><br>
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><br>
+          音源の編集なし（音量調整・繰り返し再生）。</p>
+        </details>
+        ${playing ? '<button class="ghost-button" id="settingsQuit" type="button">あそぶのを やめる</button>' : ""}
+        <button class="ghost-button modal-close" type="button">とじる</button>
+      </div>`, { onClose: () => { app.inert = false; } });
+    app.inert = true;
+    document.getElementById("titleMusic").focus();
+    document.getElementById("settingsQuit")?.addEventListener("click", () => {
+      closeModal();
+      confirmQuit();
+    });
+    document.getElementById("titleMusic").addEventListener("change", (event) => {
+      bgmOn = event.target.checked;
+      try { localStorage.setItem(BGM_KEY, String(bgmOn)); } catch {}
+      renderBgmButton();
+      syncBgm();
+    });
+    document.getElementById("titleEffects").addEventListener("change", (event) => {
+      save.sound = event.target.checked;
+      if (save.sound) { ensureAudio(); playSound("hint"); }
+      writeSave();
+    });
+    // Keep keyboard navigation inside this dialog, including expanded credits.
+    modalRoot.querySelector(".title-settings").addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const controls = [...event.currentTarget.querySelectorAll("input, summary, a, button")]
+        .filter((element) => element.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   function renderStory() {
@@ -452,6 +504,7 @@
       foundTargetIds: new Set(),
       foundSecretIds: new Set(),
       foundPaths: [],
+      discoveries: [],
       selected: [],
       selecting: false,
       activePointer: null,
@@ -483,6 +536,7 @@
       foundTargetIds: new Set(),
       foundSecretIds: new Set(),
       foundPaths: [],
+      discoveries: [],
       selected: [],
       selecting: false,
       activePointer: null,
@@ -513,74 +567,96 @@
     const info = practice ? practiceInfo() : null;
     const gameTablets = practice ? [] : tabletsForArea(game.areaId);
     const gameArea = practice ? null : rosterAreaById(game.areaId);
-    const remaining = practice ? PRACTICE_STAGES.length - game.practiceStage : game.targets.length - game.foundTargetIds.size;
-    const title = practice ? info.title : game.tablet.title;
-    const message = practice ? info.message : game.searchAfterClear ? "ひみつの どうぶつが いるかも？ いつでも つぎへ すすめるよ。" : "うえ・した・ひだり・みぎへ、つながった もじを なぞろう。";
-    const displayWord = practice && info.showName ? practiceAnimal().name : "なにが みつかるかな？";
+    const remaining = practice ? 0 : game.targets.length - game.foundTargetIds.size;
+    const complete = !practice && remaining === 0;
+    const title = practice ? `れんしゅう ${game.practiceStage + 1} / ${PRACTICE_STAGES.length}` : `だい${game.tablet.number}せきばん`;
+    const message = practice ? info.message : complete ? "ぜんぶ みつけた！" : "どうぶつの なまえを なぞろう。";
+    const displayWord = practice && info.showName ? practiceAnimal().name : "";
 
     app.innerHTML = `
-      <section class="screen game-screen${practice ? " practice-game-screen" : ""}" ${practice ? "" : `data-area="${game.areaId}"`} aria-labelledby="game-title">
-        ${practice ? `<div class="practice-banner">れんしゅう ${game.practiceStage + 1} / ${PRACTICE_STAGES.length}</div>` : ""}
-        <div class="game-layout">
-          <aside class="panel game-side${!practice && game.foundTargetIds.size === game.targets.length ? " is-complete" : ""}">
-            <span class="game-kicker">${practice ? "なぞりかたを おぼえよう" : `だい${game.tablet.number}せきばん`}</span>
-            ${practice
-              ? `<h1 class="screen-title" id="game-title">${title}</h1>`
-              : `<h1 class="visually-hidden" id="game-title">だい${game.tablet.number}せきばん</h1>`}
-            <div class="game-mogutan">
-              <img src="${MOGUTAN_IMAGE}" alt="こうこがくしゃの モグタン">
-              <p class="game-message game-mogutan-speech"><strong>モグタン</strong><br><span id="gameMessage">${message}</span></p>
-            </div>
-            <div class="remaining-badge" id="remainingBadge">${practice ? `あと ${remaining}ステップ` : `あと ${remaining}びき`}</div>
-            <div class="current-word" id="currentWord" aria-label="いま なぞっている もじ">${displayWord}</div>
-            <div class="hint-preview" id="hintPreview" aria-live="polite"></div>
-            <div class="game-actions${practice ? "" : " has-roster"}">
-              <button class="primary-button" id="hintButton" type="button" ${practice && info.hints === 0 ? "disabled" : ""}>ヒント</button>
-              ${practice ? "" : '<button class="secondary-button" id="gameRosterButton" type="button" aria-label="でてくる どうぶつを みる">なにがいる？</button>'}
-              <button class="ghost-button" id="quitButton" type="button">やめる</button>
-              ${soundToggleButton()}
-            </div>
-            ${practice ? "" : `
-              <div class="clear-actions ${game.foundTargetIds.size === game.targets.length ? "visible" : ""}" id="clearActions">
-                <button class="primary-button" id="nextTabletButton" type="button">${game.tablet.number === gameTablets.length ? `${areaPlaceName(gameArea)}を かんせいさせる` : "つぎの せきばん"}</button>
-                <button class="secondary-button" id="keepSearchingButton" type="button">まだ さがす</button>
-              </div>`}
-          </aside>
-          <div class="panel board-panel">
-            <div class="board-frame" id="boardFrame">
+      <section class="screen play-screen${complete ? " is-complete" : ""}" aria-labelledby="game-title">
+        <header class="play-header">
+          <h1 id="game-title">${title}</h1>
+          ${practice ? "" : `<span class="play-remaining" id="remainingBadge">${complete ? "クリア！" : `あと ${remaining}びき`}</span>`}
+          <button class="play-menu-button" id="playMenuButton" type="button" aria-haspopup="dialog">メニュー</button>
+        </header>
+        <div class="play-layout">
+          <div class="play-instruction">
+            ${practice ? `<img src="${MOGUTAN_IMAGE}" alt="モグタン">` : ""}
+            <p id="gameMessage">${message}</p>
+          </div>
+          <div class="play-board">
+            <div class="play-word" id="currentWord" aria-label="いま なぞっている もじ">${displayWord}</div>
+            <div class="play-board-frame" id="boardFrame">
               <div class="board" id="board" aria-label="5かける5の もじの せきばん">
                 <svg class="path-layer" id="pathLayer" aria-hidden="true"></svg>
                 ${game.board.grid.flatMap((row, rowIndex) => row.map((letter, colIndex) => `<div class="letter-cell" role="button" tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" aria-label="${letter}">${letter}</div>`)).join("")}
               </div>
             </div>
           </div>
+          <div class="play-help">
+            <div class="play-hint" id="hintPreview" aria-live="polite"></div>
+            <div class="play-actions">
+              ${!practice || info.hints > 0 ? '<button class="primary-button" id="hintButton" type="button">ヒント</button>' : ""}
+              ${practice ? "" : '<button class="ghost-button" id="gameRosterButton" type="button">どうぶつリスト</button>'}
+            </div>
+            ${practice ? "" : `
+              <div class="play-clear-actions" id="clearActions">
+                <button class="primary-button" id="nextTabletButton" type="button">${game.tablet.number === gameTablets.length ? `${areaPlaceName(gameArea)}を かんせいさせる` : "つぎの せきばん"}</button>
+                <button class="ghost-button" id="keepSearchingButton" type="button">まだ さがす</button>
+              </div>`}
+            <div class="play-discoveries" id="foundAnimals" hidden></div>
+            <p class="play-feedback" id="gameFeedback" role="status"></p>
+          </div>
         </div>
       </section>`;
 
     bindBoard();
-    document.getElementById("hintButton").addEventListener("click", useHint);
+    document.getElementById("hintButton")?.addEventListener("click", useHint);
     document.getElementById("gameRosterButton")?.addEventListener("click", showGameRoster);
-    document.getElementById("quitButton").addEventListener("click", confirmQuit);
+    document.getElementById("playMenuButton").addEventListener("click", showTitleSettings);
     document.getElementById("nextTabletButton")?.addEventListener("click", goNextTablet);
     document.getElementById("keepSearchingButton")?.addEventListener("click", keepSearching);
     updateBoardClasses();
+    renderFoundAnimals(practice ? game.discoveries.at(-1) : null);
     window.requestAnimationFrame(drawPaths);
   }
 
   function bindBoard() {
     const board = document.getElementById("board");
+    const owner = game;
+    let geometry;
+    let lastPoint;
+    const ownsPointer = (event) => game === owner && owner.selecting && event.pointerId === owner.activePointer;
+    const move = (event) => {
+      const point = { x: event.clientX, y: event.clientY };
+      const next = Core.tracePointerPath(owner.selected, lastPoint, point, geometry);
+      lastPoint = point;
+      if (next.length === owner.selected.length && next.every((cell, index) => Core.sameCell(cell, owner.selected[index]))) return;
+      if (next.length > owner.selected.length) playSound("add");
+      owner.selected = next;
+      updateBoardClasses();
+      updateCurrentWord();
+      drawPaths();
+    };
+    board.addEventListener("pointerdown", (event) => {
+      if (game !== owner || selectionLocked || modalRoot.firstChild || owner.selecting || !event.isPrimary || event.button !== 0) return;
+      const rect = board.getBoundingClientRect();
+      geometry = { left: rect.left, top: rect.top, width: rect.width, height: rect.height, gap: parseFloat(getComputedStyle(board).columnGap) || 0 };
+      lastPoint = { x: event.clientX, y: event.clientY };
+      const cell = Core.pointerCell(lastPoint, geometry);
+      if (!cell) return;
+      ensureAudio();
+      event.preventDefault();
+      owner.selecting = true;
+      owner.activePointer = event.pointerId;
+      owner.selected = [];
+      setGameFeedback("");
+      board.setPointerCapture?.(event.pointerId);
+      addSelectedCell(cell.row, cell.col);
+      playSound("start");
+    });
     board.querySelectorAll(".letter-cell").forEach((cell) => {
-      cell.addEventListener("pointerdown", (event) => {
-        if (selectionLocked || modalRoot.firstChild) return;
-        ensureAudio();
-        event.preventDefault();
-        game.selecting = true;
-        game.activePointer = event.pointerId;
-        game.selected = [];
-        board.setPointerCapture?.(event.pointerId);
-        addSelectedCell(Number(cell.dataset.row), Number(cell.dataset.col));
-        playSound("start");
-      });
       cell.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -589,22 +665,29 @@
       });
     });
     board.addEventListener("pointermove", (event) => {
-      if (!game.selecting || event.pointerId !== game.activePointer) return;
+      if (!ownsPointer(event)) return;
       event.preventDefault();
-      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".letter-cell");
-      if (target && board.contains(target)) addSelectedCell(Number(target.dataset.row), Number(target.dataset.col));
+      const samples = event.getCoalescedEvents?.() || [];
+      samples.forEach(move);
+      move(event);
     });
-    board.addEventListener("pointerup", finishPointerSelection);
-    board.addEventListener("pointercancel", cancelSelection);
-    board.addEventListener("lostpointercapture", () => {
-      if (game?.selecting) finishSelection();
+    board.addEventListener("pointerup", (event) => {
+      if (!ownsPointer(event)) return;
+      event.preventDefault();
+      move(event);
+      finishSelection();
+      if (board.hasPointerCapture?.(event.pointerId)) board.releasePointerCapture(event.pointerId);
     });
+    ["pointercancel", "lostpointercapture"].forEach((type) => board.addEventListener(type, (event) => {
+      if (ownsPointer(event)) cancelSelection();
+    }));
   }
 
   function handleKeyboardCell(row, col) {
-    if (selectionLocked) return;
+    if (selectionLocked || modalRoot.firstChild) return;
     if (!game.selected.length) {
       game.selected = [];
+      setGameFeedback("");
       addSelectedCell(row, col);
       showToast("つぎの もじを えらぼう。おなじ もじで かくてい！");
       return;
@@ -612,12 +695,6 @@
     const last = game.selected[game.selected.length - 1];
     if (last.row === row && last.col === col) finishSelection();
     else addSelectedCell(row, col);
-  }
-
-  function finishPointerSelection(event) {
-    if (!game?.selecting || event.pointerId !== game.activePointer) return;
-    event.preventDefault();
-    finishSelection();
   }
 
   function addSelectedCell(row, col) {
@@ -684,6 +761,7 @@
         return;
       }
       game.foundTargetIds.add(animal.id);
+      game.discoveries.push(animal.id);
       syncBgm();
       game.foundPaths.push(path);
       updateBoardClasses();
@@ -700,6 +778,7 @@
       return;
     }
     game.foundSecretIds.add(animal.id);
+    game.discoveries.push(animal.id);
     game.foundPaths.push(path);
     updateBoardClasses();
     drawPaths();
@@ -717,37 +796,40 @@
     }
     if (game.foundPracticeIds.has(answer.id)) {
       const message = `『${answer.name}』は みつけたね。ほかには いない？`;
-      const speech = document.getElementById("gameMessage");
-      if (speech) speech.textContent = message;
-      showToast(message);
-      announce(message);
+      setGameFeedback(message);
       return;
     }
     if (!info.acceptAny && answer.id !== expected.id) {
-      showToast(`${answer.name}も いるね！ まずは『${expected.name}』を なぞろう。`);
+      setGameFeedback(`${answer.name}も いるね！ まずは『${expected.name}』を なぞろう。`);
       return;
     }
     if (game.practiceHintLevel < info.hints) {
       const message = info.hints === 1
         ? "まず『ヒント』を 1かい おして、せきぞうを みてみよう！"
         : "『ヒント』を もういちど おして、さいしょの もじも みてみよう！";
-      const speech = document.getElementById("gameMessage");
-      if (speech) speech.textContent = message;
-      showToast(message);
-      announce(message);
+      setGameFeedback(message);
       return;
     }
     game.foundPracticeIds.add(answer.id);
+    game.discoveries.push(answer.id);
     game.foundPaths.push(path);
     playSound("correct");
     if (game.practiceStage === PRACTICE_STAGES.length - 1) {
+      updateBoardClasses();
+      drawPaths();
+      renderFoundAnimals(answer.id);
       await showPracticeComplete();
       return;
     }
     game.practiceStage += 1;
     game.practiceHintLevel = 0;
-    showToast("できた！ つぎへ すすもう");
     renderGame();
+    announce("できた！ " + practiceInfo().message);
+  }
+
+  function setGameFeedback(message) {
+    const node = document.getElementById("gameFeedback");
+    if (node) node.textContent = message;
   }
 
   function showWrong(message = "ちがうみたい。もういちど さがそう！") {
@@ -756,9 +838,7 @@
     frame?.classList.remove("wrong");
     void frame?.offsetWidth;
     frame?.classList.add("wrong");
-    const messageNode = document.getElementById("gameMessage");
-    if (messageNode) messageNode.textContent = message;
-    announce(message);
+    setGameFeedback(message);
   }
 
   async function revealAnimal(animal, secret, answerName = "") {
@@ -769,19 +849,45 @@
     if (!save.seenRevival.includes(animal.id)) save.seenRevival.push(animal.id);
     writeSave();
     playSound(secret ? "secret" : "correct");
+    if (!newlyRevived || seenBefore) {
+      renderFoundAnimals(animal.id, `${animal.name}に また あえた！`);
+      return;
+    }
     selectionLocked = true;
-    await showRevivalModal(animal, { secret, quick: !newlyRevived || seenBefore, answerName });
+    await showRevivalModal(animal, { secret, answerName });
     selectionLocked = false;
+    renderFoundAnimals(animal.id);
+  }
+
+  function renderFoundAnimals(highlightId = null, message = "") {
+    const container = document.getElementById("foundAnimals");
+    if (!container || !game) return;
+    container.hidden = !game.discoveries.length;
+    container.innerHTML = `<p class="discovery-caption" role="status">${message || "みつけた なかま"}</p>
+      <ul class="discovery-list" aria-label="この せきばんで みつけた どうぶつ">${game.discoveries.map((id) => {
+        const animal = animalById(id);
+        const secret = game.foundSecretIds.has(id);
+        return `<li class="discovery-animal${id === highlightId ? " is-new" : ""}" title="${animal.name}${secret ? "（ひみつ）" : ""}"><img src="${animal.color}" alt="${animal.name}${secret ? "（ひみつの どうぶつ）" : ""}">${secret ? '<span aria-hidden="true">✦</span>' : ""}</li>`;
+      }).join("")}</ul>`;
+    const list = container.querySelector("ul");
+    list.scrollLeft = list.scrollWidth;
+    if (message) {
+      announce(message);
+      const caption = container.querySelector("p");
+      window.setTimeout(() => { if (caption.isConnected) caption.textContent = "みつけた なかま"; }, 1400);
+    }
   }
 
   function updateGameProgress() {
     if (!game || game.mode !== "game") return;
     const remaining = game.targets.length - game.foundTargetIds.size;
     const badge = document.getElementById("remainingBadge");
-    if (badge) badge.textContent = `あと ${remaining}びき`;
+    if (badge) badge.textContent = remaining ? `あと ${remaining}びき` : "クリア！";
     if (remaining > 0) {
-      const message = document.getElementById("gameMessage");
-      if (message) message.textContent = "みつけた！ ほかの なまえも さがそう。";
+      const preview = document.getElementById("hintPreview");
+      if (preview) { preview.classList.remove("visible"); preview.innerHTML = ""; }
+      game.hintLevel = 0;
+      game.hintIndex = 0;
       return;
     }
     const progress = areaProgress(game.areaId);
@@ -796,8 +902,9 @@
       hintPreview.classList.remove("visible");
       hintPreview.innerHTML = "";
     }
-    const clearActions = document.getElementById("clearActions");
-    clearActions?.classList.add("visible");
+    document.querySelector(".play-screen")?.classList.add("is-complete");
+    document.getElementById("currentWord").textContent = "";
+    setGameFeedback("");
     const message = document.getElementById("gameMessage");
     if (message) message.textContent = "ぜんぶみつけた！";
     announce("ぜんぶみつけた！");
@@ -817,11 +924,11 @@
     if (!unfound.length) return;
     const animal = unfound[game.hintIndex % unfound.length];
     if (game.hintLevel === 0) {
-      showHintPreview(animal, "この せきぞうの どうぶつを さがそう。", true);
+      showHintPreview(animal, "この どうぶつを さがそう。", true);
       game.hintLevel = 1;
     } else {
       const start = game.board.paths[animal.name][0];
-      showHintPreview(animal, `さいしょの もじは『${animal.name[0]}』だよ。`, false);
+      showHintPreview(animal, `さいしょは『${animal.name[0]}』`, false);
       flashStartCell(start);
       game.hintLevel = 0;
       game.hintIndex = (game.hintIndex + 1) % Math.max(1, unfound.length);
@@ -835,13 +942,13 @@
     if (!info.hints) return;
     if (game.practiceHintLevel === 0) {
       game.practiceHintLevel = 1;
-      showHintPreview(animal, "この せきぞうの どうぶつを さがそう。", true);
+      showHintPreview(animal, "この どうぶつを さがそう。", true);
     } else if (info.hints >= 2 && game.practiceHintLevel === 1) {
       game.practiceHintLevel = 2;
-      showHintPreview(animal, `さいしょの もじは『${animal.name[0]}』だよ。`, false);
+      showHintPreview(animal, `さいしょは『${animal.name[0]}』`, false);
       flashStartCell(game.board.paths[animal.name][0]);
     } else {
-      showToast("ヒントは もう でているよ！");
+      setGameFeedback("ヒントを みながら なぞろう。");
     }
     playSound("hint");
   }
@@ -850,7 +957,7 @@
     const preview = document.getElementById("hintPreview");
     if (!preview) return;
     preview.classList.add("visible");
-    preview.innerHTML = `${showStone ? `<img src="${animal.stone}" alt="${animal.name}の せきぞう">` : `<div class="tablet-number">${animal.name[0]}</div>`}<p>${text}</p>`;
+    preview.innerHTML = `<img src="${animal.stone}" alt="どうぶつの せきぞう"><p>${showStone ? "" : `<strong class="play-hint-letter">${animal.name[0]}</strong>`}${text}</p>`;
     announce(text);
   }
 
@@ -867,7 +974,7 @@
     const word = game.selected.map((cell) => game.board.grid[cell.row][cell.col]).join("");
     if (word) node.textContent = word;
     else if (game.mode === "practice" && practiceInfo().showName) node.textContent = practiceAnimal().name;
-    else node.textContent = "なにが みつかるかな？";
+    else node.textContent = "";
   }
 
   function updateBoardClasses() {
@@ -911,9 +1018,8 @@
     game.searchAfterClear = true;
     syncBgm();
     const message = document.getElementById("gameMessage");
-    if (message) message.textContent = "ひみつの どうぶつが いるかも？ いつでも つぎへ すすめるよ。";
-    document.getElementById("keepSearchingButton").disabled = true;
-    showToast("ひみつの どうぶつが いるかも？");
+    if (message) message.textContent = "ひみつの どうぶつを さがそう。";
+    document.getElementById("keepSearchingButton").hidden = true;
   }
 
   function goNextTablet() {
@@ -949,7 +1055,7 @@
     openModal(`
       <div class="panel game-roster-modal" role="dialog" aria-modal="true" aria-labelledby="game-roster-title">
         <header class="game-roster-modal-header">
-          <div><p class="eyebrow">せかいどうぶつえんの 100リスト</p><h2 id="game-roster-title">でてくる どうぶつ</h2><p>この 100しゅるいの なまえが せいかいになるよ。いまの せきばんの こたえだけを みせる リストでは ないよ。</p></div>
+          <div><h2 id="game-roster-title">どうぶつリスト</h2><p>ゲームぜんたいの 100しゅるい</p></div>
           <button class="ghost-button modal-close" type="button">とじる</button>
         </header>
         <div class="game-roster-areas">
@@ -1139,11 +1245,9 @@
 
   function showRevivalModal(animal, options) {
     return new Promise((resolve) => {
-      const { secret, quick, answerName = "" } = options;
-      const title = quick ? `${animal.name}に また あえた！` : `${animal.name}が よみがえった！`;
-      const stage = quick
-        ? `<div class="revival-stage"><img class="color-form" style="opacity:1;animation:none;transform:none" src="${animal.color}" alt="${animal.name}"></div>`
-        : `<div class="revival-stage"><img class="stone-form" src="${animal.stone}" alt="${animal.name}の せきぞう"><img class="color-form" src="${animal.color}" alt=""></div>`;
+      const { secret, answerName = "" } = options;
+      const title = `${animal.name}が よみがえった！`;
+      const stage = `<div class="revival-stage"><img class="stone-form" src="${animal.stone}" alt="${animal.name}の せきぞう"><img class="color-form" src="${animal.color}" alt=""></div>`;
       openModal(`
         <div class="panel modal-card revival-modal-card" role="dialog" aria-modal="true" aria-labelledby="revival-title">
           ${secret ? '<div class="secret-label">✦ ひみつの どうぶつを みつけた！</div>' : ""}
@@ -1154,10 +1258,8 @@
           <button class="primary-button" id="revivalClose" type="button">つづける</button>
         </div>`, { closeOnBackdrop: false, onClose: resolve });
       const button = document.getElementById("revivalClose");
-      if (!quick) {
-        button.disabled = true;
-        window.setTimeout(() => { button.disabled = false; button.focus(); playSound("revive"); }, 1250);
-      }
+      button.disabled = true;
+      window.setTimeout(() => { if (button.isConnected) { button.disabled = false; button.focus(); playSound("revive"); } }, 1250);
       button.addEventListener("click", () => closeModal());
     });
   }
@@ -1171,7 +1273,7 @@
         <div class="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="practice-complete-title">
           <div class="story-symbol" aria-hidden="true">🎓</div>
           <h2 id="practice-complete-title">れんしゅう かんりょう！</h2>
-          <p>つながった もじを なぞる ほうほうと、2しゅるいの ヒントを おぼえたよ。れんしゅうの どうぶつは きろくには ふえません。</p>
+          <p>ほんばんで どうぶつを あつめよう！</p>
           <div class="button-row"><button class="primary-button" id="practiceStartGame" type="button">ほんばんを はじめる</button><button class="ghost-button" id="practiceToTitle" type="button">タイトルへ</button></div>
         </div>`, { closeOnBackdrop: false, onClose: resolve });
       document.getElementById("practiceStartGame").addEventListener("click", () => { selectionLocked = false; closeModal(false); navigateToArea(FIRST_AREA_ID); resolve(); });
@@ -1197,8 +1299,8 @@
     const callback = modalRoot._onClose;
     modalRoot.innerHTML = "";
     modalRoot._onClose = null;
-    if (restoreFocus) lastFocus?.focus?.();
     if (typeof callback === "function") callback();
+    if (restoreFocus) lastFocus?.focus?.();
     syncBgm();
   }
 
@@ -1292,9 +1394,11 @@
   });
 
   window.addEventListener("resize", () => {
+    if (game?.selecting) cancelSelection();
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(drawPaths, 80);
   });
+  window.addEventListener("scroll", () => { if (game?.selecting) cancelSelection(); }, { passive: true });
 
   window.addEventListener("error", (event) => {
     console.error("せかいどうぶつえんで エラーが おきました。", event.error || event.message);
