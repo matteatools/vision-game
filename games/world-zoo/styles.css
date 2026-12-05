@@ -1434,7 +1434,29 @@ button.habitat-animal.back-row:disabled { transform: translateY(7%) scale(0.86) 
 }
 
 .area-scene-modal-header .eyebrow { margin-bottom: 2px; }
+.area-scene-modal-header .modal-close { flex: none; white-space: nowrap; }
 .zoo-habitat-scene { height: auto; aspect-ratio: 16 / 9; }
+
+.scene-viewer { min-width: 0; }
+.scene-viewport { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 20px; }
+.scene-view-controls { display: none; }
+.completion-scene-copy .eyebrow { color: var(--cream); }
+
+@media (orientation: portrait) and (max-width: 680px) {
+  body[data-view="completion"] #app { padding: 12px 8px; }
+  .scene-viewer .habitat-scene { width: max(100%, calc(clamp(300px, 52svh, 520px) * 16 / 9)); max-width: none; border-radius: 16px; }
+  .scene-viewer.is-overview .habitat-scene { width: 100%; }
+  .scene-view-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px; }
+  .scene-pan-hint { font-size: 0.75rem; color: var(--cream); }
+  .area-scene-modal .scene-pan-hint { color: var(--ink); }
+  .scene-size-button { min-height: 44px; padding: 6px 10px; font-size: 0.8rem; white-space: nowrap; }
+  .scene-viewer.is-overview .scene-pan-hint { visibility: hidden; }
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+  .scene-viewer .habitat-scene { width: min(100%, calc((100svh - 100px) * 16 / 9)); }
+  .area-scene-modal .habitat-scene { width: min(100%, calc((100svh - 125px) * 16 / 9)); }
+}
 
 .completion-screen {
   display: grid;
@@ -1459,40 +1481,22 @@ button.habitat-animal.back-row:disabled { transform: translateY(7%) scale(0.86) 
 .completion-habitat-scene .habitat-animal-layer { top: 30%; }
 
 .completion-scene-copy {
-  position: absolute;
-  z-index: 4;
-  top: 9px;
-  left: 50%;
-  width: min(600px, calc(100% - 22px));
-  padding: 7px 16px 9px;
-  border: 2px solid rgba(255, 250, 224, 0.92);
-  border-radius: 20px;
-  background: rgba(255, 253, 238, 0.9);
-  box-shadow: 0 7px 20px rgba(20, 38, 28, 0.18);
-  backdrop-filter: blur(5px);
-  transform: translateX(-50%);
-  transition: opacity 0.28s ease, visibility 0.28s ease, transform 0.28s ease;
-}
-
-.completion-scene-copy.is-hidden {
-  visibility: hidden;
-  opacity: 0;
-  transform: translate(-50%, -8px);
-  pointer-events: none;
+  margin-bottom: 10px;
+  color: var(--cream);
 }
 
 .completion-scene-copy .eyebrow { margin-bottom: 3px; }
 
 .completion-screen h1 {
   margin: 0;
-  color: var(--forest-900);
-  font-size: clamp(1.55rem, 3.5vw, 2.5rem);
+  color: var(--cream);
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
   line-height: 1.08;
   overflow-wrap: normal;
   text-wrap: balance;
 }
 
-.completion-screen h1 span { display: block; white-space: nowrap; }
+.completion-screen h1 span { display: inline-block; }
 
 .completion-mogutan-badge {
   position: absolute;

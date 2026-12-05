@@ -74,11 +74,10 @@
       });
   }
   function wantsBgm() {
-      return bgmOn && !document.hidden && Boolean(game) &&
+      return bgmOn && !document.hidden &&
           !modalRoot.querySelector("#game-roster-title, #title-settings-heading") &&
-          ((currentView === "practice" && !practiceBgmComplete) ||
-          (currentView === "game" &&
-          (game.foundTargetIds.size < game.targets.length || game.searchAfterClear)));
+          ((currentView === "practice" && Boolean(game) && !practiceBgmComplete) ||
+          (currentView === "game" && Boolean(game)) || currentView === "completion");
   }
   function stopBgm() {
       bgmAttempt += 1;
@@ -147,9 +146,26 @@
 
   function renderHabitatScene(area, animals, options = {}) {
     const { className = "" } = options;
-    return `<figure class="habitat-scene ${className}">
-      <img class="habitat-scene-image" src="${area.scene}" alt="${area.title}の どうぶつたちが くらす いちまいえ">
-    </figure>`;
+    return `<div class="scene-viewer">
+      <div class="scene-viewport" tabindex="0" role="region" aria-label="${area.title}の いちまいえ。おおきい ときは よこに スクロールできます">
+        <figure class="habitat-scene ${className}">
+          <img class="habitat-scene-image" src="${area.scene}" alt="${area.title}の どうぶつたちが くらす いちまいえ" draggable="false">
+        </figure>
+      </div>
+      <div class="scene-view-controls"><span class="scene-pan-hint">← よこに なぞって みよう →</span><button class="ghost-button scene-size-button" type="button">ぜんたいを みる</button></div>
+    </div>`;
+  }
+
+  function bindSceneViewers(root) {
+    root.querySelectorAll(".scene-viewer").forEach((viewer) => {
+      const viewport = viewer.querySelector(".scene-viewport");
+      const button = viewer.querySelector(".scene-size-button");
+      button.addEventListener("click", () => {
+        const overview = viewer.classList.toggle("is-overview");
+        button.textContent = overview ? "おおきく みる" : "ぜんたいを みる";
+        viewport.scrollLeft = 0;
+      });
+    });
   }
 
   function initialSelectedTablet(areaId) {
@@ -1159,6 +1175,7 @@
         <header class="area-scene-modal-header"><div><p class="eyebrow">${knownCount} / ${animals.length}ひき ふっかつ</p><h2 id="area-scene-title">${area.title}の いちまいえ</h2></div><button class="ghost-button modal-close" type="button">とじる</button></header>
         ${renderHabitatScene(area, animals, { className: "zoo-habitat-scene" })}
       </div>`);
+    bindSceneViewers(modalRoot);
   }
 
   function showAnimalDetail(animal) {
@@ -1217,12 +1234,11 @@
     app.innerHTML = `
       <section class="screen completion-screen" data-area="${area.id}" aria-labelledby="completion-title">
         <div class="completion-scene-shell">
-          ${renderHabitatScene(area, animals, { className: "completion-habitat-scene" })}
           <header class="completion-scene-copy">
             <p class="eyebrow">${area.title}・ぜん${tablets.length}まい クリア</p>
             <h1 id="completion-title"><span>${placeName}の ${animals.length}ひきが</span><span>よみがえった！</span></h1>
           </header>
-          <div class="completion-mogutan-badge"><img src="${MOGUTAN_IMAGE}" alt=""><span>モグタン「やったね！ みんなの いろと えがおが もどったよ。」</span></div>
+          ${renderHabitatScene(area, animals, { className: "completion-habitat-scene" })}
         </div>
         <div class="button-row completion-actions">
           <button class="primary-button" id="completionZooButton" type="button">どうぶつリストを みる</button>
@@ -1233,14 +1249,12 @@
           ${soundToggleButton()}
         </div>
       </section>`;
+    bindSceneViewers(app);
     document.getElementById("completionZooButton").addEventListener("click", () => setView("zoo"));
     document.getElementById("completionNextAreaButton")?.addEventListener("click", () => navigateToArea(nextArea.id));
     document.getElementById("completionAreaButton").addEventListener("click", () => navigateToArea(currentAreaId));
     document.getElementById("completionAreasButton").addEventListener("click", () => setView("areas"));
     document.getElementById("completionHomeButton").addEventListener("click", () => setView("title"));
-    window.setTimeout(() => {
-      document.querySelector(".completion-scene-copy")?.classList.add("is-hidden");
-    }, 2000);
   }
 
   function showRevivalModal(animal, options) {
