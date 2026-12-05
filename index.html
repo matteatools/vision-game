@@ -755,21 +755,6 @@
             font-weight: 850;
         }
 
-        .new-game-mark {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            padding: 5px 8px;
-            color: var(--ink);
-            background: var(--yellow);
-            border: 2px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 4px 9px rgba(20, 47, 73, 0.2);
-            font-size: 9px;
-            font-weight: 1000;
-            line-height: 1;
-        }
-
         .quick-picker-heading {
             display: flex;
             align-items: baseline;
@@ -1122,6 +1107,11 @@
         [data-online-label="きょうりょく"] {
             color: #fff;
             background: #2457a7;
+        }
+
+        [data-online-label="かいわ"] {
+            color: #fff;
+            background: #835117;
         }
 
         .device-badge,
@@ -2240,11 +2230,14 @@
         </div>
     </dialog>
 
-    <script src="data/games.generated.js?v=20261129"></script>
+    <script src="data/games.generated.js?v=20261205"></script>
     <script>
         const games = (window.GAME_DATA ?? [])
             .filter((game) => game.published)
             .map((game) => ({ ...game }));
+        const onlineGames = games
+            .filter((game) => game.onlineOrder)
+            .sort((first, second) => first.onlineOrder - second.onlineOrder);
 
         const gameGroups = [
             {
@@ -2372,16 +2365,12 @@
 
         function renderQuickGames() {
             const mobileOnly = mobileQuickQuery.matches;
-            const quickGames = mobileOnly
-                ? games
-                    .filter((game) => game.onlineOrder)
-                    .sort((first, second) => first.onlineOrder - second.onlineOrder)
-                : games;
+            const quickGames = mobileOnly ? onlineGames : games;
 
             quickPickerTitle.textContent = mobileOnly ? "オンラインたいおう" : "ひとめで えらぶ";
             quickPickerNote.textContent = mobileOnly
-                ? "オンラインで あそべる 7つ"
-                : "「たいせん」「きょうりょく」は オンラインたいおうゲーム";
+                ? `オンラインで あそべる ${onlineGames.length}つ`
+                : "「たいせん」「きょうりょく」「かいわ」は オンラインたいおうゲーム";
 
             quickGameGrid.innerHTML = quickGames.map((game, index) => `
                 <div class="quick-game-card">
@@ -2421,7 +2410,7 @@
                         aria-label="${game.title}の せつめいを みる"
                     >
                         <span class="new-game-visual">
-                            <span class="new-game-mark">NEW</span>
+                            ${gameCardBadgesMarkup(game)}
                             <img src="${game.titleImage}" alt="" width="960" height="600" loading="eager" decoding="async">
                         </span>
                         <span class="new-game-label">

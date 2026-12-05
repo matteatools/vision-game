@@ -600,6 +600,7 @@
     "title": "かめせんにんのけいさんあそび",
     "published": true,
     "publishedAt": "2026-11-01",
+    "showAsNew": false,
     "href": "games/kamesennin-cards/",
     "guideHref": "guide/kamesennin-cards/",
     "titleImage": "assets/home/title-kamesennin-cards.webp",
@@ -630,6 +631,7 @@
     "dialogTitleLines": ["つるせんにんの", "しょどうきょうしつ"],
     "published": true,
     "publishedAt": "2026-11-01",
+    "showAsNew": false,
     "href": "games/tsurusennin-shodo/",
     "guideHref": "guide/tsurusennin-shodo/",
     "titleImage": "assets/home/title-tsurusennin-shodo.webp",
@@ -714,6 +716,38 @@
       "playDescription": "色と模様が同じ靴下を見つけ、二枚ずつそろえて三十日間の物語を進める無料Webゲームです。",
       "guideTitle": "くつしたをそろえる｜色と模様を見比べる無料ゲーム",
       "guideDescription": "色と模様が同じ靴下を二枚ずつ選び、さまざまな出来事を乗り越えて三十日間を進める遊び方を紹介します。"
+    }
+  },
+  {
+    "slug": "classroom-werewolf",
+    "title": "教室人狼（きょうしつじんろう）",
+    "published": true,
+    "publishedAt": "2026-12-05",
+    "href": "games/classroom-werewolf/",
+    "guideHref": "guide/classroom-werewolf/",
+    "titleImage": "assets/home/title-classroom-werewolf.webp",
+    "playImage": "assets/home/play-classroom-werewolf.webp",
+    "ogImage": "assets/og/classroom-werewolf.jpg",
+    "description": "みんなで はなしあって、だれが おおかみか かんがえよう。4〜10人で あそぶ「きょうしつじんろう」と、ひとりで あそぶ「ほうかごの きょうしつ」が あるよ。",
+    "skills": ["かんがえる", "えらぶ"],
+    "group": "communication",
+    "activities": ["仲間の話を聞き、誰が狼かを考える", "自分の考えを伝え、端末で投票する"],
+    "guideSummary": "顔を合わせて話し合い、端末から投票する4〜10人用の人狼ゲームです。一人用の物語も遊べます。",
+    "overview": "4〜10人が集まり、一人1台の端末で役を確認します。昼は顔を合わせて話し合い、投票で狼だと思う相手を選びます。一人用の「放課後の教室」では、動物の登場人物の会話を読みながら、選択や投票を進めます。",
+    "howToPlay": "みんなで遊ぶときは、一人が部屋を作り、ほかの人は同じルーム番号で入ります。自分の役を確認し、昼の話し合いと投票、夜の行動を進めます。一人で遊ぶときは「放課後の教室」を選び、会話を読みながら選択肢を選びます。",
+    "seeingGuide": false,
+    "isVisionTraining": false,
+    "related": ["kemono-karate", "mentaru-shindan"],
+    "sitemap": true,
+    "onlineOrder": 8,
+    "onlineLabel": "かいわ",
+    "featureNote": "中学年以上おすすめ",
+    "newDescription": "はなしあいと とうひょうで おおかみを みつけよう。",
+    "seo": {
+      "playTitle": "教室人狼｜めとあたまのゲームパーク",
+      "playDescription": "4〜10人で顔を合わせて話し合い、端末で投票する人狼ゲームです。一人用の「放課後の教室」も遊べます。",
+      "guideTitle": "教室人狼の遊び方｜話し合いと投票のゲーム",
+      "guideDescription": "教室人狼の部屋の作り方や投票のしかたと、一人用「放課後の教室」の遊び方を紹介します。"
     }
   }
 ]

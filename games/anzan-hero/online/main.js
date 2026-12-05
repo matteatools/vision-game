@@ -29,10 +29,11 @@ function show(id){if(scene==='battle'&&id!=='battle')attackFeed.reset();scene=id
 function loadProfile(){try{profile=G.cleanProgress(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch{profile=G.cleanProgress(null);}}
 function fillSelect(el,items){el.replaceChildren(...items.map(([v,t])=>new Option(t,v)));}
 fillSelect($('course'),M.courses.map(c=>[c.id,c.name]));$('course').value=M.courses[0].id;
+fillSelect($('enemy'),G.enemies.map((e,i)=>[i,(i<10?'ステージ ':'うらステージ ')+(i%10+1)+'：'+e.name]));
 
 function equipment(){loadProfile();fillSelect($('hero'),G.heroRoster(profile).filter(h=>h.joined).map(h=>[h.id,h.name]));$('equipment').replaceChildren();for(let i=0;i<3;i++){const label=document.createElement('label');label.textContent=G.SLOT_LABELS[i];const select=document.createElement('select');select.id='equip'+i;fillSelect(select,G.ownedEffects(profile).filter(e=>e.slot===i).map(e=>[e.id,G.effectLabel(e)]));select.value=profile.collection.equippedEffectIds[i];select.onchange=unready;label.append(select);$('equipment').append(label);}}
 function player(uid,token){return {uid,nick:$('nickname').value.trim().slice(0,8)||'ヒーロー',hero:$('hero').value,e0:$('equip0').value,e1:$('equip1').value,e2:$('equip2').value,ready:false};}
-function config(){return {course:$('course').value,mode:'normal',enemy:Math.min(roomStage(session?.pub?.battles,G.enemies.length),G.enemies.length-1)};}
+function config(){return {course:$('course').value,mode:$('mode').value,enemy:Number($('enemy').value)};}
 function current(){const s=session,b=s?.pub?.battles?.[s.pub.active];return {s,b,r:b?.rounds?.[latest(b)],bid:s?.pub?.active};}
 function isHost(){return session?.pub?.host===session?.uid;}
 function busyBattle(){const {b}=current();return !!b&&!b.end;}
@@ -47,33 +48,32 @@ async function enter(create,resume){if(entering||session)return;let code=resume?
  s.stops.push(onValue(child(room,'public'),snap=>{if(session!==s)return;s.pub=snap.val();if(!s.pub){say('部屋が終了しました。');return;}render();},e=>say('部屋の通信を確認してね。'+e.code)));
  s.stops.push(onValue(child(room,'private/'+uid),snap=>{if(session!==s)return;s.own=snap.val()||{};rewards();render();},e=>say('個人記録の通信を確認してね。'+e.code)));
  s.stops.push(onValue(ref(db,'.info/connected'),async snap=>{s.connected=false;if(!snap.val()||session!==s)return;try{const dc=onDisconnect(child(room,'public/online/'+uid));await dc.set(false);s.disconnect=dc;if(pub.host===uid){s.hostDisconnect=onDisconnect(child(room,'public/away'));await s.hostDisconnect.set(serverTimestamp());}await set(child(room,'public/online/'+uid),true);if(session===s){s.connected=true;render();}}catch(e){say('接続確認に失敗しました。'+e.code);}}));
- if(pub.host===uid)$('course').value=pub.config.course; $('hero').value=pub.players[seat].hero;$('nickname').value=pub.players[seat].nick;for(let i=0;i<3;i++)$('equip'+i).value=pub.players[seat]['e'+i];painted='';attackFeed.reset();s.timer=setInterval(render,100);render();
+ if(pub.host===uid)for(const key of ['course','mode','enemy'])$(key).value=pub.config[key]; $('hero').value=pub.players[seat].hero;$('nickname').value=pub.players[seat].nick;for(let i=0;i<3;i++)$('equip'+i).value=pub.players[seat]['e'+i];painted='';attackFeed.reset();s.timer=setInterval(render,100);render();
  }catch(e){if(s)close(s);say(e.message);if(resume)sessionStorage.removeItem(SESSION);}finally{entering=false;$('create').disabled=false;}}
 function close(s){clearInterval(s.timer);s.stops.forEach(f=>f());s.disconnect?.cancel().catch(()=>{});s.hostDisconnect?.cancel().catch(()=>{});if(session===s){session=null;attackFeed.reset();}}
 function memberNode(p,ready=false){const node=document.createElement('div');node.className='member'+(ready?' ready':'');node.dataset.uid=p.uid;const img=document.createElement('img');img.src=(G.heroes.find(h=>h.id===p.hero)||G.heroes[0]).image;img.alt='';const name=document.createElement('span');name.textContent=p.nick;node.append(img,name);return node;}
 let rosterKey='';function roster(){const s=session,key=JSON.stringify([s.pub.players,s.pub.config,s.pub.online]);if(key===rosterKey)return;rosterKey=key;$('roster').replaceChildren(...Object.values(s.pub.players||{}).map(p=>{const node=memberNode(p,p.ready);const label=document.createElement('span');label.textContent=s.pub.online?.[p.uid]===false?'接続待ち':p.ready?'じゅんび OK':'じゅんび中';node.append(label);return node;}));}
 function startBlockReason(){
  const s=session;if(!s?.connected)return 'せつぞくを かくにんしています…';
- if(roomStage(s.pub.battles,G.enemies.length)===G.enemies.length)return 'ぜんぶ クリア！ あたらしい へやで また あそぼう。';
  if(busyBattle())return 'つぎの バトルから さんかできるよ。';
- if(settingsBusy)return 'コースを かえています…';
+ if(settingsBusy)return '設定を かえています…';
  if(advancing)return 'バトルを はじめています…';
  if(Object.values(s.pub.players||{}).filter(p=>p.ready).length<2)return '2にん いじょう「じゅんび OK」にしてね。';
  if(isHost()&&!s.pub.players?.[s.seat]?.ready)return 'じぶんも「じゅんび OK」にしてね。';
  return '';
 }
 function renderLobby(){
- const s=session,host=isHost(),stage=roomStage(s.pub.battles,G.enemies.length),complete=stage===G.enemies.length;
+ const s=session,host=isHost(),stage=s.pub.config.enemy;
  show('lobby');roster();$('settings').hidden=!host;$('start').hidden=!host;
- if(!settingsBusy)$('course').value=s.pub.config.course;
- $('course').disabled=settingsBusy||advancing||busyBattle()||complete;
+ for(const key of ['course','mode','enemy']){if(!settingsBusy)$(key).value=s.pub.config[key];$(key).disabled=settingsBusy||advancing||busyBattle();}
  $('lobbyCourse').textContent=M.courses.find(c=>c.id===s.pub.config.course)?.name||'';
- $('roomStage').textContent=complete?'おもて・うら ぜんぶ クリア！':(stage<10?'ステージ ':'うらステージ ')+(stage%10+1)+' / 10';
- $('lobbyEnemy').textContent=complete?'20たい たおしたね！':G.enemies[stage].name;
- $('lobbyEnemyArt').hidden=complete;
- if(!complete){const src=enemyImage(stage,1,1);if($('lobbyEnemyArt').getAttribute('src')!==src)$('lobbyEnemyArt').src=src;}
- const reason=startBlockReason();$('start').disabled=!!reason;$('start').textContent=complete?'ぜんぶ クリア！':'みんなで スタート';
- $('ready').disabled=!s.connected||busyBattle()||complete||advancing;
+ $('lobbyCourse').textContent+=' ／ '+(s.pub.config.mode==='vision'?'ビジョン':'通常');
+ $('roomStage').textContent=(stage<10?'ステージ ':'うらステージ ')+(stage%10+1)+' / 10';
+ $('lobbyEnemy').textContent=G.enemies[stage].name;
+ $('lobbyEnemyArt').hidden=false;
+ {const src=enemyImage(stage,1,1);if($('lobbyEnemyArt').getAttribute('src')!==src)$('lobbyEnemyArt').src=src;}
+ const reason=startBlockReason();$('start').disabled=!!reason;$('start').textContent='みんなで スタート';
+ $('ready').disabled=!s.connected||busyBattle()||advancing;
  $('ready').textContent=s.pub.players?.[s.seat]?.ready?'じゅんびを とりけす':'じゅんび OK';
  $('waiting').textContent=lobbyError||reason||(host?'じゅんび OK！ スタートできるよ。':'へやを つくった ひとの スタートを まってね。');
  say(s.connected?'部屋番号 '+s.code+'：最大6人で協力！':'せつぞくを かくにんしています…');
@@ -98,7 +98,7 @@ async function unready(){if(!session||busyBattle())return;const p=player(session
 async function settings(){
  if(!session||!isHost()||busyBattle()||settingsBusy||advancing)return;
  const s=session,c=config();settingsBusy=true;lobbyError='';render();
- try{await set(child(s.room,'public/config'),c);}catch(e){lobbyError='コースを かえられませんでした。もういちど ためしてね。';}
+ try{await set(child(s.room,'public/config'),c);}catch(e){lobbyError='設定を かえられませんでした。もういちど ためしてね。';}
  finally{settingsBusy=false;if(session===s)render();}
 }
 async function startBattle(){
@@ -108,7 +108,7 @@ async function startBattle(){
  for(let i=1;i<=15;i++){const q=pool[(i-1)%pool.length];questions[i]={...q,choices:M.visionChoices(c.course,q.answer)};}
  advancing=true;lobbyError='';render();
  try{
-  // Save the automatic stage before starting, using the existing room schema.
+  // Save the host-selected stage and mode before starting.
   await set(child(s.room,'public/config'),c);
   if(session!==s||busyBattle()||!s.connected)return;
   const battle={id,...c,n,maxHP:maximumHP(n),members,questions,rounds:{1:{number:1,start:serverTimestamp(),question:questions[1],stats:{correct:0,wrong:0,damage:0}}}};
@@ -125,11 +125,11 @@ function rewards(){const s=session;if(!s)return;for(const [id,b]of Object.entrie
 function showResult(b,bid){show('result');rewards();const st=ownStats(session.own[bid]),eligible=b.end.result==='win'&&st.correct>0&&st.answered>=Math.ceil(b.end.round/2);$('resultTitle').textContent=({win:'みんなの かち！',loss:'シールドが なくなった！',limit:'15問 おつかれさま！',abort:'バトルを中断しました'})[b.end.result];const rounds=Object.values(b.rounds);$('teamResult').textContent='合計こうげき '+rounds.reduce((s,r)=>s+(r.outcome?.damage||0),0)+' ／ 全員初回せいかい '+rounds.filter(r=>r.outcome?.all).length+'回';$('myResult').textContent='あなた：'+st.correct+'問せいかい ／ 正答率 '+(st.attempts?Math.round(st.correct/st.attempts*100)+'%':'—')+' ／ 平均 '+(st.average==null?'—':st.average.toFixed(1)+'秒')+' ／ 最大 '+st.maxCombo+'コンボ';$('reward').textContent=eligible?'勝利のごほうび：10パワー（同じバトルは1回だけ）':'今回のパワー報酬はありません。';const complete=roomStage(session.pub.battles,G.enemies.length)===G.enemies.length;if(complete)$('resultTitle').textContent='おもて・うら ぜんぶ クリア！';$('again').textContent=complete?'へやに もどる':isHost()?(b.end.result==='win'?'つぎの あいてへ':'もういちど じゅんび'):'じゅんび画面へ';}
 async function leave(){const s=session;if(!s){location.href=new URL('../',location.href).href;return;}if(isHost()&&busyBattle())await abort();try{await set(child(s.room,'public/online/'+s.uid),false);if(!isHost()&&!busyBattle())await set(child(s.room,'public/players/'+s.seat),null);else await set(child(s.room,'public/players/'+s.seat+'/ready'),false);}catch{}close(s);sessionStorage.removeItem(SESSION);location.href=new URL('../',location.href).href;}
 $('create').onclick=()=>enter(true);$('joinForm').onsubmit=e=>{e.preventDefault();enter(false);};$('ready').onclick=async()=>{const s=session;if(!s)return;try{const p=player(s.uid,s.token);p.ready=!s.pub.players[s.seat].ready;await set(child(s.room,'public/players/'+s.seat),p);}catch(e){say('準備を送れませんでした。'+e.code);}};$('start').onclick=startBattle;$('pause').onclick=pause;$('abort').onclick=abort;$('exit').onclick=leave;
-$('again').onclick=()=>{const {s}=current();s.showLobby=true;lobbyError='';render();};
+$('again').onclick=async()=>{const {s,b}=current();if(!s||settingsBusy)return;lobbyError='';if(isHost()&&b?.end?.result==='win'&&s.pub.config.enemy===b.enemy&&b.enemy<G.enemies.length-1){settingsBusy=true;$('again').disabled=true;try{await set(child(s.room,'public/config'),{...s.pub.config,enemy:b.enemy+1});}catch{lobbyError='次のステージを選び直してね。';}finally{settingsBusy=false;$('again').disabled=false;}}if(session===s){s.showLobby=true;render();}};
 // A finished battle remains readable for reconnects and reward recovery. The
 // local lobby preference only changes the screen, never the recorded result.
 const baseRender=render;render=function(){const {s,b}=current();if(s?.showLobby&&b?.end){renderLobby();return;}if(s&&!b?.end)s.showLobby=false;baseRender();};
-$('course').onchange=settings;$('hero').onchange=unready;$('nickname').onchange=unready;
+for(const key of ['course','mode','enemy'])$(key).onchange=settings;$('hero').onchange=unready;$('nickname').onchange=unready;
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'おと ON':'おと OFF';if(!sound)stopVoices();syncMusic();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoices();syncMusic();});
 function invite(){const url=new URL(location.href);url.search='';url.searchParams.set('room',session.code);return url.href;}$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invite());say('参加リンクをコピーしました。');}catch{say(invite());}};$('qrButton').onclick=async()=>{try{const {default:qr}=await import('./qr.js');$('qr').replaceChildren();const canvas=document.createElement('canvas');await qr.toCanvas(canvas,invite(),{width:240,margin:2});$('qr').append(canvas);$('qr').hidden=!$('qr').hidden;}catch{say('QRを表示できません。番号か参加リンクで入ってね。');}};
 equipment();const roomParam=new URL(location.href).searchParams.get('room');if(/^\d{4}$/.test(roomParam))$('code').value=roomParam;let saved;try{saved=JSON.parse(sessionStorage.getItem(SESSION));}catch{}if(saved)enter(false,saved);

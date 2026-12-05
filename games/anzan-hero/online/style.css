@@ -21,3 +21,5 @@
 @media(max-width:600px){.arena{height:275px}#team .member span{font-size:9px}#attackNames{bottom:75px}.coop-receipt{padding:3px 4px}}
 @media(max-height:550px) and (orientation:landscape){#attackNames{bottom:75px}.team-answer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#team .just-correct,.coop-attack,.coop-attack *{animation:none!important}}
+
+#settings{display:grid;grid-template-columns:minmax(0,1fr)}#settings label{min-width:0}#settings select{width:100%;min-width:0}#settings small{margin:8px}
