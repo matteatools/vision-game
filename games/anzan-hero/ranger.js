@@ -58,9 +58,9 @@
   el('titleSceneImage').alt=desktopTitle.matches?'':'5にんの レンジャーヒーローたち';
   const positions={red:50,blue:32,yellow:14,green:68,pink:86};
   el('titleTeam').innerHTML=desktopTitle.matches?joined.map(h=>`<div class="team-hero ${h.course?'team-recruit':'team-starter'} hero-${h.id}" data-hero="${h.id}" style="--hero-x:${h.course?50+(joinedRecruits.findIndex(r=>r.id===h.id)-(joinedRecruits.length-1)/2)*15:positions[h.id]}%;--hero-order:${h.course?1:h.id==='red'?8:4}"><img src="${h.image}" alt="${h.name}" width="512" height="512" draggable="false"></div>`).join(''):'';
-  el('starterTeam').innerHTML=roster.filter(h=>!h.course).map(h=>`<div><img src="${h.image}" alt="" width="100" height="100"><span>${h.name}</span></div>`).join('');
+  el('starterTeam').innerHTML=roster.filter(h=>!h.course).map(h=>`<div><img loading="lazy" src="${h.image}" alt="" width="100" height="100"><span>${h.name}</span></div>`).join('');
   el('rosterTestNote').classList.toggle('hidden',!usingTestProgress());
-  el('rosterCards').innerHTML=recruits.map(h=>{const c=COURSES.find(c=>c.id===h.course);return `<article class="roster-card ${h.joined?'joined':'waiting'}" data-roster-hero="${h.id}"><div class="roster-portrait"><img src="${h.image}" alt="${h.name}" width="160" height="160">${h.joined?'<span aria-hidden="true">★</span>':''}</div><div class="roster-copy"><h3>${h.name}</h3><p>${c.name}</p><div class="roster-progress" role="progressbar" aria-label="たおした あいて" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${h.cleared}"><i style="width:${h.cleared*10}%"></i></div><strong>${h.joined?'なかまに なった！':`${h.cleared} / 10 たい`}</strong><button type="button" class="outline-button" data-hero-course="${h.course}">${h.joined?'このコースで あそぶ':'このコースへ'} <span aria-hidden="true">→</span></button></div></article>`;}).join('');
+  el('rosterCards').innerHTML=recruits.map(h=>{const c=COURSES.find(c=>c.id===h.course);return `<article class="roster-card ${h.joined?'joined':'waiting'}" data-roster-hero="${h.id}"><div class="roster-portrait"><img loading="lazy" src="${h.image}" alt="${h.name}" width="160" height="160">${h.joined?'<span aria-hidden="true">★</span>':''}</div><div class="roster-copy"><h3>${h.name}</h3><p>${c.name}</p><div class="roster-progress" role="progressbar" aria-label="たおした あいて" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${h.cleared}"><i style="width:${h.cleared*10}%"></i></div><strong>${h.joined?'なかまに なった！':`${h.cleared} / 10 たい`}</strong><button type="button" class="outline-button" data-hero-course="${h.course}">${h.joined?'このコースで あそぶ':'このコースへ'} <span aria-hidden="true">→</span></button></div></article>`;}).join('');
  }
  function showJoinedHero(joined,isTest){
   const reward=el('heroJoinReward');reward.classList.toggle('hidden',!joined);
@@ -96,7 +96,7 @@
  function practiceComplete(){state.finished=true;state.locked=true;clearAttackEffect();GameSound.play('victory');screen('practiceDone');}
  function pause(){if(!state||state.finished||state.paused)return;state.paused=true;if(state.finishing){window.FinisherEffects?.setPaused(true);GameSound.stopEffects();}else clearAttackEffect();el('play').classList.add('manual-paused');el('pauseDialog').showModal();window.GameMusic?.sync();}
  function resume(){if(state)state.paused=false;window.FinisherEffects?.setPaused(false);lastTick=performance.now();el('play').classList.remove('manual-paused');window.GameMusic?.sync();}
- el('titleStart').onclick=home;el('titlePractice').onclick=practice;
+ el('titleStart').onclick=()=>{home();preloadEnemy(selected);};el('titlePractice').onclick=practice;
  el('closeRoster').onclick=()=>el('rosterDialog').close();
  el('rosterCards').onclick=e=>{const button=e.target.closest('[data-hero-course]');if(!button)return;course=button.dataset.heroCourse;progress.activeCourse=course;selected=0;lastAttackEffectId=null;saveProgress();window.GameUI?.resetGacha();el('rosterDialog').close();home();};
  el('titleSkills').onclick=()=>el('changeEffects').click();el('titleGacha').onclick=()=>el('openGacha').click();

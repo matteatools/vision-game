@@ -5,7 +5,7 @@ let musicEnabled = window.localStorage.getItem(musicStorageKey) !== "off";
 const bgm = new Audio("./assets/audio/maou-loop-bgm-ethnic12.mp3");
 bgm.id = "magic-gems-bgm";
 bgm.loop = true;
-bgm.preload = "auto";
+bgm.preload = "none";
 bgm.volume = 0.12;
 bgm.playsInline = true;
 bgm.setAttribute("aria-hidden", "true");

@@ -110,7 +110,7 @@
         Object.entries(SOUND_FILES).forEach(([name, config]) => {
           const players = Array.from({ length: config.pool }, () => {
             const player = new Audio(config.src);
-            player.preload = "auto";
+            player.preload = "none";
             player.playsInline = true;
             return player;
           });
@@ -207,7 +207,7 @@
       this.currentRate = 1;
       if (typeof Audio === "function") {
         this.player = new Audio(BGM_FILE.src);
-        this.player.preload = "metadata";
+        this.player.preload = "none";
         this.player.loop = true;
         this.player.playsInline = true;
         this.player.volume = BGM_FILE.volume;

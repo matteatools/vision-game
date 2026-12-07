@@ -544,7 +544,7 @@
             height: 112px;
             margin: -77px auto 6px;
             background-color: #f7d99d;
-            background-image: url("assets/koneko-yarn-title-v2.png");
+            background-image: url("assets/koneko-yarn-title-v2.webp");
             background-position: 79% 0%;
             background-size: 340%;
             border: 5px solid #fff;
@@ -774,7 +774,7 @@
             padding: max(8px, env(safe-area-inset-top)) 12px 0;
             background-image:
                 linear-gradient(180deg, rgba(48, 23, 31, 0.18), rgba(77, 39, 29, 0.02) 48%, rgba(45, 27, 30, 0.2)),
-                url("assets/collection/gacha/festival-stage-v1.png");
+                url("assets/collection/gacha/festival-stage-v1.webp");
             background-position: center;
             background-size: cover;
         }
@@ -1239,7 +1239,7 @@
             min-width: 0;
             min-height: 310px;
             overflow: hidden;
-            background: #e8c89e url("assets/collection/house/plush-room-landscape-v1.png") center / 100% 100% no-repeat;
+            background: #e8c89e url("assets/collection/house/plush-room-landscape-v1.webp") center / 100% 100% no-repeat;
         }
 
         .house-stage::before {
@@ -1600,7 +1600,7 @@
             }
 
             .house-stage {
-                background-image: url("assets/collection/house/plush-room-portrait-v1.png");
+                background-image: url("assets/collection/house/plush-room-portrait-v1.webp");
             }
 
             .house-slot[data-slot="0"] { left: 21% !important; top: 37% !important; }
@@ -1804,12 +1804,12 @@
 </head>
 <body>
     <button class="sound-button" id="sound-button" type="button" aria-label="おとを きりかえる" aria-pressed="true">🔊</button>
-    <img id="pom-sprite" src="assets/pom-pom-white-v1.png" alt="" hidden>
+    <img id="pom-sprite" src="assets/pom-pom-white-v1.webp" alt="" hidden>
 
     <section class="screen title-screen" id="screen-title" aria-labelledby="game-title">
         <picture class="title-art-frame">
             <source media="(orientation: portrait)" srcset="assets/koneko-yarn-title-portrait-v1.webp">
-            <img class="title-art" src="assets/koneko-yarn-title-v2.png" alt="">
+            <img class="title-art" src="assets/koneko-yarn-title-v2.webp" alt="">
         </picture>
         <div class="title-shade" aria-hidden="true"></div>
         <a class="music-credit" href="https://otologic.jp/" target="_blank" rel="noopener">おんがく：OtoLogic</a>
@@ -1821,7 +1821,7 @@
 
         <div class="title-logo">
             <h1 class="sr-only" id="game-title">こねこと けいとあそび このいっぽん！</h1>
-            <img class="title-logo-art" src="assets/title-logo-yarn-v1.png" alt="" aria-hidden="true">
+            <img class="title-logo-art" src="assets/title-logo-yarn-v1.webp" alt="" aria-hidden="true">
         </div>
 
         <div class="title-menu">
@@ -2371,7 +2371,9 @@
                 showScreen("house");
             }
 
+            let musicUnlocked = false;
             function initAudio() {
+                musicUnlocked = true;
                 if (!state.soundOn) return null;
                 if (!state.audioContext) {
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -2443,7 +2445,7 @@
             }
 
             function syncMusicForScreen(screen = state.screen) {
-                if (!state.soundOn) return;
+                if (!state.soundOn || !musicUnlocked) return;
                 const track = ["gacha", "collection", "house"].includes(screen) ? "walk" : "calm";
                 startMusic(track);
             }

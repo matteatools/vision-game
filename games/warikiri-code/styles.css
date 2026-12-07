@@ -119,7 +119,7 @@ a:focus-visible {
   background:
     linear-gradient(90deg, rgba(2, 8, 18, 0.08) 0%, rgba(2, 9, 21, 0.2) 38%, rgba(2, 9, 22, 0.62) 62%, rgba(2, 8, 19, 0.88) 100%),
     linear-gradient(180deg, rgba(3, 10, 22, 0.06), rgba(2, 8, 20, 0.78)),
-    url("assets/title-bg-landscape.png") 50% 50% / cover no-repeat,
+    url("assets/title-bg-landscape.webp") 50% 50% / cover no-repeat,
     #08213d;
 }
 
@@ -428,7 +428,7 @@ a:focus-visible {
   inset: -22px;
   background:
     linear-gradient(90deg, rgba(2, 8, 18, 0.86), rgba(3, 17, 33, 0.6) 28%, rgba(2, 9, 20, 0.88) 50%, rgba(3, 17, 33, 0.6) 72%, rgba(2, 8, 18, 0.86)),
-    url("assets/title-bg-landscape.png") center / cover no-repeat;
+    url("assets/title-bg-landscape.webp") center / cover no-repeat;
   filter: blur(8px) saturate(0.75);
   transform: scale(1.05);
 }
@@ -1297,7 +1297,7 @@ body.is-invincible .arena {
   background:
     radial-gradient(circle at 50% 20%, rgba(61, 201, 238, 0.18), transparent 34%),
     linear-gradient(rgba(2, 9, 20, 0.82), rgba(2, 9, 20, 0.95)),
-    url("assets/title-bg-landscape.png") center / cover no-repeat;
+    url("assets/title-bg-landscape.webp") center / cover no-repeat;
 }
 
 .result-card {

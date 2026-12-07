@@ -8,7 +8,7 @@
   function renderSetup() {
     const enemy = enemies[selected];
     const rules = M.stageRules(course, selected, progress.mode);
-    el('selectedEnemyArt').innerHTML = art(selected);
+    el('selectedEnemyArt').innerHTML = art(selected,0,false,false,true);
     el('selectedEnemyName').textContent = enemy.name;
     el('selectedEnemyDetail').textContent = enemy.powered
       ? `${rules.questions}もんで げきは！ ほんきになると こうげきが つよくなる！`
@@ -106,7 +106,7 @@
       renderEquipment();
       el('effectPreviewPanel').open = false;
       el('effectSelectionStatus').textContent = '';
-      el('effectPreviewTarget').innerHTML = art(selected);
+      el('effectPreviewTarget').innerHTML = art(selected,0,false,false,true);
       el('effectPreviewName').textContent = 'わざを ためしてみよう';
     }
     if (id === 'gachaDialog') {

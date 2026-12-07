@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-site.ps1
 powershell -ExecutionPolicy Bypass -File scripts/check-seo.ps1
 ```
 
-一覧用画像の生成には Python と Pillow が必要です。`build-home-thumbnails.py` は公開ゲームの `titleImage` から、`assets/home/quick/` に320×200ピクセル以内の軽量WebP画像を生成します。ゲーム追加・タイトル画像更新時に実行してください。`build-site.ps1` が画像の内容に応じたキャッシュ更新用URLを `quickImage` として生成データへ付加します。ゲーム説明とゲーム本体の画像は元の画質を保ちます。
+一覧用画像の生成には Python と Pillow が必要です。`build-home-thumbnails.py` は公開ゲームの `titleImage` から、`assets/home/quick/` に320×200ピクセル以内の軽量WebP画像を生成します。ゲーム追加・タイトル画像更新時に実行してください。`build-site.ps1` が画像の内容に応じたキャッシュ更新用URLを `quickImage` として生成データへ付加します。小さい画像は一覧専用で、ゲーム説明やゲーム本体ではそれぞれの表示用画像を使います。
 
 ## トップのゲーム一覧
 
@@ -29,6 +29,18 @@ powershell -ExecutionPolicy Bypass -File scripts/check-seo.ps1
 - 検索は、ひらがな・カタカナ、全角・半角、タイトル内の空白の違いを吸収します。複数の言葉は空白で区切ります。
 - 端末の推奨（`deviceNote`）と特徴（`featureNote`）はカードと説明画面に表示します。ゲームから戻ると、検索・絞り込み・スクロール位置を復元します。
 - 新しい `group` を追加する場合は、`assets/catalog.js` の分類定義も更新してください。既存分類へのゲーム追加ではHTMLの手作業による追加は不要です。
+
+## ゲーム内の画像と読み込み
+
+大きな背景・ロゴにはWebPを使い、元の寸法と透明部分を保って軽量化しています。差し替え前のPNG原本は `../vision-game-work/backups/2026-12-08_game-loading/` に同じ相対パスで保存しています。公開フォルダには使用中の画像を置き、画像URLを変えたときは参照元のHTML・CSS・JavaScriptと、そのキャッシュ更新用URLも一緒に更新します。
+
+暗算ヒーローの敵選択・プレビューには `games/anzan-hero/assets/enemy-previews/` の小さな画像を使い、戦闘では元の画像を使います。敵画像（`*-0.webp`、`*-awaken-1.webp`）を追加・更新したときは、次を実行してください。
+
+```powershell
+python scripts/build-anzan-previews.py
+```
+
+タイトル画面では、未表示の敵画像や未再生の音声をまとめて先読みしません。画像・音声を追加するときは、タイトル表示に必要か、ゲーム開始後に必要かを確認し、実際に使う画面で読み込みます。まほうせきの画像はHTMLへ再埋め込みせず、`games/magic-gems/assets/images/` の画像ファイルを参照します。
 
 ## 資格資料について
 

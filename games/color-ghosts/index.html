@@ -34,8 +34,8 @@
     <meta name="twitter:image:alt" content="おぼえて！いろゆうれいのゲーム紹介画像">
     <link rel="preload" as="image" href="assets/ghost-apartment-night-square-v3.jpg">
     <link rel="preload" as="image" href="assets/ghost-apartment-day-square-v2.jpg">
-    <link rel="preload" as="image" href="assets/miko-memorize-v1.png">
-    <link rel="preload" as="image" href="assets/miko-purify-v1.png">
+    <link rel="preload" as="image" href="assets/miko-memorize-v1.webp">
+    <link rel="preload" as="image" href="assets/miko-purify-v1.webp">
     <style>
         :root {
             --ink: #3f3154;
@@ -1682,7 +1682,7 @@
     </style>
 </head>
 <body>
-    <audio id="bgm-audio" src="assets/audio/shinrock-night-adventure.mp3" preload="metadata" loop></audio>
+    <audio id="bgm-audio" src="assets/audio/shinrock-night-adventure.mp3" preload="none" loop></audio>
     <button class="sound-button title-sound-button" type="button" data-sound-toggle aria-label="効果音を切る" aria-pressed="true">🔊</button>
     <button class="sound-button title-music-button" type="button" data-music-toggle aria-label="BGMを切る" aria-pressed="true">♫</button>
 
@@ -1697,7 +1697,7 @@
 
         <div class="title-logo">
             <h1 class="sr-only" id="game-title">おぼえて！いろゆうれい</h1>
-            <img class="title-logo-art" src="assets/obozete-iroyurei-logo-v1.png" alt="" aria-hidden="true">
+            <img class="title-logo-art" src="assets/obozete-iroyurei-logo-v1.webp" alt="" aria-hidden="true">
             <div class="title-subtitle">みならいみこの おはらい</div>
         </div>
 
@@ -1759,7 +1759,7 @@
                     </div>
 
                     <aside class="game-panel" aria-label="おはらいの じょうほう">
-                        <img class="helper-miko is-memorizing" id="helper-miko" src="assets/miko-memorize-v1.png" alt="" aria-hidden="true">
+                        <img class="helper-miko is-memorizing" id="helper-miko" src="assets/miko-memorize-v1.webp" alt="" aria-hidden="true">
                         <div class="phase-message" id="phase-message">よるです。 ゆうれいさんを おぼえてください！</div>
                         <div class="night-timer" id="night-timer" aria-live="polite">1.0</div>
 
@@ -1793,7 +1793,7 @@
 
     <div class="overlay" id="guide-overlay" hidden>
         <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
-            <img class="guide-miko" src="assets/miko-guide-v1.png" alt="">
+            <img class="guide-miko" src="assets/miko-guide-v1.webp" alt="">
             <div class="guide-content">
                 <h2 id="guide-heading">れんしゅうです！</h2>
                 <p id="guide-copy">
@@ -1811,7 +1811,7 @@
 
     <section class="screen result-screen" id="screen-result" aria-labelledby="result-heading" hidden>
         <div class="result-card">
-            <img class="result-miko" src="assets/miko-guide-v1.png" alt="">
+            <img class="result-miko" src="assets/miko-guide-v1.webp" alt="">
             <div class="result-content">
                 <h2 id="result-heading">がんばりました！</h2>
                 <p id="result-copy">ゆうれいさんを おくってあげられました！</p>
@@ -1831,8 +1831,8 @@
 
             const COLOR_NAMES = ["", "あか", "あお", "きいろ", "みどり"];
             const MIKO_ART = {
-                night: "assets/miko-memorize-v1.png",
-                day: "assets/miko-purify-v1.png"
+                night: "assets/miko-memorize-v1.webp",
+                day: "assets/miko-purify-v1.webp"
             };
             const BEST_KEY = "colorGhost_best_v1";
             const MUSIC_KEY = "colorGhost_music_v1";
