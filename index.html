@@ -565,7 +565,7 @@
 
         .catalog {
             width: var(--page);
-            margin: 138px auto 0;
+            margin: 78px auto 0;
         }
 
         .catalog-heading {
@@ -578,64 +578,6 @@
             max-width: 660px;
             margin-right: auto;
             margin-left: auto;
-        }
-
-        .filters {
-            margin: 33px auto 0;
-            padding: 10px;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.78);
-            border: 1px solid rgba(20, 47, 73, 0.08);
-            border-radius: 25px;
-            box-shadow: 0 8px 22px rgba(25, 48, 66, 0.07);
-        }
-
-        .filter-button {
-            min-height: 44px;
-            padding: 8px 16px;
-            color: var(--ink);
-            background: transparent;
-            border: 0;
-            border-radius: 999px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 950;
-            white-space: nowrap;
-            transition: color 150ms ease, background 150ms ease, transform 150ms ease;
-        }
-
-        .filter-button:hover {
-            background: var(--paper-deep);
-        }
-
-        .filter-button[aria-pressed="true"] {
-            color: #fff;
-            background: var(--ink);
-            box-shadow: 0 4px 0 var(--ink-deep);
-            transform: translateY(-1px);
-        }
-
-        .filter-status {
-            min-height: 1.6em;
-            margin: 17px 0 0;
-            color: var(--muted);
-            text-align: center;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .quick-picker {
-            margin-top: 34px;
-            padding: 20px;
-            background:
-                linear-gradient(135deg, rgba(255, 201, 71, 0.2), rgba(10, 168, 157, 0.12)),
-                var(--white);
-            border: 1px solid rgba(20, 47, 73, 0.1);
-            border-radius: 24px;
-            box-shadow: var(--shadow-soft);
         }
 
         .catalog-status {
@@ -687,391 +629,174 @@
             display: none;
         }
 
-        .new-games {
-            margin-top: 34px;
-            padding: 24px;
-            background:
-                radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.28), transparent 14rem),
-                linear-gradient(135deg, #eb6f5b, #8f78d6);
-            border-radius: 26px;
-            box-shadow: 0 18px 40px rgba(74, 61, 130, 0.2);
+        .catalog-tools {
+            margin-top: 28px;
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
         }
 
-        .new-games[hidden] {
+        .catalog-views {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .catalog-view {
+            min-height: 48px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--ink);
+            background: var(--paper-deep);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .catalog-view[aria-pressed="true"] {
+            color: #fff;
+            background: var(--ink);
+            border-color: var(--ink-deep);
+        }
+
+        .view-count {
+            min-width: 24px;
+            padding: 1px 6px;
+            background: rgba(128, 128, 128, 0.12);
+            border-radius: 999px;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .catalog-fields {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .catalog-field {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 850;
+        }
+
+        .catalog-field input,
+        .catalog-field select {
+            width: 100%;
+            min-width: 0;
+            min-height: 48px;
+            padding: 9px 10px;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid #9badb4;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 16px;
+        }
+
+        .catalog-field input::placeholder {
+            color: #647782;
+            font-size: 14px;
+        }
+
+        .catalog-results {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
+        .filter-status {
+            margin: 0;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 850;
+        }
+
+        .catalog-reset {
+            min-height: 44px;
+            padding: 7px 12px;
+            color: var(--teal-deep);
+            background: #e6f7f4;
+            border: 1px solid var(--teal-deep);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 850;
+            cursor: pointer;
+        }
+
+        .filter-context {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .filter-context:empty,
+        .game-card-status:empty,
+        #catalog-content [hidden] {
             display: none;
         }
 
-        .new-games-heading {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 18px;
-            color: #fff;
-        }
-
-        .new-games-heading p {
-            margin: 0 0 4px;
-            font-size: 11px;
-            font-weight: 1000;
-            letter-spacing: 0.16em;
-        }
-
-        .new-games-heading h3 {
-            margin: 0;
-            font-size: clamp(22px, 3vw, 31px);
-            font-weight: 1000;
-        }
-
-        .new-games-heading span {
-            max-width: 320px;
-            font-size: 12px;
-            font-weight: 800;
-            line-height: 1.7;
-            text-align: right;
-        }
-
-        .new-games-action {
-            display: inline-block;
-            white-space: nowrap;
-            font-weight: inherit;
-        }
-
-        .new-game-grid {
-            margin-top: 18px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 13px;
-        }
-
-        .new-game-button {
-            min-width: 0;
-            display: block;
-            overflow: hidden;
-            color: var(--ink);
+        .catalog-empty {
+            margin-top: 20px;
+            padding: 32px 16px;
             background: #fff;
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            border-radius: 15px;
-            box-shadow: 0 9px 21px rgba(43, 33, 78, 0.22);
-            text-decoration: none;
-            transition: transform 160ms ease, box-shadow 160ms ease;
-        }
-
-        .new-game-button:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 25px rgba(43, 33, 78, 0.3);
-        }
-
-        .new-game-button:focus-visible {
-            outline: 4px solid var(--yellow);
-            outline-offset: 3px;
-        }
-
-        .new-game-visual {
-            position: relative;
-            aspect-ratio: 16 / 10;
-            display: block;
-            overflow: hidden;
-            background: var(--ink-deep);
-        }
-
-        .new-game-visual img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .new-game-label {
-            min-height: 65px;
-            padding: 11px 12px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .new-game-label strong {
-            font-size: 15px;
-            font-weight: 1000;
-            line-height: 1.35;
-        }
-
-        .title-part {
-            white-space: nowrap;
-        }
-
-        .new-game-label small {
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 850;
-        }
-
-        .quick-picker-heading {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .quick-picker-title {
-            margin: 0;
-            color: var(--ink);
-            font-size: 19px;
-            font-weight: 1000;
-        }
-
-        .quick-picker-note {
-            margin: 0;
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 850;
-        }
-
-        .quick-game-grid {
-            margin-top: 14px;
-            display: grid;
-            grid-template-columns: repeat(8, minmax(0, 1fr));
-            gap: 6px;
-        }
-
-        .quick-game-card {
-            min-width: 0;
-        }
-
-        .quick-game-button {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            padding: 0;
-            display: block;
-            overflow: visible;
-            background: var(--ink-deep);
-            border: 2px solid #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(20, 47, 73, 0.16);
-            cursor: pointer;
-            transition: transform 150ms ease, box-shadow 150ms ease;
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .quick-game-button:hover {
-            z-index: 3;
-            transform: translateY(-3px) scale(1.1);
-            box-shadow: 0 9px 20px rgba(20, 47, 73, 0.24);
-        }
-
-        .quick-game-button:focus-visible {
-            z-index: 3;
-            outline: 3px solid var(--coral);
-            outline-offset: 3px;
-        }
-
-        .quick-game-button img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: contain;
-            background: var(--ink-deep);
-            border-radius: 6px;
-        }
-
-        .quick-online {
-            position: absolute;
-            top: -6px;
-            left: -4px;
-            z-index: 4;
-            min-width: 25px;
-            height: 19px;
-            padding: 0 5px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--ink);
-            background: var(--yellow);
-            border: 1px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 3px 7px rgba(20, 47, 73, 0.22);
-            font-size: 8px;
-            font-weight: 1000;
-            line-height: 1;
-            white-space: nowrap;
-        }
-
-        .detail-picker-heading {
-            margin-top: 54px;
+            border: 1px dashed var(--teal-deep);
+            border-radius: 20px;
             text-align: center;
         }
 
-        .detail-picker-heading strong {
-            display: block;
-            color: var(--ink);
-            font-size: 20px;
-            font-weight: 1000;
-        }
-
-        .detail-picker-heading span {
-            margin-top: 5px;
-            display: block;
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .game-groups {
-            margin-top: 30px;
-            display: grid;
-            gap: 58px;
-        }
-
-        .game-group {
-            min-width: 0;
-            --group-color: var(--coral);
-            --group-soft: rgba(235, 111, 91, 0.3);
-            --group-shadow: rgba(235, 111, 91, 0.22);
-        }
-
-        .game-group[hidden] {
-            display: none;
-        }
-
-        .game-group[data-game-group="remember"] {
-            --group-color: #8f78d6;
-            --group-soft: rgba(143, 120, 214, 0.3);
-            --group-shadow: rgba(143, 120, 214, 0.22);
-        }
-
-        .game-group[data-game-group="follow"] {
-            --group-color: #47a9c6;
-            --group-soft: rgba(71, 169, 198, 0.3);
-            --group-shadow: rgba(71, 169, 198, 0.22);
-        }
-
-        .game-group[data-game-group="compare"] {
-            --group-color: #e7a52f;
-            --group-soft: rgba(231, 165, 47, 0.32);
-            --group-shadow: rgba(231, 165, 47, 0.22);
-        }
-
-        .game-group[data-game-group="think"] {
-            --group-color: #61a96f;
-            --group-soft: rgba(97, 169, 111, 0.3);
-            --group-shadow: rgba(97, 169, 111, 0.22);
-        }
-
-        .game-group[data-game-group="logic"] {
-            --group-color: #3f8fa4;
-            --group-soft: rgba(63, 143, 164, 0.3);
-            --group-shadow: rgba(63, 143, 164, 0.22);
-        }
-
-        .game-group[data-game-group="language"] {
-            --group-color: #b75c7e;
-            --group-soft: rgba(183, 92, 126, 0.28);
-            --group-shadow: rgba(183, 92, 126, 0.2);
-        }
-
-        .game-group[data-game-group="math"] {
-            --group-color: #d97f32;
-            --group-soft: rgba(217, 127, 50, 0.3);
-            --group-shadow: rgba(217, 127, 50, 0.22);
-        }
-
-        .game-group[data-game-group="communication"] {
-            --group-color: #d95c8a;
-            --group-soft: rgba(217, 92, 138, 0.28);
-            --group-shadow: rgba(217, 92, 138, 0.22);
-        }
-
-        .game-group-heading {
-            margin-bottom: 18px;
-            padding-bottom: 13px;
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            border-bottom: 3px solid var(--group-soft);
-        }
-
-        .game-group-number {
-            width: 39px;
-            height: 39px;
-            flex: 0 0 auto;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            background: var(--group-color);
-            border-radius: 50%;
-            box-shadow: 0 6px 13px var(--group-shadow);
-            font-size: 13px;
-            font-weight: 1000;
-        }
-
-        .game-group-title {
-            margin: 0;
-            color: var(--ink);
-            font-size: clamp(21px, 2.4vw, 29px);
-            font-weight: 1000;
-            letter-spacing: 0.03em;
-        }
-
-        .game-group-note {
-            margin: 3px 0 0;
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 800;
+        .catalog-empty p {
+            margin: 0 0 16px;
         }
 
         .game-grid {
+            margin-top: 24px;
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
         }
 
         .game-card {
             min-width: 0;
-            position: relative;
-        }
-
-        .game-card[hidden] {
-            display: none;
         }
 
         .game-card-button {
-            position: relative;
-            width: 100%;
             height: 100%;
-            padding: 0;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             color: var(--ink);
-            text-align: left;
             background: var(--white);
-            border: 1px solid rgba(20, 47, 73, 0.1);
-            border-radius: var(--radius-lg);
+            border: 1px solid rgba(20, 47, 73, 0.12);
+            border-radius: 18px;
             box-shadow: var(--shadow-soft);
-            cursor: pointer;
-            transition: transform 180ms ease, box-shadow 180ms ease;
-            color: inherit;
             text-decoration: none;
+            transition: transform 160ms ease, box-shadow 160ms ease;
         }
 
         .game-card-button:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 23px 44px rgba(25, 48, 66, 0.17);
-        }
-
-        .game-card-button:focus-visible {
-            outline: 4px solid var(--yellow);
-            outline-offset: 4px;
-        }
-
-        .game-card-button:hover .game-screen {
-            transform: scale(1.018);
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(25, 48, 66, 0.17);
         }
 
         .game-visual {
-            position: relative;
             width: 100%;
             aspect-ratio: 16 / 10;
+            display: block;
             overflow: hidden;
             background: var(--ink-deep);
         }
@@ -1080,152 +805,90 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            background: var(--ink-deep);
-            transition: transform 240ms ease;
         }
 
-        .game-card-badges {
-            position: absolute;
-            inset: 10px 10px auto;
-            z-index: 3;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 6px;
-            pointer-events: none;
-        }
-
-        .game-card-notes,
-        .game-card-status {
+        .card-body {
+            flex: 1;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 4px;
+            gap: 6px;
+        }
+
+        .game-category {
+            color: var(--teal-deep);
+            font-size: 11px;
+            font-weight: 850;
+        }
+
+        .game-title {
+            font-size: 16px;
+            font-weight: 950;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .game-card-status {
-            align-items: flex-end;
-        }
-
-        .popular-badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 3;
-        }
-
-        .popular-badge,
-        .online-badge,
-        .device-badge,
-        .feature-badge,
-        .new-badge {
-            min-height: 27px;
-            padding: 4px 9px;
-            display: inline-flex;
-            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
             gap: 4px;
-            color: var(--ink);
-            background: var(--yellow);
-            border: 2px solid #fff;
-            border-radius: 999px;
-            box-shadow: 0 5px 11px rgba(20, 47, 73, 0.24);
-            font-size: 10px;
-            font-weight: 1000;
-            line-height: 1.2;
-            white-space: nowrap;
         }
 
-        .popular-badge::before {
-            content: "★";
+        .online-badge,
+        .new-badge {
+            padding: 3px 7px;
+            display: inline-block;
+            border-radius: 6px;
             font-size: 11px;
+            font-weight: 850;
+            line-height: 1.5;
         }
 
-        .popular-badge.rank-2 {
-            background: #d9edf5;
-        }
-
-        .popular-badge.rank-3 {
-            color: #fff;
-            background: var(--coral);
-        }
-
-        [data-online-label="たいせん"] {
+        .online-badge {
             color: #fff;
             background: #167349;
         }
 
         [data-online-label="きょうりょく"] {
-            color: #fff;
             background: #2457a7;
         }
 
         [data-online-label="かいわ"] {
-            color: #fff;
             background: #835117;
         }
 
-        .device-badge,
-        .feature-badge {
-            max-width: 100%;
-            color: #fff;
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
-
-        .device-badge {
-            background: rgba(5, 40, 58, 0.9);
-        }
-
-        .device-badge::before {
-            content: "▣";
-            color: var(--yellow);
-            font-size: 11px;
-        }
-
-        .feature-badge {
-            background: rgba(75, 52, 119, 0.92);
-        }
-
         .new-badge {
-            color: #fff;
-            background: var(--coral);
+            color: #9c3025;
+            background: #ffebe2;
         }
 
-        .open-hint {
-            position: absolute;
-            right: 11px;
-            bottom: 10px;
-            z-index: 2;
-            padding: 5px 10px;
-            color: var(--ink);
-            background: rgba(255, 255, 255, 0.94);
-            border-radius: 999px;
-            box-shadow: 0 4px 12px rgba(20, 47, 73, 0.14);
+        .game-note {
+            color: var(--muted);
             font-size: 11px;
-            font-weight: 1000;
-        }
-
-        .card-body {
-            flex: 1;
-            padding: 19px 20px 18px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .game-title {
-            margin: 0;
-            font-size: clamp(19px, 2vw, 24px);
-            font-weight: 1000;
-            letter-spacing: -0.03em;
             line-height: 1.5;
-            word-break: keep-all;
         }
 
-        .skill-list {
-            margin-top: auto;
-            padding-top: 15px;
+        .dialog-notes {
+            margin: 12px 0;
             display: flex;
             flex-wrap: wrap;
-            gap: 7px;
+            gap: 6px;
+        }
+
+        .dialog-notes[hidden] {
+            display: none;
+        }
+
+        .dialog-notes span {
+            padding: 5px 10px;
+            background: var(--paper-deep);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .title-part {
+            white-space: nowrap;
         }
 
         .skill-chip {
@@ -1664,16 +1327,16 @@
                 max-width: 720px;
             }
 
-            .quick-game-grid {
-                grid-template-columns: repeat(8, minmax(0, 1fr));
-            }
-
-            .new-game-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
             .game-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .catalog-fields {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .catalog-search {
+                grid-column: 1 / -1;
             }
 
             .creator {
@@ -1736,6 +1399,7 @@
 
             .header-inner {
                 min-height: 66px;
+                gap: 8px;
             }
 
             .brand-logo {
@@ -1743,9 +1407,11 @@
             }
 
             .header-link {
-                min-height: 40px;
-                padding: 7px 13px;
+                min-height: 44px;
+                padding: 7px 10px;
                 font-size: 12px;
+                white-space: nowrap;
+                flex-shrink: 0;
             }
 
             .hero {
@@ -1868,123 +1534,89 @@
             }
 
             .catalog {
-                margin-top: 98px;
+                margin-top: 54px;
             }
 
-            .filters {
-                padding: 8px;
-                justify-content: flex-start;
+            .catalog-heading .section-kicker {
+                margin-bottom: 6px;
+                font-size: 11px;
             }
 
-            .filter-button {
-                min-height: 41px;
-                padding: 7px 13px;
+            .catalog-heading .section-title {
+                font-size: clamp(26px, 7.2vw, 32px);
+            }
+
+            .catalog-heading .section-copy {
+                margin-top: 10px;
                 font-size: 13px;
+                line-height: 1.65;
             }
 
-            .quick-picker {
-                padding: 16px 12px 14px;
-                border-radius: 19px;
+            .catalog-tools {
+                margin-top: 18px;
+                padding: 12px;
+                border-radius: 18px;
             }
 
-            .new-games {
-                padding: 18px 12px 14px;
-                border-radius: 21px;
+            .catalog-views {
+                margin-bottom: 12px;
             }
 
-            .new-games-heading {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 6px;
+            .catalog-view {
+                min-height: 44px;
+                padding: 8px 4px;
+                gap: 4px;
+                font-size: 12px;
+                white-space: nowrap;
             }
 
-            .new-games-heading span {
-                text-align: left;
+            .view-count {
+                min-width: 0;
+                padding: 0 3px;
+                font-size: 11px;
             }
 
-            .new-game-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px 8px;
+            .catalog-fields {
+                gap: 12px 10px;
             }
 
-            .new-game-label {
-                min-height: 58px;
-                padding: 9px 10px 10px;
+            .catalog-field {
+                font-size: 12px;
             }
 
-            .new-game-label strong {
-                font-size: 13px;
+            .catalog-field input,
+            .catalog-field select {
+                min-height: 44px;
+                padding-top: 7px;
+                padding-bottom: 7px;
             }
 
-            .quick-picker-heading {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 2px;
-            }
-
-            .quick-picker-title {
-                font-size: 17px;
-            }
-
-            .quick-game-grid {
+            .catalog-results {
                 margin-top: 12px;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 10px 8px;
-            }
-
-            .detail-picker-heading {
-                margin-top: 45px;
             }
 
             .game-grid {
-                grid-template-columns: 1fr;
-                gap: 19px;
+                margin-top: 18px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px 10px;
             }
 
-            .game-groups {
-                gap: 48px;
+            .game-card-button {
+                border-radius: 12px;
             }
 
-            .game-group-heading {
-                margin-bottom: 15px;
-                align-items: flex-start;
-            }
-
-            .game-group-number {
-                width: 35px;
-                height: 35px;
-            }
-
-            .game-group-title {
-                font-size: 21px;
+            .card-body {
+                padding: 9px;
+                gap: 5px;
             }
 
             .game-title {
-                font-size: 22px;
+                font-size: 14px;
             }
 
-            .game-card-badges {
-                inset: 9px 9px auto;
-            }
-
-            .popular-badge {
-                top: 9px;
-                left: 9px;
-            }
-
-            .popular-badge,
-            .online-badge,
-            .device-badge,
-            .feature-badge,
-            .new-badge {
-                min-height: 25px;
-                padding: 4px 8px;
-                font-size: 9px;
-            }
-
-            .popular-badge::before,
-            .device-badge::before {
-                font-size: 9px;
+            .game-category,
+            .game-note {
+                font-size: 11px;
             }
 
             .creator {
@@ -2053,12 +1685,8 @@
         }
 
         @media (max-width: 390px) {
-            .header-link {
-                display: none;
-            }
-
             .brand-logo {
-                width: 230px;
+                width: min(178px, 54vw);
             }
 
             .hero-showcase {
@@ -2140,6 +1768,59 @@
             <div class="fact"><span class="fact-icon" aria-hidden="true">✦</span>ほんきの むずかしさも ある</div>
         </div>
 
+        <section class="catalog" id="games" aria-labelledby="games-title">
+            <div class="catalog-heading">
+                <p class="section-kicker">ひとめで えらぶ</p>
+                <h2 class="section-title" id="games-title">ゲームを えらぼう</h2>
+                <p class="section-copy">
+                    えを タッチして、あそびかたを みてみよう。
+                </p>
+            </div>
+
+            <div class="catalog-status" id="catalog-status">
+                <p id="catalog-message" role="status" aria-live="polite">ゲームいちらんを よみこんでいます。</p>
+                <div class="catalog-status-actions">
+                    <button id="catalog-retry" type="button" hidden>もういちど よみこむ</button>
+                    <a href="guide/">ゲームガイドから えらぶ</a>
+                </div>
+            </div>
+
+            <div id="catalog-content" hidden>
+                <div class="catalog-tools">
+                    <div class="catalog-views" role="group" aria-label="ゲームの いちらんを きりかえる">
+                        <button class="catalog-view" type="button" data-catalog-view="all" aria-pressed="true" aria-controls="game-grid">すべて <span class="view-count"></span></button>
+                        <button class="catalog-view" type="button" data-catalog-view="new" aria-pressed="false" aria-controls="game-grid">あたらしい <span class="view-count"></span></button>
+                        <button class="catalog-view" type="button" data-catalog-view="online" aria-pressed="false" aria-controls="game-grid">オンライン <span class="view-count"></span></button>
+                    </div>
+                    <div class="catalog-fields">
+                        <label class="catalog-field catalog-search" for="game-search">
+                            なまえ・ことばで さがす
+                            <input id="game-search" type="search" placeholder="れい：ねこ、けいさん" maxlength="100" autocomplete="off" aria-controls="game-grid">
+                        </label>
+                        <label class="catalog-field" for="game-group-filter">
+                            あそびの しゅるい
+                            <select id="game-group-filter" aria-controls="game-grid"><option value="all">すべて</option></select>
+                        </label>
+                        <label class="catalog-field" for="game-skill-filter">
+                            つかう ちから
+                            <select id="game-skill-filter" aria-controls="game-grid"><option value="all">すべて</option></select>
+                        </label>
+                    </div>
+                    <div class="catalog-results">
+                        <p class="filter-status" id="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                        <button class="catalog-reset" id="catalog-reset" data-reset-catalog type="button" hidden>すべてに もどす</button>
+                    </div>
+                    <p class="filter-context" id="filter-context"></p>
+                </div>
+                <div class="game-grid" id="game-grid"></div>
+                <div class="catalog-empty" id="catalog-empty" hidden>
+                    <p>ゲームが みつかりませんでした。<br>ことばや えらんだ しゅるいを かえてみてね。</p>
+                    <button class="catalog-reset" data-reset-catalog type="button">すべての ゲームを みる</button>
+                </div>
+            </div>
+            <noscript><p class="filter-status"><a href="guide/">ゲームガイドから えらぶ</a></p></noscript>
+        </section>
+
         <section class="intro" aria-labelledby="intro-title">
             <div class="intro-copy">
                 <p class="section-kicker">あそびかたは かんたん</p>
@@ -2162,67 +1843,6 @@
                     <p>むずかしさを あげると、すばやい はんだんや しゅうちゅうが ひつようです。</p>
                 </article>
             </div>
-        </section>
-
-        <section class="catalog" id="games" aria-labelledby="games-title">
-            <div class="catalog-heading">
-                <p class="section-kicker">どれから あそぶ？</p>
-                <h2 class="section-title" id="games-title">ゲームを えらぼう</h2>
-                <p class="section-copy">
-                    えを みて、ピンときた ゲームを タッチ！
-                    あそびかたと プレイがめんを みられます。
-                </p>
-            </div>
-
-            <div class="catalog-status" id="catalog-status">
-                <p id="catalog-message" role="status" aria-live="polite">ゲームいちらんを よみこんでいます。</p>
-                <div class="catalog-status-actions">
-                    <button id="catalog-retry" type="button" hidden>もういちど よみこむ</button>
-                    <a href="guide/">ゲームガイドから えらぶ</a>
-                </div>
-            </div>
-
-            <div id="catalog-content" hidden>
-            <section class="new-games" id="new-games-section" aria-labelledby="new-games-title" hidden>
-                <div class="new-games-heading">
-                    <div>
-                        <p>NEW GAMES</p>
-                        <h3 id="new-games-title">あたらしいゲーム</h3>
-                    </div>
-                    <span><span id="new-games-copy">あたらしい あそびが ふえました。</span><br><b class="new-games-action">きになる えを タッチ！</b></span>
-                </div>
-                <div class="new-game-grid" id="new-game-grid"></div>
-            </section>
-
-            <div class="quick-picker" aria-labelledby="quick-picker-title">
-                <div class="quick-picker-heading">
-                    <h3 class="quick-picker-title" id="quick-picker-title">ひとめで えらぶ</h3>
-                    <p class="quick-picker-note">きになる えを タッチ！</p>
-                </div>
-                <div class="quick-game-grid" id="quick-game-grid"></div>
-            </div>
-
-            <div class="detail-picker-heading">
-                <strong>スクロールして じっくり えらぶ</strong>
-                <span>つかう ちからでも さがせます</span>
-            </div>
-
-            <div class="filters" role="group" aria-label="つかう ちからで えらぶ">
-                <button class="filter-button" type="button" data-filter="all" aria-pressed="true">すべて</button>
-                <button class="filter-button" type="button" data-filter="みつける" aria-pressed="false">みつける</button>
-                <button class="filter-button" type="button" data-filter="おぼえる" aria-pressed="false">おぼえる</button>
-                <button class="filter-button" type="button" data-filter="おいかける" aria-pressed="false">おいかける</button>
-                <button class="filter-button" type="button" data-filter="くらべる" aria-pressed="false">くらべる</button>
-                <button class="filter-button" type="button" data-filter="つなぐ" aria-pressed="false">つなぐ</button>
-                <button class="filter-button" type="button" data-filter="かんがえる" aria-pressed="false">かんがえる</button>
-                <button class="filter-button" type="button" data-filter="えらぶ" aria-pressed="false">えらぶ</button>
-                <button class="filter-button" type="button" data-filter="すばやく" aria-pressed="false">すばやく</button>
-            </div>
-            <p class="filter-status" id="filter-status" aria-live="polite"></p>
-
-            <div class="game-groups" id="game-grid"></div>
-            </div>
-            <noscript><p class="filter-status"><a href="guide/">ゲームガイドから えらぶ</a></p></noscript>
         </section>
 
         <section class="creator" aria-labelledby="creator-title">
@@ -2282,6 +1902,7 @@
                 <p class="dialog-kicker">こんな ゲームです</p>
                 <h2 class="dialog-title" id="dialog-title"></h2>
                 <p class="dialog-description" id="dialog-description"></p>
+                <div class="dialog-notes" id="dialog-notes" hidden></div>
                 <p class="dialog-skill-heading">つかう ちから</p>
                 <div class="dialog-skill-list" id="dialog-skills"></div>
                 <a class="play-button" id="dialog-play" href="#">このゲームで あそぶ</a>
@@ -2289,6 +1910,6 @@
         </div>
     </dialog>
 
-    <script id="game-catalog" src="assets/catalog.js?v=699e80c83368" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
+    <script id="game-catalog" src="assets/catalog.js?v=b4c7cee51fbd" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
 </body>
 </html>

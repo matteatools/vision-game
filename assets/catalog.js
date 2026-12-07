@@ -1,6 +1,5 @@
 (() => {
         let games = [];
-        let onlineGames = [];
 
         const gameGroups = [
             {
@@ -55,16 +54,18 @@
         const catalogStatus = document.querySelector("#catalog-status");
         const catalogMessage = document.querySelector("#catalog-message");
         const catalogRetry = document.querySelector("#catalog-retry");
-        const quickGameGrid = document.querySelector("#quick-game-grid");
-        const newGamesSection = document.querySelector("#new-games-section");
-        const newGameGrid = document.querySelector("#new-game-grid");
-        const newGamesCopy = document.querySelector("#new-games-copy");
-        const quickPickerTitle = document.querySelector("#quick-picker-title");
-        const quickPickerNote = document.querySelector(".quick-picker-note");
-        const mobileQuickQuery = window.matchMedia("(max-width: 700px)");
         const gameGrid = document.querySelector("#game-grid");
-        const filterButtons = [...document.querySelectorAll(".filter-button")];
+        const searchInput = document.querySelector("#game-search");
+        const groupSelect = document.querySelector("#game-group-filter");
+        const skillSelect = document.querySelector("#game-skill-filter");
+        const viewButtons = [...document.querySelectorAll("[data-catalog-view]")];
         const filterStatus = document.querySelector("#filter-status");
+        const filterContext = document.querySelector("#filter-context");
+        const resetButton = document.querySelector("#catalog-reset");
+        const emptyResults = document.querySelector("#catalog-empty");
+        const dialogNotes = document.querySelector("#dialog-notes");
+        const searchIndex = new Map();
+        const cards = new Map();
         const dialog = document.querySelector("#game-dialog");
         const dialogClose = document.querySelector("#dialog-close");
         const dialogImage = document.querySelector("#dialog-image");
@@ -75,6 +76,8 @@
         let lastDialogTrigger = null;
         let closingDialog = false;
         let currentFilter = "all";
+        let currentGroup = "all";
+        let currentView = "all";
         let catalogPosition = null;
         let dataScript = null;
         let loadAttempt = 0;
@@ -132,8 +135,6 @@
                     );
                     if (!valid) throw new Error("Invalid published game");
                     games = published;
-                    onlineGames = games.filter((game) => game.onlineOrder)
-                        .sort((first, second) => first.onlineOrder - second.onlineOrder);
                     if (!games.length) {
                         setCatalogStatus("empty");
                         return;
@@ -143,7 +144,7 @@
                     restoreCatalog();
                     prepareInitialDialog();
                     if (retry && !dialog.open) {
-                        quickGameGrid.querySelector("a")?.focus({ preventScroll: true });
+                        searchInput.focus({ preventScroll: true });
                     }
                 } catch (error) {
                     fail();
@@ -153,33 +154,20 @@
             document.head.append(script);
         }
 
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (character) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[character]));
+        }
+
         function skillMarkup(skills) {
-            return skills.map((skill) => `<span class="skill-chip">${skill}</span>`).join("");
+            return skills.map((skill) => `<span class="skill-chip">${escapeHtml(skill)}</span>`).join("");
         }
 
-        function gameTitleMarkup(game) {
-            if (!game.dialogTitleParts) return game.title;
-            return game.dialogTitleParts
-                .map((part) => `<span class="title-part">${part}</span>`)
-                .join("<wbr>");
-        }
-
-        function onlineBadgeMarkup(game, badgeClass = "online-badge") {
-            return game.onlineLabel
-                ? `<span class="${badgeClass}" data-online-label="${game.onlineLabel}">${game.onlineLabel}</span>`
-                : "";
-        }
-
-        function deviceBadgeMarkup(note) {
-            return note
-                ? `<span class="device-badge">${note}</span>`
-                : "";
-        }
-
-        function featureBadgeMarkup(note) {
-            return note
-                ? `<span class="feature-badge">${note}</span>`
-                : "";
+        function normalizeSearch(value) {
+            return value.normalize("NFKC").toLowerCase()
+                .replace(/[ァ-ヶ]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0x60))
+                .replace(/[\s\p{P}\p{S}]/gu, "");
         }
 
         function isRecentlyPublished(game) {
@@ -190,110 +178,25 @@
             return Number.isFinite(publishedAt) && Date.now() >= publishedAt && Date.now() < publishedAt + eightWeeks;
         }
 
-        function newBadgeMarkup(game) {
-            return isRecentlyPublished(game) ? '<span class="new-badge">NEW</span>' : "";
-        }
-
-        function gameCardBadgesMarkup(game) {
-            const notes = deviceBadgeMarkup(game.deviceNote) + featureBadgeMarkup(game.featureNote);
-            const status = newBadgeMarkup(game) + onlineBadgeMarkup(game);
-            if (!notes && !status) return "";
-
+        function gameCardMarkup(game, index) {
+            const group = gameGroups.find((item) => item.id === game.group);
+            const notes = [game.deviceNote, game.featureNote].filter(Boolean);
+            const badges = (isRecentlyPublished(game) ? '<span class="new-badge">NEW</span>' : "")
+                + (game.onlineOrder ? `<span class="online-badge" data-online-label="${escapeHtml(game.onlineLabel ?? "")}">オンライン${game.onlineLabel ? `・${escapeHtml(game.onlineLabel)}` : ""}</span>` : "");
             return `
-                <span class="game-card-badges">
-                    <span class="game-card-notes">${notes}</span>
-                    <span class="game-card-status">${status}</span>
-                </span>
-            `;
-        }
-
-        function renderQuickGames() {
-            const mobileOnly = mobileQuickQuery.matches;
-            const quickGames = mobileOnly ? onlineGames : games;
-
-            quickPickerTitle.textContent = mobileOnly ? "オンラインたいおう" : "ひとめで えらぶ";
-            quickPickerNote.textContent = mobileOnly
-                ? `オンラインで あそべる ${onlineGames.length}つ`
-                : "「たいせん」「きょうりょく」「かいわ」は オンラインたいおうゲーム";
-
-            quickGameGrid.innerHTML = quickGames.map((game, index) => `
-                <div class="quick-game-card">
-                    <a
-                        class="quick-game-button"
-                        href="${game.href}"
-                        data-open-game="${game.slug}"
-                        aria-label="${game.title}の せつめいを みる"
-                    >
-                        ${onlineBadgeMarkup(game, "quick-online")}
-                        <img
-                            src="${game.quickImage ?? game.titleImage}"
-                            data-fallback-src="${game.titleImage}"
-                            alt="${game.title}"
-                            width="320"
-                            height="200"
-                            loading="${index < 8 ? "eager" : "lazy"}"
-                            decoding="async"
-                        >
-                    </a>
-                </div>
-            `).join("");
-        }
-
-        function renderNewGames() {
-            const newGames = games
-                .filter(isRecentlyPublished)
-                .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt));
-            newGamesSection.hidden = newGames.length === 0;
-            newGamesCopy.textContent = `${newGames.length}つの あたらしい あそびが ふえました。`;
-            newGameGrid.innerHTML = newGames.map((game) => `
-                <article>
-                    <a
-                        class="new-game-button"
-                        href="${game.href}"
-                        data-open-game="${game.slug}"
-                        aria-label="${game.title}の せつめいを みる"
-                    >
-                        <span class="new-game-visual">
-                            ${gameCardBadgesMarkup(game)}
-                            <img src="${game.titleImage}" alt="" width="960" height="600" loading="eager" decoding="async">
-                        </span>
-                        <span class="new-game-label">
-                            <strong>${gameTitleMarkup(game)}</strong>
-                            <small>${game.newDescription ?? game.featureNote ?? game.skills.join("・")}</small>
-                        </span>
-                    </a>
-                </article>
-            `).join("");
-        }
-
-        function gameCardMarkup(game) {
-            return `
-                <article class="game-card" data-slug="${game.slug}" data-skills="${game.skills.join(" ")}">
-                    <a
-                        class="game-card-button"
-                        href="${game.href}"
-                        data-open-game="${game.slug}"
-                        aria-label="${game.title}の せつめいを みる"
-                    >
+                <article class="game-card" data-slug="${escapeHtml(game.slug)}" data-game-group="${game.group}">
+                    <a class="game-card-button" href="${escapeHtml(game.href)}"
+                        data-open-game="${escapeHtml(game.slug)}" aria-label="${escapeHtml(game.title)}の せつめいを みる">
                         <span class="game-visual">
-                            ${gameCardBadgesMarkup(game)}
-                            <img
-                                class="game-screen"
-                                src="${game.titleImage}"
-                                alt="${game.title}の タイトルがめん"
-                                width="960"
-                                height="600"
-                                loading="lazy"
-                                fetchpriority="low"
-                                decoding="async"
-                            >
-                            <span class="open-hint">くわしく</span>
+                            <img class="game-screen" src="${escapeHtml(game.quickImage ?? game.titleImage)}"
+                                data-fallback-src="${escapeHtml(game.titleImage)}" alt="" width="320" height="200"
+                                loading="${index < 8 ? "eager" : "lazy"}" decoding="async">
                         </span>
                         <span class="card-body">
-                            <span class="game-title">${gameTitleMarkup(game)}</span>
-                            <span class="skill-list" aria-label="つかう ちから">
-                                ${skillMarkup(game.skills)}
-                            </span>
+                            <span class="game-category">${group.title}</span>
+                            <span class="game-title">${escapeHtml(game.title)}</span>
+                            ${badges ? `<span class="game-card-status">${badges}</span>` : ""}
+                            ${notes.map((note) => `<span class="game-note">${escapeHtml(note)}</span>`).join("")}
                         </span>
                     </a>
                 </article>
@@ -301,48 +204,76 @@
         }
 
         function renderGames() {
-            renderNewGames();
-            renderQuickGames();
-            gameGrid.innerHTML = gameGroups.map((group, index) => `
-                <section
-                    class="game-group"
-                    data-game-group="${group.id}"
-                    aria-labelledby="game-group-${group.id}"
-                >
-                    <div class="game-group-heading">
-                        <span class="game-group-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
-                        <div>
-                            <h3 class="game-group-title" id="game-group-${group.id}">${group.title}</h3>
-                            <p class="game-group-note">${group.note}</p>
-                        </div>
-                    </div>
-                    <div class="game-grid">
-                        ${games.filter((game) => game.group === group.id)
-                            .map(gameCardMarkup)
-                            .join("")}
-                    </div>
-                </section>
-            `).join("");
+            const skills = [...new Set(games.flatMap((game) => game.skills))];
+            groupSelect.replaceChildren(new Option("すべて", "all"));
+            gameGroups.forEach((group) => {
+                const count = games.filter((game) => game.group === group.id).length;
+                if (count) groupSelect.add(new Option(`${group.title}（${count}）`, group.id));
+            });
+            skillSelect.replaceChildren(new Option("すべて", "all"));
+            skills.forEach((skill) => {
+                const count = games.filter((game) => game.skills.includes(skill)).length;
+                skillSelect.add(new Option(`${skill}（${count}）`, skill));
+            });
+            viewButtons.forEach((button) => {
+                const view = button.dataset.catalogView;
+                const count = games.filter((game) => view === "new" ? isRecentlyPublished(game) : view === "online" ? game.onlineOrder : true).length;
+                button.querySelector(".view-count").textContent = count;
+            });
+            searchIndex.clear();
+            games.forEach((game) => {
+                const group = gameGroups.find((item) => item.id === game.group);
+                // Include existing metadata, without maintaining a second list of search keywords.
+                searchIndex.set(game.slug, normalizeSearch([
+                    game.title, game.description, ...game.skills, group.title,
+                    game.deviceNote, game.featureNote, game.seo?.playTitle, game.seo?.playDescription,
+                    game.seo?.guideTitle, game.seo?.guideDescription
+                ].filter(Boolean).join(" ")));
+            });
+            gameGrid.innerHTML = games.map(gameCardMarkup).join("");
+            cards.clear();
+            gameGrid.querySelectorAll(".game-card").forEach((card) => cards.set(card.dataset.slug, card));
         }
 
-        function setFilter(filter) {
-            currentFilter = filterButtons.some((button) => button.dataset.filter === filter) ? filter : "all";
-            filter = currentFilter;
-            filterButtons.forEach((button) => {
-                button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+        function applyFilters() {
+            const terms = searchInput.value.trim().split(/\s+/).map(normalizeSearch).filter(Boolean);
+            const ordered = [...games];
+            if (currentView === "new") ordered.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+            if (currentView === "online") ordered.sort((a, b) => (a.onlineOrder ?? Infinity) - (b.onlineOrder ?? Infinity));
+            let count = 0;
+            ordered.forEach((game) => {
+                const visible = (currentView !== "new" || isRecentlyPublished(game))
+                    && (currentView !== "online" || Boolean(game.onlineOrder))
+                    && (currentGroup === "all" || game.group === currentGroup)
+                    && (currentFilter === "all" || game.skills.includes(currentFilter))
+                    && terms.every((term) => searchIndex.get(game.slug).includes(term));
+                const card = cards.get(game.slug);
+                card.hidden = !visible;
+                gameGrid.append(card);
+                if (visible) count++;
             });
+            viewButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.catalogView === currentView)));
+            groupSelect.value = currentGroup;
+            skillSelect.value = currentFilter;
+            filterStatus.textContent = `${games.length} ゲームのうち ${count} ゲーム`;
+            resetButton.hidden = currentView === "all" && currentGroup === "all" && currentFilter === "all" && !searchInput.value;
+            emptyResults.hidden = count > 0;
+            const group = gameGroups.find((item) => item.id === currentGroup);
+            filterContext.textContent = group ? `${group.title}：${group.note}` : (currentView === "online"
+                ? "オンラインで たいせん・きょうりょく・かいわが できる ゲームです。"
+                : currentView === "new" ? "さいきん 8しゅうかんに ふえた ゲームです。" : "");
+        }
 
-            document.querySelectorAll(".game-card").forEach((card) => {
-                card.hidden = filter !== "all" && !card.dataset.skills.split(" ").includes(filter);
-            });
+        function setFilters(position = {}) {
+            currentView = viewButtons.some((button) => button.dataset.catalogView === position.view) ? position.view : "all";
+            currentGroup = [...groupSelect.options].some((option) => option.value === position.group) ? position.group : "all";
+            currentFilter = [...skillSelect.options].some((option) => option.value === position.filter) ? position.filter : "all";
+            searchInput.value = typeof position.query === "string" ? position.query.slice(0, 100) : "";
+            applyFilters();
+        }
 
-            document.querySelectorAll(".game-group").forEach((group) => {
-                group.hidden = !group.querySelector(".game-card:not([hidden])");
-            });
-
-            filterStatus.textContent = filter === "all"
-                ? "すべての ゲームを ひょうじしています"
-                : `「${filter}」を つかう ゲームです`;
+        function getCatalogPosition(scrollY = window.scrollY) {
+            return { layoutVersion: 2, filter: currentFilter, group: currentGroup, view: currentView, query: searchInput.value, scrollY };
         }
 
         function updateHistory(state, hash, push = false) {
@@ -356,7 +287,7 @@
         }
 
         function rememberCatalog() {
-            catalogPosition = { filter: currentFilter, scrollY: window.scrollY };
+            catalogPosition = getCatalogPosition();
             updateHistory({ ...history.state, parkCatalog: catalogPosition }, location.hash);
         }
 
@@ -370,9 +301,10 @@
             } catch (error) {
                 // Restoring the list is optional when browser storage is blocked.
             }
-            setFilter(position?.filter ?? "all");
-            if (Number.isFinite(position?.scrollY) && position.scrollY >= 0) {
-                catalogPosition = { filter: currentFilter, scrollY: position.scrollY };
+            setFilters(position ?? {});
+            // Older layouts used a much longer list; retain their filter, but not their pixel position.
+            if (position?.layoutVersion === 2 && Number.isFinite(position.scrollY) && position.scrollY >= 0) {
+                catalogPosition = getCatalogPosition(position.scrollY);
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     window.scrollTo({ top: position.scrollY, behavior: "instant" });
                 }));
@@ -405,6 +337,13 @@
                 });
             }
             dialogDescription.textContent = game.description;
+            dialogNotes.replaceChildren();
+            [game.deviceNote, game.featureNote].filter(Boolean).forEach((note) => {
+                const item = document.createElement("span");
+                item.textContent = note;
+                dialogNotes.append(item);
+            });
+            dialogNotes.hidden = !dialogNotes.children.length;
             dialogSkills.innerHTML = skillMarkup(game.skills);
             dialogPlay.href = game.href;
             dialogImage.src = game.playImage.includes("?v=")
@@ -461,11 +400,30 @@
             openGame(button.dataset.openGame);
         }
 
-        filterButtons.forEach((button) => {
-            button.addEventListener("click", () => setFilter(button.dataset.filter));
+        function changeFilters() {
+            applyFilters();
+            rememberCatalog();
+        }
+
+        viewButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                currentView = button.dataset.catalogView;
+                changeFilters();
+            });
+        });
+        searchInput.addEventListener("input", (event) => { if (!event.isComposing) changeFilters(); });
+        searchInput.addEventListener("compositionend", changeFilters);
+        groupSelect.addEventListener("change", () => { currentGroup = groupSelect.value; changeFilters(); });
+        skillSelect.addEventListener("change", () => { currentFilter = skillSelect.value; changeFilters(); });
+        document.querySelectorAll("[data-reset-catalog]").forEach((button) => {
+            button.addEventListener("click", () => {
+                setFilters();
+                rememberCatalog();
+                searchInput.focus({ preventScroll: true });
+            });
         });
 
-        quickGameGrid.addEventListener("error", (event) => {
+        gameGrid.addEventListener("error", (event) => {
             const image = event.target;
             if (!(image instanceof HTMLImageElement)) return;
             const fallback = image.dataset.fallbackSrc;
@@ -474,14 +432,11 @@
             // Missing thumbnails or a failed request get one fallback, without a retry loop.
             image.src = fallback;
         }, true);
-
-        quickGameGrid.addEventListener("click", handleGameClick);
-        newGameGrid.addEventListener("click", handleGameClick);
         gameGrid.addEventListener("click", handleGameClick);
 
         dialogPlay.addEventListener("click", (event) => {
             if (!normalClick(event)) return;
-            const position = catalogPosition ?? { filter: currentFilter, scrollY: window.scrollY };
+            const position = catalogPosition ?? getCatalogPosition();
             try {
                 sessionStorage.setItem(returnStateKey, JSON.stringify({ ...position, savedAt: Date.now() }));
             } catch (error) {
@@ -511,7 +466,6 @@
         });
 
         catalogRetry.addEventListener("click", () => loadGames(true));
-        mobileQuickQuery.addEventListener("change", () => { if (games.length) renderQuickGames(); });
         window.addEventListener("popstate", syncDialogWithLocation);
         window.addEventListener("hashchange", syncDialogWithLocation);
         window.addEventListener("pageshow", (event) => { if (event.persisted) syncDialogWithLocation(); });
