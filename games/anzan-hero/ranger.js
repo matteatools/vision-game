@@ -19,13 +19,13 @@
  const intro=document.querySelector('#home .home-intro');
  document.body.insertAdjacentHTML('beforeend',`
  <dialog id="multiplyGuide" class="collection-dialog multiply-guide" aria-labelledby="multiplyGuideTitle" aria-describedby="multiplyGuideText">
-  <div class="multiply-guide-heading">${hero}<h2 id="multiplyGuideTitle">すうじを 2かい</h2></div>
-  <p id="multiplyGuideText">1けたの こたえは「0」から おそう！</p>
+  <div class="multiply-guide-heading">${hero}<h2 id="multiplyGuideTitle">1けたは OK！</h2></div>
+  <p id="multiplyGuideText">1けたは すうじ → OK。2けたは そのまま！</p>
   <div class="multiply-guide-examples">
-   <div class="multiply-guide-example" aria-label="こたえが4なら、0、4のじゅんにおす"><span>こたえ <b>4</b></span><div aria-hidden="true"><kbd class="guide-zero">0<small>（1けた）</small></kbd><i>→</i><kbd>4</kbd></div></div>
+   <div class="multiply-guide-example" aria-label="こたえが4なら、4、OKのじゅんにおす"><span>こたえ <b>4</b></span><div aria-hidden="true"><kbd>4</kbd><i>→</i><kbd>OK</kbd></div></div>
    <div class="multiply-guide-example" aria-label="こたえが40なら、4、0のじゅんにおす"><span>こたえ <b>40</b></span><div aria-hidden="true"><kbd>4</kbd><i>→</i><kbd>0</kbd></div></div>
   </div>
-  <p class="multiply-guide-clock">じかんは とまっているよ。</p>
+  <p class="multiply-guide-clock">4は「0 → 4」でも こたえられるよ。<br>じかんは とまっているよ。</p>
   <button id="multiplyGuideStart" class="primary" type="button" autofocus>やってみよう！</button>
  </dialog>`);
  intro.innerHTML=`<div class="setup-nav"><button id="setupToTitle" class="textbtn" type="button">← タイトル</button><img class="command-logo" src="${asset}logo-a.webp" alt="あんざんヒーロー" width="240" height="82"><button id="setupOptions" class="textbtn" type="button">せってい</button></div>`;
@@ -89,7 +89,7 @@
   el('practiceCoach').classList.toggle('hidden',!state?.practice);
   if(!state?.practice)return;
   el('practiceStep').textContent=`${Math.min(3,state.done+1)} / 3`;
-  const first=state.mode==='vision'?'まるの こたえを みつけて タップ！':state.course==='multiply'?'すうじを 2かい おそう！ 1けたの こたえは「0」から。':'こたえを 1かい タップしよう！';
+  const first=state.mode==='vision'?'まるの こたえを みつけて タップ！':state.course==='multiply'?'1けたは すうじ → OK！ 2けたは そのまま おそう。':'こたえを 1かい タップしよう！';
   el('practiceMessage').textContent=state.done===0?`ぼくは レッド。${first}`:state.done===1?'いいぞ！ せいかいすると わざが でるよ。':'あと 1もん。じぶんの ちからで やってみよう！';
  }
  function practiceError(){if(state?.practice)el('practiceMessage').textContent='だいじょうぶ。もういちど かんがえよう！ シールドは へらないよ。';}

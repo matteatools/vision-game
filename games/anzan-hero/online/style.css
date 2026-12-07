@@ -23,3 +23,5 @@
 @media(prefers-reduced-motion:reduce){#team .just-correct,.coop-attack,.coop-attack *{animation:none!important}}
 
 #settings{display:grid;grid-template-columns:minmax(0,1fr)}#settings label{min-width:0}#settings select{width:100%;min-width:0}#settings small{margin:8px}
+
+#answers button.submit{background:#e84c40;border-color:#9f3b33;color:#fff}

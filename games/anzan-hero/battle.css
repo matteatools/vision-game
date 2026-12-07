@@ -48,7 +48,7 @@
 #play.landscape-battle .key{height:clamp(44px,8.8dvh,88px);min-height:44px;padding:0;border:2px solid #294760;border-radius:12px;background:#fff9e9;box-shadow:0 4px 0 #29476080;font-size:clamp(25px,3.6vw,48px);color:#203652}
 #play.landscape-battle .key.del,#play.landscape-battle .key.submit{font-size:clamp(14px,1.7vw,24px)}
 #play.landscape-battle .key.submit{color:#fff;background:#e84c40}
-#play.landscape-battle.multiply-input:not(.vision-mode) .keypad{max-width:900px;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px}
+#play.landscape-battle.multiply-input:not(.vision-mode) .keypad{max-width:900px;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 #play.landscape-battle.multiply-input:not(.vision-mode) .key{height:clamp(44px,7dvh,64px);font-size:clamp(23px,2.3vw,32px)}
 #play.landscape-battle.multiply-input:not(.vision-mode) .key.del{font-size:16px}
 #play.landscape-battle>.toolbar{position:relative;bottom:auto;height:var(--battle-toolbar);padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));gap:8px;border-top:1px solid #819cae;flex-wrap:nowrap}

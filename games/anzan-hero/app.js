@@ -137,7 +137,7 @@ function start(options={}){
  $('play').classList.toggle('practice-mode',state.practice);$('play').classList.remove('manual-paused');$('play').classList.toggle('vision-mode',state.mode==='vision');renderAnswerControls();window.GameBattleUI?.sync();lastTick=performance.now();$('playerNotice').textContent='';$('shieldBreakFx').innerHTML='';$('play').classList.remove('player-impact','enemy-attacking');$('questionCard').classList.remove('wrong-answer');$('sprite').classList.remove('hit');document.querySelectorAll('.popup').forEach(p=>p.remove());renderApproach();renderPlayer();$('enemyName').textContent=enemies[selected].name;$('sprite').classList.add('float');screen('play');newQuestion();renderMonster();
  window.RangerUI?.battleGuide();
 }
-function newQuestion(){state.questionMissed=false;state.finishing=false;renderCombo();state.approachMs=0;state.timeoutHit=false;state.attackMs=0;$('play').classList.remove('enemy-attacking');renderApproach();state.visionValues=null;state.question=state.deck.pop();state.answer='';state.locked=false;state.started=performance.now();state.questionMs=0;$('equation').textContent=`${state.question.a} ${state.question.symbol} ${state.question.b}`;$('answer').textContent='?';$('time').textContent='0.0 びょう';$('round').textContent=`${state.done+1} / ${state.practice?3:M.BATTLE_QUESTIONS} もんめ`;$('feedback').textContent=state.mode==='vision'?'○の こたえを タップ！':state.course!=='multiply'?'こたえを タップ！':'すうじを 2かい おそう！';$('hint').classList.add('hidden');setKeys(false);const question=$('questionCard');question.classList.remove('question-enter');void question.offsetWidth;question.classList.add('question-enter');window.RangerUI?.practiceGuide();renderVision();lastTick=performance.now();}
+function newQuestion(){state.questionMissed=false;state.finishing=false;renderCombo();state.approachMs=0;state.timeoutHit=false;state.attackMs=0;$('play').classList.remove('enemy-attacking');renderApproach();state.visionValues=null;state.question=state.deck.pop();state.answer='';state.locked=false;state.started=performance.now();state.questionMs=0;$('equation').textContent=`${state.question.a} ${state.question.symbol} ${state.question.b}`;$('answer').textContent='?';$('time').textContent='0.0 びょう';$('round').textContent=`${state.done+1} / ${state.practice?3:M.BATTLE_QUESTIONS} もんめ`;$('feedback').textContent=state.mode==='vision'?'○の こたえを タップ！':state.course!=='multiply'?'こたえを タップ！':'1けたは すうじ → OK！';$('hint').classList.add('hidden');setKeys(false);const question=$('questionCard');question.classList.remove('question-enter');void question.offsetWidth;question.classList.add('question-enter');window.RangerUI?.practiceGuide();renderVision();lastTick=performance.now();}
 function setKeys(disabled){document.querySelectorAll('.key,.vision-choice').forEach(b=>b.disabled=disabled);}
 function renderMonster(){const s=enemyStage(state.enemy,state.hp),rage=rageLevel(state.enemy,state.hp);$('sprite').innerHTML=art(state.enemy,s,state.hp===0,state.attackMs>0&&state.hp>0);$('hp').style.width=`${state.hp/120*100}%`;$('hpText').textContent=`のこり ${state.hp} / 120`;$('hpBar').setAttribute('aria-valuenow',state.hp);$('status').textContent=state.hp>0&&enemies[state.enemy].powered?['うらの ちからを みせよう！','まだまだ これからだ！','ほんきに なってきたぞ！','ほんき！ たてを 2つ こわすぞ！','ちょうほんき！ たてを 3つ こわすぞ！'][s]:['まだまだ まけないぞ！','おっ、やるじゃないか！','むむっ、つよいな！','あと すこしで たおせる！','まいった〜！'][s];}
 function selectAnswer(value){
@@ -151,15 +151,15 @@ function renderAnswerControls(){
  $('keypad').setAttribute('aria-label',choices?'こたえを えらぼう':'すうじを いれよう');
  $('keypad').innerHTML=choices
   ?courseAnswerValues(state.course).map(value=>`<button class="key answer-choice" type="button" data-answer="${value}" aria-label="こたえ ${value}">${value}</button>`).join('')
-  :[1,2,3,4,5,6,7,8,9,'del',0].map(k=>`<button class="key ${k==='del'?'del':k===0?'zero-key':''}" type="button" data-key="${k}" aria-label="${k==='del'?'ひとけた けす':k===0?'すうじ 0。1けたの こたえは さいしょに おす':'すうじ '+k}">${k==='del'?'けす':k===0?'<span>0</span><small>（1けた）</small>':k}</button>`).join('');
- $('inputHelp').textContent=state.mode==='vision'?'○の こたえを さがして タップ':choices?'こたえを 1かい タップ':'すうじを 2かい。1けたは 0から';
+  :[1,2,3,4,5,6,7,8,9,'del',0,'submit'].map(k=>`<button class="key ${k==='del'?'del':k==='submit'?'submit':''}" type="button" data-key="${k}" aria-label="${k==='del'?'ひとけた けす':k==='submit'?'OK。こたえを きめる':'すうじ '+k}">${k==='del'?'けす':k==='submit'?'OK':k}</button>`).join('');
+ $('inputHelp').textContent=state.mode==='vision'?'○の こたえを さがして タップ':choices?'こたえを 1かい タップ':'1けたは OK。2けたは じどうで けってい';
 }
 function input(v){
  if(!state||state.paused||state.locked||$('play').classList.contains('hidden'))return;
  v=String(v);
  if(state.mode==='vision'){selectAnswer(v);return;}
  const choices=state.course!=='multiply',values=choices?courseAnswerValues(state.course):[];
- if(v==='submit'){if(choices&&values.includes(Number(state.answer)))submit();return;}
+ if(v==='submit'){if(state.answer&&(!choices||values.includes(Number(state.answer))))submit();return;}
  if(v==='del')state.answer=state.answer.slice(0,-1);
  else if(/^\d$/.test(v)&&state.answer.length<2){
   const next=choices&&state.answer==='0'?v:state.answer+v;
@@ -168,8 +168,8 @@ function input(v){
  }else return;
  $('answer').textContent=(!choices&&state.answer.length===2)?String(Number(state.answer)):state.answer||'?';
  if(choices&&state.answer&&values.includes(Number(state.answer)))selectAnswer(state.answer);
- // Always wait for two presses, even when the correct answer is one digit.
- // The zero key is also the one-digit prefix: 0 -> 4 means 4; 4 -> 0 means 40.
+ // Two digits submit automatically; a single digit can be confirmed with OK.
+ // Leading zero remains valid: 0 -> 4 means 4; 4 -> 0 means 40.
  else if(!choices&&state.answer.length===2)submit();
 }
 function submit(){
