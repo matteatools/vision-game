@@ -36,7 +36,8 @@ window.GAME_DATA = [
       "playDescription": "動き回る宝石を見比べ、大きさや向きが違っても見本と同じ形を見つける、無料・登録不要のWebゲームです。",
       "guideTitle": "へびしょうにんの まほうせき｜動く形を見比べて探す無料ゲーム",
       "guideDescription": "動き回る宝石の輪郭や特徴を見比べ、見本と同じ形を探すゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/magic-gems.webp?v=7ef8640b7ef4"
   },
   {
     "slug": "pyoko-harvest",
@@ -76,7 +77,8 @@ window.GAME_DATA = [
       "playDescription": "畑から飛び出す野菜を見つけてタッチし、野菜うさぎは見送る、無料・登録不要のWebゲームです。",
       "guideTitle": "ピョコッとしゅうかく！｜動く野菜を見つけて選ぶ無料ゲーム",
       "guideDescription": "畑から飛び出す野菜とうさぎを見分け、野菜だけを選んで収穫するゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/pyoko-harvest.webp?v=9ea43e439a82"
   },
   {
     "slug": "number-bubbles",
@@ -115,7 +117,8 @@ window.GAME_DATA = [
       "playDescription": "動いたり消えたりする数字のシャボン玉を追い、1から順番に見つけて選ぶ無料Webゲームです。",
       "guideTitle": "じゅんばんシャボン！｜数字を順番に探して選ぶ無料ゲーム",
       "guideDescription": "動く数字のシャボン玉から次の数字を探し、1から順番に選んでいくゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/number-bubbles.webp?v=7415d1dac1ef"
   },
   {
     "slug": "chameleon-catch",
@@ -153,7 +156,8 @@ window.GAME_DATA = [
       "playDescription": "カメレオンの色ごとのルールを覚え、向きとタイミングを見分けて捕まえる無料Webゲームです。",
       "guideTitle": "カメレオンキャッチ！｜色のルールと向きを判断する無料ゲーム",
       "guideDescription": "カメレオンの色に対応するルールを覚え、体の向きやタイミングを見て捕まえるゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/chameleon-catch.webp?v=ba3687a6dd6b"
   },
   {
     "slug": "yarn-path",
@@ -191,7 +195,8 @@ window.GAME_DATA = [
       "playDescription": "絡まった毛糸を目でたどり、同じ色のポンポンにつながる一本を見つける無料Webゲームです。",
       "guideTitle": "このいっぽん！｜絡まった毛糸を目でたどる無料ゲーム",
       "guideDescription": "交差する毛糸の道筋を目でたどり、同じ色につながる一本を見つけるゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/yarn-path.webp?v=70b3ab12361b"
   },
   {
     "slug": "color-ghosts",
@@ -230,7 +235,8 @@ window.GAME_DATA = [
       "playDescription": "夜に現れた幽霊の色と窓の場所を覚え、朝に同じ場所を見つけてお札を貼る無料Webゲームです。",
       "guideTitle": "おぼえて！いろゆうれい｜色と場所を覚えて探す無料記憶ゲーム",
       "guideDescription": "夜に見た幽霊の色と窓の場所を覚え、朝の画面で同じ場所を探すゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/color-ghosts.webp?v=42722971012f"
   },
   {
     "slug": "most-candy",
@@ -272,7 +278,8 @@ window.GAME_DATA = [
       "playDescription": "キャンディを色・形・大きさで見比べ、同じ仲間の数を確かめて最も多いものを選ぶ無料Webゲームです。",
       "guideTitle": "いちばんおおいキャンディは？｜特徴を比べて多い仲間を探すゲーム",
       "guideDescription": "キャンディの色・形・大きさを見比べ、同じ仲間を数えて最も多いものを選ぶゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/most-candy.webp?v=deeccc6b71a8"
   },
   {
     "slug": "light-window",
@@ -311,7 +318,8 @@ window.GAME_DATA = [
       "playDescription": "図形のブロックを回したり裏返したりし、すき間なく組み合わせて窓を完成させる無料Webパズルです。",
       "guideTitle": "ひかりのまど｜図形を回して組み合わせる無料パズル",
       "guideDescription": "光のブロックの向きや裏表を見比べ、回転・反転させて窓へすき間なく組み合わせるパズルを紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/light-window.webp?v=e830a924269d"
   },
   {
     "slug": "total-ten",
@@ -351,7 +359,8 @@ window.GAME_DATA = [
       "playDescription": "隣り合う数字をつないで合計をぴったり10や20にし、スライムを切る無料・登録不要のWebゲームです。",
       "guideTitle": "ぽんすけの あわせて10｜数字をつないで合計を考える無料ゲーム",
       "guideDescription": "隣り合う数字の組み合わせを考え、つないだ合計を10や20にするゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/total-ten.webp?v=bf23fb23d515"
   },
   {
     "slug": "star-walk",
@@ -388,7 +397,8 @@ window.GAME_DATA = [
       "playDescription": "動き方の違う星を選び、その位置を目で追いながら指やマウスでたどる無料Webゲームです。",
       "guideTitle": "ほしぞらの くうちゅうさんぽ｜動く星を目で追う無料ゲーム",
       "guideDescription": "空を動く星の位置を見ながら、指やマウスを合わせて動きをたどるゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/star-walk.webp?v=6340df998a50"
   },
   {
     "slug": "jiwa-fushigi",
@@ -426,7 +436,8 @@ window.GAME_DATA = [
       "playDescription": "学校の風景を見ながら、時間をかけてゆっくり変わる三つの場所を見つける無料Webゲームです。",
       "guideTitle": "がっこうのジワふしぎ｜ゆっくり変わる場所を見つける無料ゲーム",
       "guideDescription": "学校の風景で少しずつ変化する場所を探し、変化する前後の様子を見比べるゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/jiwa-fushigi.webp?v=e5d358b29be3"
   },
   {
     "slug": "alien-search",
@@ -463,7 +474,8 @@ window.GAME_DATA = [
       "playDescription": "春夏秋冬のにぎやかな絵の中から、見本と同じ特徴を持つ五人の宇宙人を探す無料Webゲームです。",
       "guideTitle": "うちゅうじんをさがせ！｜絵の中から見本と同じものを探すゲーム",
       "guideDescription": "季節のにぎやかな風景から、色や形などを見比べて見本と同じ宇宙人を探すゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/alien-search.webp?v=4cc791cc3711"
   },
   {
     "slug": "post-office",
@@ -503,7 +515,8 @@ window.GAME_DATA = [
       "playDescription": "流れる手紙の色を見分け、同じ色がちょうど五通そろう瞬間に笛を鳴らす無料Webゲームです。",
       "guideTitle": "ぴったりゆうびんきょく｜手紙の色と数を見比べる無料ゲーム",
       "guideDescription": "流れる手紙の色と数を見比べ、同じ色が五通そろう瞬間を判断するゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/post-office.webp?v=bb919d283438"
   },
   {
     "slug": "waterworks",
@@ -541,7 +554,8 @@ window.GAME_DATA = [
       "playDescription": "パイプの向きとつながりを考え、すべての家へ水が届く道を作る無料・登録不要のWebパズルです。",
       "guideTitle": "すいどうこうじ｜パイプの向きを考えて道をつなぐ無料パズル",
       "guideDescription": "パイプの入口と出口を見比べて向きを変え、すべての家へ水が届く道をつなぐパズルの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/waterworks.webp?v=92b624d3e0b7"
   },
   {
     "slug": "robot-factory",
@@ -580,7 +594,8 @@ window.GAME_DATA = [
       "playDescription": "見本と同じ色・形のパーツを見つけて組み合わせ、動物ロボを完成させる無料Webゲームです。",
       "guideTitle": "ロボこうじょう｜色と形を見分けてパーツを組み合わせるゲーム",
       "guideDescription": "見本の色と形を確かめ、条件に合うパーツを探して動物ロボを組み立てるゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/robot-factory.webp?v=817ee9ab43a9"
   },
   {
     "slug": "world-zoo",
@@ -619,7 +634,8 @@ window.GAME_DATA = [
       "playDescription": "五×五の文字盤から上下左右につながる動物の名前を見つけ、百種類の仲間を集める無料Webゲームです。",
       "guideTitle": "せかいどうぶつえん｜文字をつないで動物を探す無料ゲーム",
       "guideDescription": "五×五の文字盤から動物の名前を探し、上下左右につながる文字をなぞって百種類の仲間を集める遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/world-zoo.webp?v=89e9a93fcbc5"
   },
   {
     "slug": "kemono-karate",
@@ -660,7 +676,8 @@ window.GAME_DATA = [
       "playDescription": "ためる・まもる・はなつの三手から相手の考えを読み、先に三本を取る二人対戦・一人対戦対応の無料Webゲームです。",
       "guideTitle": "けものからて｜相手の考えを読む心理戦ゲーム",
       "guideDescription": "ためる・まもる・はなつの関係と気合いを使い、相手の次の一手を考えて対戦するゲームの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/kemono-karate.webp?v=4860ca94e7c0"
   },
   {
     "slug": "warikiri-code",
@@ -700,7 +717,8 @@ window.GAME_DATA = [
       "playDescription": "数字を割り切れるキーを選び、一になるまで割ってバグを修理する無料の算数Webゲームです。",
       "guideTitle": "わりきりコード｜割り切れる数を考える無料算数ゲーム",
       "guideDescription": "数字を割り切れるキーを判断し、一になるまで割る順番を考えるゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/warikiri-code.webp?v=93017f2bb399"
   },
   {
     "slug": "mentaru-shindan",
@@ -739,7 +757,8 @@ window.GAME_DATA = [
       "playDescription": "十二の場面で自分に近い行動を選び、三十六種類のめんキャラから結果を見る無料の診断ゲームです。",
       "guideTitle": "めんタルしんだん｜答えを選んで結果を話せる無料ゲーム",
       "guideDescription": "十二の場面で自分に近い行動を選び、三十六種類のめんキャラの結果を家族や友達と話せるゲームを紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/mentaru-shindan.webp?v=504daf2d166c"
   },
   {
     "slug": "seirei-okuri",
@@ -778,7 +797,8 @@ window.GAME_DATA = [
       "playDescription": "ランタンのせいれいを移して同じ仲間をそろえ、空へ送る順番を考える無料のWebパズルゲームです。",
       "guideTitle": "せいれいおくり｜移す順番を考える無料パズルゲーム",
       "guideDescription": "ランタンのせいれいを同じ仲間にそろえ、空き場所と移す順番を考えて五十のステージに挑戦する遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/seirei-okuri.webp?v=c433609caf18"
   },
   {
     "slug": "peko-bento",
@@ -822,7 +842,8 @@ window.GAME_DATA = [
       "playDescription": "○と△のヒントとこれまでの記録を比べ、三つのおかずと場所を推理する無料のWebゲームです。",
       "guideTitle": "ペコのひみつのおべんとう｜○△で推理する無料ゲーム",
       "guideDescription": "○と△のヒントを読み取り、これまでに試したおべんとうを比べて三つのおかずと場所を推理する遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/peko-bento.webp?v=80b88082f859"
   },
   {
     "slug": "kamesennin-cards",
@@ -863,7 +884,8 @@ window.GAME_DATA = [
       "playDescription": "たし算・ひき算・かけ算のカードを使い、答えを選んだり並べたりして遊べる無料の算数Webゲームです。",
       "guideTitle": "かめせんにんのけいさんあそび｜計算の答えを選んで並べる無料ゲーム",
       "guideDescription": "たし算・ひき算・かけ算のカードで、答えを選ぶ、探す、順番に並べる四つの遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/kamesennin-cards.webp?v=4c925dbff5d0"
   },
   {
     "slug": "tsurusennin-shodo",
@@ -909,7 +931,8 @@ window.GAME_DATA = [
       "playDescription": "ひらがな・カタカナをお手本と見比べ、一文字や言葉を書いて練習できる無料の国語Webゲームです。",
       "guideTitle": "つるせんにんの しょどうきょうしつ｜文字を書く無料ゲーム",
       "guideDescription": "ひらがなとカタカナを、お手本と見比べながら一文字や言葉で練習するゲームの内容と遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/tsurusennin-shodo.webp?v=b27a21c8430c"
   },
   {
     "slug": "anzan-hero",
@@ -951,7 +974,8 @@ window.GAME_DATA = [
       "playDescription": "たし算・ひき算・九九を暗算し、答えを選んでモンスターと戦う無料の算数Webゲームです。",
       "guideTitle": "あんざんヒーロー｜計算でモンスターと戦う無料算数ゲーム",
       "guideDescription": "たし算・ひき算・九九を暗算し、答えを選んで技を放ちながらステージへ挑戦するゲームを紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/anzan-hero.webp?v=88af2594c36e"
   },
   {
     "slug": "pan-socks",
@@ -995,7 +1019,8 @@ window.GAME_DATA = [
       "playDescription": "色と模様が同じ靴下を見つけ、二枚ずつそろえて三十日間の物語を進める無料Webゲームです。",
       "guideTitle": "くつしたをそろえる｜色と模様を見比べる無料ゲーム",
       "guideDescription": "色と模様が同じ靴下を二枚ずつ選び、さまざまな出来事を乗り越えて三十日間を進める遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/pan-socks.webp?v=c08137d91c26"
   },
   {
     "slug": "classroom-werewolf",
@@ -1036,6 +1061,7 @@ window.GAME_DATA = [
       "playDescription": "4〜10人で顔を合わせて話し合い、端末で投票する人狼ゲームです。一人用の「放課後の教室」も遊べます。",
       "guideTitle": "きょうしつじんろうの遊び方｜話し合いと投票のゲーム",
       "guideDescription": "きょうしつじんろうの部屋の作り方や投票のしかたと、一人用「放課後の教室」の遊び方を紹介します。"
-    }
+    },
+    "quickImage": "assets/home/quick/classroom-werewolf.webp?v=e14b59781ae9"
   }
 ];

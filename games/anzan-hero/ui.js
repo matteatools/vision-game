@@ -11,11 +11,11 @@
     el('selectedEnemyArt').innerHTML = art(selected);
     el('selectedEnemyName').textContent = enemy.name;
     el('selectedEnemyDetail').textContent = enemy.powered
-      ? 'うらステージ。ほんきになると こうげきが つよくなる！'
+      ? `${rules.questions}もんで げきは！ ほんきになると こうげきが つよくなる！`
       : enemy.type;
     el('stageRule').innerHTML = `<div class="stage-mission"><div class="stage-number"><span>${rules.awakened?'うらステージ':'ステージ'}</span><strong>${rules.number}<small> / 10</small></strong></div><div class="stage-clock"><small>こうげきまで</small><strong>${rules.seconds}<span>びょう</span></strong></div>${rules.tableLabel?`<p class="stage-tables">${rules.tableLabel}</p>`:''}</div><div class="stage-track" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i+1===rules.number?'current':''}">${i+1}</i>`).join('')}</div>`;
     el('rewardRule').textContent = `クリアで シールド × ${GameModel.SHIELD_POWER[rules.rewardTier]} パワー`;
-    el('startSummary').textContent = `${COURSES.find(c => c.id === course).name} ／ ${stageLabel(rules)} ／ ${rules.seconds}びょう`;
+    el('startSummary').textContent = `${COURSES.find(c => c.id === course).name} ／ ${stageLabel(rules)} ／ ${rules.seconds}びょう ／ ${rules.questions}もん`;
   }
 
   function effectImage(effect) {

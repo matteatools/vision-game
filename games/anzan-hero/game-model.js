@@ -128,7 +128,10 @@ const gachaFinishers=Object.freeze(finisherFamilies.filter(f=>f.source==='gacha'
 const gachaEffects=Object.freeze(effects.filter(e=>!e.starter&&(!e.ultimate||e.source==='gacha')));
 const DEFAULT_EQUIPMENT=Object.freeze(['hero-punch','hero-rush','hero-finale']);
 const STARTER_EFFECTS=DEFAULT_EQUIPMENT;
-function comboSlot(combo){return combo>=10?2:combo===COMBO_TRIGGER?1:0;}
+function comboSlot(combo){
+ if(!Number.isInteger(combo)||combo<=0)return 0;
+ return combo%10===0?2:combo%10===COMBO_TRIGGER?1:0;
+}
 function slotAccepts(effect,slot){return !!effect&&Number.isInteger(slot)&&slot>=0&&slot<3&&effect.slot===slot;}
 const validCourse=id=>COURSE_IDS.includes(id)?id:DEFAULT_COURSE;
 const validEnemy=n=>Number.isInteger(n)&&n>=0&&n<COUNT;

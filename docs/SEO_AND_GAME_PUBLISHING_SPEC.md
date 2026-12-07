@@ -100,9 +100,12 @@
 正本データを更新したら次を実行する。
 
 ```powershell
+python scripts/build-home-thumbnails.py
 powershell -ExecutionPolicy Bypass -File scripts/build-site.ps1
 powershell -ExecutionPolicy Bypass -File scripts/check-seo.ps1
 ```
+
+ゲーム追加・タイトル画像更新時は、Python・Pillowで`build-home-thumbnails.py`を実行し、`assets/home/quick/{slug}.webp`に一覧用画像を生成する。`build-site.ps1`はこの画像のハッシュ付きURLを生成データの`quickImage`へ付加する。`data/games.json`では元の`titleImage`を管理し、`quickImage`は手書きしない。
 
 `build-site.ps1`は次を同期する。
 

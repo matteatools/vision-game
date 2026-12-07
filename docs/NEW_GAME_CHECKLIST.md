@@ -32,6 +32,7 @@
 
 ## 生成と確認
 
+- [ ] `python scripts/build-home-thumbnails.py`で一覧用の軽量画像を生成した（Python・Pillowが必要）
 - [ ] `scripts/build-site.ps1`を実行した
 - [ ] トップページ用データへ反映された
 - [ ] ガイド一覧とガイドページが生成された

@@ -2,6 +2,8 @@
 'use strict';
 const BATTLE_QUESTIONS=10,HIT_POWER=12,VISION_CHOICES=12;
 const stageSeconds=Object.freeze([15,12,10,8,7,6,5,4,3,2]);
+const awakenedSeconds=Object.freeze([3,2.8,2.8,2.6,2.6,2.4,2.4,2,1.8,1.6]);
+const awakenedQuestions=Object.freeze([15,15,15,20,20,20,20,30,30,30]);
 const multiplicationTables=Object.freeze([[1,2,5],[3,4],[1,2,3,4,5],[6,7],[8,9],[6,7,8,9],[1,2,3,4,5,6,7,8,9]].map(rows=>Object.freeze(rows)));
 const multiplicationLabels=Object.freeze(['1・2・5の だん','3・4の だん','1〜5の だん','6・7の だん','8・9の だん','6〜9の だん','すべての だん']);
 const stageRewardTiers=Object.freeze([0,0,0,1,1,1,2,2,3,3]);
@@ -10,9 +12,10 @@ function pool(course='sub-borrow'){const p=[];if(!courses.some(c=>c.id===course)
 function answerValues(course){return [...new Set(pool(course).map(q=>q.answer))].sort((a,b)=>a-b);}
 function stageRules(course,enemy=0,mode='normal'){
  const safeEnemy=Number.isInteger(enemy)&&enemy>=0&&enemy<20?enemy:0,index=safeEnemy%10;
- const multiply=course==='multiply',tableIndex=Math.min(index,6);
- const seconds=(multiply?(index<7?5:stageSeconds[index]):stageSeconds[index])+(mode==='vision'?1:0);
- return {number:index+1,awakened:safeEnemy>=10,seconds,tables:multiply?multiplicationTables[tableIndex]:null,tableLabel:multiply?multiplicationLabels[tableIndex]:'',rewardTier:stageRewardTiers[index]};
+ const awakened=safeEnemy>=10,multiply=course==='multiply',tableIndex=awakened?6:Math.min(index,6);
+ const seconds=(awakened?awakenedSeconds[index]:multiply?(index<7?5:stageSeconds[index]):stageSeconds[index])+(mode==='vision'?1:0);
+ const questions=awakened?awakenedQuestions[index]:BATTLE_QUESTIONS;
+ return {number:index+1,awakened,seconds,questions,maxHp:questions*HIT_POWER,tables:multiply?multiplicationTables[tableIndex]:null,tableLabel:multiply?multiplicationLabels[tableIndex]:'',rewardTier:stageRewardTiers[index]};
 }
 function visionChoices(course,answer,rng=Math.random){
  const others=answerValues(course).filter(value=>value!==answer);

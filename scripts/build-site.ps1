@@ -71,6 +71,13 @@ foreach ($rawGame in $rawGames) { $Games += $rawGame }
 $Published = @($Games | Where-Object { $_.published -eq $true })
 $GameBySlug = @{}
 foreach ($game in $Published) {
+    $quickImage = "assets/home/quick/$($game.slug).webp"
+    $quickImagePath = Resolve-UnderRoot $quickImage
+    if (-not (Test-Path -LiteralPath $quickImagePath -PathType Leaf)) {
+        throw "Missing quick-picker image for $($game.slug). Run python scripts/build-home-thumbnails.py first."
+    }
+    $quickImageVersion = (Get-FileHash -LiteralPath $quickImagePath -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+    $game | Add-Member -NotePropertyName quickImage -NotePropertyValue "${quickImage}?v=$quickImageVersion" -Force
     $GameBySlug[$game.slug] = $game
 }
 
@@ -156,6 +163,8 @@ Write-Utf8NoBom (Join-Path $Root "data\games.generated.js") "window.GAME_DATA = 
 # Replace the old duplicated top-page array with the generated shared data.
 $topPath = Join-Path $Root "index.html"
 $topHtml = Get-Content -Raw -Encoding UTF8 $topPath
+$gameDataVersion = (Get-FileHash -LiteralPath (Join-Path $Root 'data\games.generated.js') -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+$topHtml = [regex]::Replace($topHtml, 'src="data/games\.generated\.js(?:\?[^"]*)?"', "src=`"data/games.generated.js?v=$gameDataVersion`"")
 $topDataBootstrap = @'
 const games = (window.GAME_DATA ?? [])
             .filter((game) => game.published)

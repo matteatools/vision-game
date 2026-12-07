@@ -135,12 +135,13 @@ function play(effect,target=document.getElementById('sprite')){
  clear();
  if(document.hidden||!target||target.getBoundingClientRect().width<1)return false;
  const preview=!!target.closest('dialog'),node=document.createElement('div');
+ const combo=Number.isInteger(effect.combo)&&effect.combo>0?effect.combo:10;
  node.className='ultimate-stage uf-'+effect.ultimateKind+(preview?' ultimate-preview':'');
  node.style.setProperty('--uf-color',color(effect.color,'#ffcd65'));node.style.setProperty('--uf-accent',color(effect.accent,'#fff5d7'));
  node.dataset.effect=effect.id;node.setAttribute('aria-hidden','true');
  const rays=Array.from({length:14},(_,i)=>'<i style="--ray:'+i+'"></i>').join('');
  const particles=Array.from({length:24},(_,i)=>'<i style="--particle:'+i+';--px:'+((i*43)%100)+'%;--py:'+((i*29)%100)+'%;--size:'+(3+i%4*2)+'px"></i>').join('');
- node.innerHTML='<div class="uf-rays">'+rays+'</div><div class="uf-ring uf-ring-one"></div><div class="uf-ring uf-ring-two"></div><div class="uf-particles">'+particles+'</div><div class="uf-art">'+artwork(effect)+'</div><div class="uf-impact"></div>'+(preview?'':'<div class="uf-banner"><small>10コンボ！ パーフェクト！</small><strong>'+effect.name+'</strong></div>');
+ node.innerHTML='<div class="uf-rays">'+rays+'</div><div class="uf-ring uf-ring-one"></div><div class="uf-ring uf-ring-two"></div><div class="uf-particles">'+particles+'</div><div class="uf-art">'+artwork(effect)+'</div><div class="uf-impact"></div>'+(preview?'':'<div class="uf-banner"><small>'+combo+'コンボ！ ひっさつ！</small><strong>'+effect.name+'</strong></div>');
  if(preview)target.classList.add('finisher-anchor');
  (preview?target:document.body).appendChild(node);
  current={node,target,preview,elapsed:0,last:performance.now(),paused:false};place();

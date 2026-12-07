@@ -44,7 +44,7 @@ foreach ($game in $published) {
     if ($game.group -notin $allowedGroups) { Error "$($game.slug): unknown top-page group $($game.group)." }
     if ($game.isVisionTraining -ne $false) { Error "$($game.slug): games must not be classified as vision training without an explicit new decision." }
 
-    foreach ($relative in @($game.titleImage, $game.playImage, $game.ogImage)) {
+    foreach ($relative in @($game.titleImage, $game.playImage, $game.ogImage, "assets/home/quick/$($game.slug).webp")) {
         $assetPath = ([string]$relative).Split('?')[0].Split('#')[0]
         if (-not (Test-Path (Join-Path $Root $assetPath.Replace('/', '\')))) { Error "$($game.slug): missing image $relative." }
     }
