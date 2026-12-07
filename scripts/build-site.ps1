@@ -160,23 +160,15 @@ function New-QualificationDisclosure([string]$Prefix, [string]$HeadingId, [strin
 $generatedJson = $Published | ConvertTo-Json -Depth 12
 Write-Utf8NoBom (Join-Path $Root "data\games.generated.js") "window.GAME_DATA = $generatedJson;`n"
 
-# Replace the old duplicated top-page array with the generated shared data.
+# Keep the catalog's data URL synchronized with the generated shared data.
 $topPath = Join-Path $Root "index.html"
 $topHtml = Get-Content -Raw -Encoding UTF8 $topPath
 $gameDataVersion = (Get-FileHash -LiteralPath (Join-Path $Root 'data\games.generated.js') -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
 $topHtml = [regex]::Replace($topHtml, 'src="data/games\.generated\.js(?:\?[^"]*)?"', "src=`"data/games.generated.js?v=$gameDataVersion`"")
-$topDataBootstrap = @'
-const games = (window.GAME_DATA ?? [])
-            .filter((game) => game.published)
-            .map((game) => ({ ...game }));
-'@
-$topDataPattern = '(?is)const games\s*=\s*\[.*?\]\.map\(\(game\)\s*=>\s*\(\{.*?\}\)\);'
-if (-not [regex]::IsMatch($topHtml, $topDataPattern)) {
-    if ($topHtml -notmatch 'const games = \(window\.GAME_DATA') {
-        throw "Could not locate the top-page game data block."
-    }
-} else {
-    $topHtml = [regex]::Replace($topHtml, $topDataPattern, $topDataBootstrap, 1)
+$catalogVersion = (Get-FileHash -LiteralPath (Join-Path $Root 'assets\catalog.js') -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+$topHtml = [regex]::Replace($topHtml, 'src="assets/catalog\.js(?:\?[^"]*)?"', "src=`"assets/catalog.js?v=$catalogVersion`"")
+if ($topHtml -notmatch 'id="game-catalog"' -or $topHtml -notmatch 'data-games-src="data/games\.generated\.js') {
+    throw "Could not locate the top-page catalog loader."
 }
 $topHtml = Set-GeneratedBlock $topHtml 'qualification-disclosure' (New-QualificationDisclosure '' 'qualification-heading' 'top_to_information')
 Write-Utf8NoBom $topPath $topHtml

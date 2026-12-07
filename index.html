@@ -638,6 +638,55 @@
             box-shadow: var(--shadow-soft);
         }
 
+        .catalog-status {
+            margin-top: 28px;
+            padding: 24px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .catalog-status p {
+            margin: 0 0 18px;
+            font-weight: 800;
+        }
+
+        .catalog-status-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .catalog-status-actions > * {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 2px solid var(--teal-deep);
+            border-radius: 14px;
+            color: var(--teal-deep);
+            background: var(--white);
+            font: inherit;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .catalog-status-actions > :focus-visible {
+            outline: 3px solid var(--coral);
+            outline-offset: 3px;
+        }
+
+        .catalog-status-actions > :disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .catalog-status[hidden],
+        #catalog-content[hidden] {
+            display: none;
+        }
+
         .new-games {
             margin-top: 34px;
             padding: 24px;
@@ -2125,6 +2174,15 @@
                 </p>
             </div>
 
+            <div class="catalog-status" id="catalog-status">
+                <p id="catalog-message" role="status" aria-live="polite">ゲームいちらんを よみこんでいます。</p>
+                <div class="catalog-status-actions">
+                    <button id="catalog-retry" type="button" hidden>もういちど よみこむ</button>
+                    <a href="guide/">ゲームガイドから えらぶ</a>
+                </div>
+            </div>
+
+            <div id="catalog-content" hidden>
             <section class="new-games" id="new-games-section" aria-labelledby="new-games-title" hidden>
                 <div class="new-games-heading">
                     <div>
@@ -2160,9 +2218,10 @@
                 <button class="filter-button" type="button" data-filter="えらぶ" aria-pressed="false">えらぶ</button>
                 <button class="filter-button" type="button" data-filter="すばやく" aria-pressed="false">すばやく</button>
             </div>
-            <p class="filter-status" id="filter-status" aria-live="polite">すべての ゲームを ひょうじしています</p>
+            <p class="filter-status" id="filter-status" aria-live="polite"></p>
 
             <div class="game-groups" id="game-grid"></div>
+            </div>
             <noscript><p class="filter-status"><a href="guide/">ゲームガイドから えらぶ</a></p></noscript>
         </section>
 
@@ -2230,6 +2289,6 @@
         </div>
     </dialog>
 
-    <script id="game-catalog" src="assets/catalog.js?v=20261208a" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
+    <script id="game-catalog" src="assets/catalog.js?v=699e80c83368" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
 </body>
 </html>

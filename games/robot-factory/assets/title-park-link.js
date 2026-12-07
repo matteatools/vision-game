@@ -6,7 +6,7 @@ function ensureTitleParkLink() {
 
   const parkLink = document.createElement("a");
   parkLink.className = "game-park-link";
-  parkLink.href = "../../index.html";
+  parkLink.href = "../../index.html#games";
   parkLink.textContent = "ゲームパークへ もどる";
   titleMenu.append(parkLink);
 }

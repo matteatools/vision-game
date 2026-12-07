@@ -294,7 +294,7 @@
             <button class="title-list-button" id="zooButton" type="button">どうぶつリスト <span aria-label="ふっかつした どうぶつ ${save.revived.length}ひき、ぜんぶで ${ROSTER_SIZE}ひき">${save.revived.length} / ${ROSTER_SIZE}</span></button>
           </nav>
           <div class="title-utilities">
-            <button id="parkButton" type="button">← ゲームパークへ</button>
+            <button id="parkButton" type="button">ゲームパークへ もどる</button>
             <button id="titleSettingsButton" type="button" aria-haspopup="dialog">おと・クレジット</button>
           </div>
         </div>
@@ -1345,7 +1345,7 @@
   }
 
   function returnToGamePark() {
-    window.location.href = "../../";
+    window.location.href = "../../index.html#games";
   }
 
   function ensureAudio() {

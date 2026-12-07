@@ -1256,7 +1256,7 @@ $('#soundBtn').onclick = () => {
   $('#soundBtn').textContent = state.sound ? '♪' : '×';
   $('#soundBtn').setAttribute('aria-label', state.sound ? 'おとを けす' : 'おとを だす');
 };
-$('#parkBtn').onclick = () => { window.location.href = '../../'; };
+$('#parkBtn').onclick = () => { window.location.href = '../../index.html#games'; };
 
 initButtons();
 initSoundBank();

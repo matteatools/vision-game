@@ -2,7 +2,7 @@ import {createGame,moveFood,submit,toggleNote,possibilities} from './core.js';
 import {createLesson,nextLesson,LESSONS} from './lessons.js';
 import {readPrefs,savePrefs} from './storage.js';
 import {Sound} from './audio.js';
-import * as V from './view.js';
+import * as V from './view.js?v=7a943ea70985';
 import {bindInput} from './input.js';
 import {Timeline} from './timeline.js';
 const timeline=new Timeline();

@@ -1,10 +1,6 @@
 (() => {
-        const games = (window.GAME_DATA ?? [])
-            .filter((game) => game.published)
-            .map((game) => ({ ...game }));
-        const onlineGames = games
-            .filter((game) => game.onlineOrder)
-            .sort((first, second) => first.onlineOrder - second.onlineOrder);
+        let games = [];
+        let onlineGames = [];
 
         const gameGroups = [
             {
@@ -52,11 +48,13 @@
                 title: "コミュニケーションゲーム",
                 note: "いっしょに あそんだり、けっかを はなしたりしよう"
             }
-        ].map((group) => ({
-            ...group,
-            slugs: games.filter((game) => game.group === group.id).map((game) => game.slug)
-        }));
+        ];
 
+        const catalogScript = document.querySelector("#game-catalog");
+        const catalogContent = document.querySelector("#catalog-content");
+        const catalogStatus = document.querySelector("#catalog-status");
+        const catalogMessage = document.querySelector("#catalog-message");
+        const catalogRetry = document.querySelector("#catalog-retry");
         const quickGameGrid = document.querySelector("#quick-game-grid");
         const newGamesSection = document.querySelector("#new-games-section");
         const newGameGrid = document.querySelector("#new-game-grid");
@@ -75,6 +73,85 @@
         const dialogSkills = document.querySelector("#dialog-skills");
         const dialogPlay = document.querySelector("#dialog-play");
         let lastDialogTrigger = null;
+        let closingDialog = false;
+        let currentFilter = "all";
+        let catalogPosition = null;
+        let dataScript = null;
+        let loadAttempt = 0;
+        let loadTimer = null;
+        const returnStateKey = `game-park-return:${new URL(".", location.href).pathname}`;
+
+        function setCatalogStatus(state) {
+            catalogContent.hidden = state !== "ready";
+            catalogStatus.hidden = state === "ready";
+            catalogStatus.dataset.state = state;
+            catalogContent.setAttribute("aria-busy", String(state === "loading"));
+            catalogRetry.hidden = state === "ready";
+            catalogRetry.disabled = state === "loading";
+            catalogRetry.textContent = state === "loading" ? "よみこみちゅう…" : "もういちど よみこむ";
+            catalogMessage.textContent = {
+                loading: "ゲームいちらんを よみこんでいます。",
+                error: "ゲームいちらんを よみこめませんでした。もういちど ためしてね。",
+                empty: "いまは ひょうじできる ゲームが ありません。",
+                ready: ""
+            }[state];
+        }
+
+        function loadGames(retry = false) {
+            const attempt = ++loadAttempt;
+            clearTimeout(loadTimer);
+            dataScript?.remove();
+            setCatalogStatus("loading");
+            const script = document.createElement("script");
+            const source = new URL(catalogScript.dataset.gamesSrc, document.baseURI);
+            if (retry) source.searchParams.set("retry", String(Date.now()));
+            script.src = source.href;
+            script.async = true;
+            dataScript = script;
+            window.GAME_DATA = undefined;
+            const fail = () => {
+                if (attempt !== loadAttempt) return;
+                clearTimeout(loadTimer);
+                setCatalogStatus("error");
+            };
+            script.onerror = fail;
+            script.onload = () => {
+                if (attempt !== loadAttempt) return;
+                clearTimeout(loadTimer);
+                try {
+                    const data = window.GAME_DATA;
+                    if (!Array.isArray(data) || !data.every((game) => game && typeof game === "object" && typeof game.published === "boolean")) {
+                        throw new Error("Invalid catalog data");
+                    }
+                    const published = data.filter((game) => game.published);
+                    const valid = published.every((game) =>
+                        [game.slug, game.title, game.href, game.titleImage, game.playImage, game.description]
+                            .every((value) => typeof value === "string" && value.length > 0)
+                        && Array.isArray(game.skills) && game.skills.every((skill) => typeof skill === "string")
+                        && gameGroups.some((group) => group.id === game.group)
+                    );
+                    if (!valid) throw new Error("Invalid published game");
+                    games = published;
+                    onlineGames = games.filter((game) => game.onlineOrder)
+                        .sort((first, second) => first.onlineOrder - second.onlineOrder);
+                    if (!games.length) {
+                        setCatalogStatus("empty");
+                        return;
+                    }
+                    renderGames();
+                    setCatalogStatus("ready");
+                    restoreCatalog();
+                    prepareInitialDialog();
+                    if (retry && !dialog.open) {
+                        quickGameGrid.querySelector("a")?.focus({ preventScroll: true });
+                    }
+                } catch (error) {
+                    fail();
+                }
+            };
+            loadTimer = setTimeout(fail, 10000);
+            document.head.append(script);
+        }
 
         function skillMarkup(skills) {
             return skills.map((skill) => `<span class="skill-chip">${skill}</span>`).join("");
@@ -240,9 +317,7 @@
                         </div>
                     </div>
                     <div class="game-grid">
-                        ${group.slugs
-                            .map((slug) => games.find((game) => game.slug === slug))
-                            .filter(Boolean)
+                        ${games.filter((game) => game.group === group.id)
                             .map(gameCardMarkup)
                             .join("")}
                     </div>
@@ -251,6 +326,8 @@
         }
 
         function setFilter(filter) {
+            currentFilter = filterButtons.some((button) => button.dataset.filter === filter) ? filter : "all";
+            filter = currentFilter;
             filterButtons.forEach((button) => {
                 button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
             });
@@ -268,20 +345,48 @@
                 : `「${filter}」を つかう ゲームです`;
         }
 
-        function replaceHash(value) {
+        function updateHistory(state, hash, push = false) {
             try {
-                const url = value
-                    ? `${window.location.pathname}${window.location.search}#${value}`
-                    : `${window.location.pathname}${window.location.search}`;
-                window.history.replaceState(null, "", url);
+                const url = new URL(location.href);
+                url.hash = hash;
+                history[push ? "pushState" : "replaceState"](state, "", url);
             } catch (error) {
-                // file:// で みるときも、ひょうじは そのまま つづけます。
+                // The catalog and close button remain usable when history is unavailable.
             }
         }
 
-        function openGame(slug, updateHash = true) {
+        function rememberCatalog() {
+            catalogPosition = { filter: currentFilter, scrollY: window.scrollY };
+            updateHistory({ ...history.state, parkCatalog: catalogPosition }, location.hash);
+        }
+
+        function restoreCatalog() {
+            let position = history.state?.parkCatalog;
+            try {
+                const saved = JSON.parse(sessionStorage.getItem(returnStateKey) || "null");
+                if (!position && location.hash === "#games" && saved && Date.now() - saved.savedAt < 1800000) {
+                    position = saved;
+                }
+            } catch (error) {
+                // Restoring the list is optional when browser storage is blocked.
+            }
+            setFilter(position?.filter ?? "all");
+            if (Number.isFinite(position?.scrollY) && position.scrollY >= 0) {
+                catalogPosition = { filter: currentFilter, scrollY: position.scrollY };
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    window.scrollTo({ top: position.scrollY, behavior: "instant" });
+                }));
+            }
+        }
+
+        function openGame(slug, addHistory = true) {
             const game = games.find((item) => item.slug === slug);
             if (!game) return;
+            if (dialog.open && dialog.dataset.slug === slug) return;
+            if (addHistory) {
+                if (!dialog.open) rememberCatalog();
+                updateHistory({ ...history.state, parkDialog: slug }, slug, !dialog.open);
+            }
 
             dialog.dataset.slug = game.slug;
             dialogTitle.textContent = "";
@@ -311,15 +416,49 @@
                 dialog.showModal();
             }
 
-            if (updateHash) {
-                replaceHash(game.slug);
-            }
         }
 
         function closeGame() {
-            if (dialog.open) {
+            if (!dialog.open || closingDialog) return;
+            if (history.state?.parkDialog === dialog.dataset.slug && location.hash === `#${dialog.dataset.slug}`) {
+                closingDialog = true;
+                history.back();
+            } else {
+                updateHistory({ ...history.state, parkDialog: null }, "games");
                 dialog.close();
             }
+        }
+
+        function syncDialogWithLocation() {
+            closingDialog = false;
+            const slug = location.hash.slice(1);
+            if (games.some((game) => game.slug === slug)) {
+                openGame(slug, false);
+            } else if (dialog.open) {
+                dialog.close();
+            }
+        }
+
+        function prepareInitialDialog() {
+            const slug = location.hash.slice(1);
+            if (!games.some((game) => game.slug === slug)) return;
+            if (history.state?.parkDialog === slug) {
+                openGame(slug, false);
+            } else {
+                updateHistory({ ...history.state, parkDialog: null }, "games");
+                if (!catalogPosition) document.querySelector("#games").scrollIntoView({ behavior: "instant" });
+                openGame(slug);
+            }
+        }
+
+        const normalClick = (event) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+
+        function handleGameClick(event) {
+            const button = event.target.closest("[data-open-game]");
+            if (!button || !normalClick(event)) return;
+            event.preventDefault();
+            lastDialogTrigger = button;
+            openGame(button.dataset.openGame);
         }
 
         filterButtons.forEach((button) => {
@@ -336,34 +475,27 @@
             image.src = fallback;
         }, true);
 
-        quickGameGrid.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-open-game]");
-            if (button) {
-                event.preventDefault();
-                lastDialogTrigger = button;
-                openGame(button.dataset.openGame);
-            }
-        });
+        quickGameGrid.addEventListener("click", handleGameClick);
+        newGameGrid.addEventListener("click", handleGameClick);
+        gameGrid.addEventListener("click", handleGameClick);
 
-        newGameGrid.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-open-game]");
-            if (button) {
-                event.preventDefault();
-                lastDialogTrigger = button;
-                openGame(button.dataset.openGame);
+        dialogPlay.addEventListener("click", (event) => {
+            if (!normalClick(event)) return;
+            const position = catalogPosition ?? { filter: currentFilter, scrollY: window.scrollY };
+            try {
+                sessionStorage.setItem(returnStateKey, JSON.stringify({ ...position, savedAt: Date.now() }));
+            } catch (error) {
+                // Navigation must work even if session storage is unavailable.
             }
-        });
-
-        gameGrid.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-open-game]");
-            if (button) {
-                event.preventDefault();
-                lastDialogTrigger = button;
-                openGame(button.dataset.openGame);
-            }
+            updateHistory({ ...history.state, parkDialog: null, parkCatalog: position }, "games");
+            dialog.close();
         });
 
         dialogClose.addEventListener("click", closeGame);
+        dialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            closeGame();
+        });
 
         dialog.addEventListener("click", (event) => {
             if (event.target === dialog) {
@@ -372,20 +504,16 @@
         });
 
         dialog.addEventListener("close", () => {
-            if (window.location.hash === `#${dialog.dataset.slug}`) {
-                replaceHash("");
-            }
-
+            closingDialog = false;
             if (lastDialogTrigger?.isConnected) {
                 lastDialogTrigger.focus({ preventScroll: true });
             }
         });
 
-        renderGames();
-        mobileQuickQuery.addEventListener("change", renderQuickGames);
-
-        const initialSlug = window.location.hash.slice(1);
-        if (games.some((game) => game.slug === initialSlug)) {
-            openGame(initialSlug, false);
-        }
+        catalogRetry.addEventListener("click", () => loadGames(true));
+        mobileQuickQuery.addEventListener("change", () => { if (games.length) renderQuickGames(); });
+        window.addEventListener("popstate", syncDialogWithLocation);
+        window.addEventListener("hashchange", syncDialogWithLocation);
+        window.addEventListener("pageshow", (event) => { if (event.persisted) syncDialogWithLocation(); });
+        loadGames();
 })();

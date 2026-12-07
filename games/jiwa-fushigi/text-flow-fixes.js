@@ -19,7 +19,7 @@ function restoreNaturalCopyFlow() {
   if (titleCard && !titleCard.querySelector(".game-park-link")) {
     const parkLink = document.createElement("a");
     parkLink.className = "game-park-link";
-    parkLink.href = "../../index.html";
+    parkLink.href = "../../index.html#games";
     parkLink.textContent = "ゲームパークへ もどる";
     titleCard.querySelector(".intro-note")?.before(parkLink);
   }

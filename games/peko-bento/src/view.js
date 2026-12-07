@@ -1,5 +1,5 @@
 import {FOODS,LEVELS} from './core.js';
-import {PARK_URL} from './config.js';
+import {PARK_URL} from './config.js?v=1c2d6fb74051';
 import {LESSONS} from './lessons.js';
 export const food=id=>FOODS.find(f=>f.id===id);
 export const icon=id=>id?`<img draggable="false" src="${food(id).image}" alt="${food(id).name}">`:'';
