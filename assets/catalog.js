@@ -261,7 +261,7 @@
             const group = gameGroups.find((item) => item.id === currentGroup);
             filterContext.textContent = group ? `${group.title}：${group.note}` : (currentView === "online"
                 ? "オンラインで たいせん・きょうりょく・かいわが できる ゲームです。"
-                : currentView === "new" ? "さいきん 8しゅうかんに ふえた ゲームです。" : "");
+                : currentView === "new" ? "さいきんふえたゲームです。" : "");
         }
 
         function setFilters(position = {}) {
