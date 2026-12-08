@@ -45,13 +45,19 @@ try {
             $bundled = Find-BundledDependency 'node\node_modules\playwright'
             if ($bundled) { $env:PLAYWRIGHT_MODULE = $bundled }
         }
-        $browserModes = @(($Modes -split ',') | Where-Object { $_ -and $_ -notin @('online','tablet') })
+        $browserModes = @(($Modes -split ',') | Where-Object { $_ -and $_ -notin @('online','tablet','catalog') })
         if (-not $Modes -or $browserModes.Count -gt 0) {
             Write-Host 'Game startup, storage, layout, and interruption checks'
             $arguments = @('scripts/check-games.cjs')
             if ($OutputDirectory) { $arguments += "--output=$OutputDirectory" }
             if ($Games) { $arguments += "--games=$Games" }
             if ($Modes) { $arguments += "--modes=$($browserModes -join ',')" }
+            Invoke-Checked 'node' $arguments
+        }
+        if ((-not $Modes -and -not $Games) -or 'catalog' -in ($Modes -split ',')) {
+            Write-Host 'Home overview, search, and return navigation checks'
+            $arguments = @('scripts/check-catalog.cjs')
+            if ($OutputDirectory) { $arguments += "--output=$(Join-Path $OutputDirectory 'catalog')" }
             Invoke-Checked 'node' $arguments
         }
         if (-not $Modes -or 'online' -in ($Modes -split ',')) {

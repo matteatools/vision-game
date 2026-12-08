@@ -629,6 +629,64 @@
             display: none;
         }
 
+        .quick-grid {
+            margin: 20px 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 10px;
+            list-style: none;
+        }
+
+        .quick-grid li { min-width: 0; }
+
+        .quick-game {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--ink);
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(25, 48, 66, 0.08);
+        }
+
+        .quick-game:hover { border-color: var(--teal-deep); }
+
+        .quick-visual {
+            display: block;
+            aspect-ratio: 16 / 10;
+            background: var(--ink-deep);
+        }
+
+        .quick-visual img { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+        .quick-title {
+            margin: 4px 5px;
+            font-size: 11px;
+            font-weight: 850;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .catalog-search-title { margin: 0 0 16px; font-size: 20px; }
+
+        @media (max-width: 1020px) {
+            .quick-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+        }
+
+        @media (max-width: 700px) {
+            .quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+            .quick-title { margin: 2px 4px; font-size: 10px; line-height: 1.3; }
+            .catalog-search-title { font-size: 17px; margin-bottom: 12px; }
+        }
+
         .catalog-tools {
             margin-top: 28px;
             padding: 22px;
@@ -1786,9 +1844,11 @@
             </div>
 
             <div id="catalog-content" hidden>
-                <div class="catalog-tools">
+                <ul class="quick-grid" id="quick-grid" aria-labelledby="games-title"></ul>
+                <section class="catalog-tools" aria-labelledby="catalog-search-title">
+                    <h3 class="catalog-search-title" id="catalog-search-title">ことばや しゅるいで さがす</h3>
                     <div class="catalog-views" role="group" aria-label="ゲームの いちらんを きりかえる">
-                        <button class="catalog-view" type="button" data-catalog-view="all" aria-pressed="true" aria-controls="game-grid">すべて <span class="view-count"></span></button>
+                        <button class="catalog-view" type="button" data-catalog-view="all" aria-pressed="false" aria-controls="game-grid">すべて <span class="view-count"></span></button>
                         <button class="catalog-view" type="button" data-catalog-view="new" aria-pressed="false" aria-controls="game-grid">あたらしい <span class="view-count"></span></button>
                         <button class="catalog-view" type="button" data-catalog-view="online" aria-pressed="false" aria-controls="game-grid">オンライン <span class="view-count"></span></button>
                     </div>
@@ -1808,14 +1868,14 @@
                     </div>
                     <div class="catalog-results">
                         <p class="filter-status" id="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
-                        <button class="catalog-reset" id="catalog-reset" data-reset-catalog type="button" hidden>すべてに もどす</button>
+                        <button class="catalog-reset" id="catalog-reset" data-reset-catalog type="button" hidden>えらびなおす</button>
                     </div>
                     <p class="filter-context" id="filter-context"></p>
-                </div>
-                <div class="game-grid" id="game-grid"></div>
+                </section>
+                <div class="game-grid" id="game-grid" hidden></div>
                 <div class="catalog-empty" id="catalog-empty" hidden>
                     <p>ゲームが みつかりませんでした。<br>ことばや えらんだ しゅるいを かえてみてね。</p>
-                    <button class="catalog-reset" data-reset-catalog type="button">すべての ゲームを みる</button>
+                    <button class="catalog-reset" data-reset-catalog type="button">えらびなおす</button>
                 </div>
             </div>
             <noscript><p class="filter-status"><a href="guide/">ゲームガイドから えらぶ</a></p></noscript>
@@ -1910,6 +1970,6 @@
         </div>
     </dialog>
 
-    <script id="game-catalog" src="assets/catalog.js?v=9c7c312a8a72" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
+    <script id="game-catalog" src="assets/catalog.js?v=fd846f006f03" data-games-src="data/games.generated.js?v=f67a870ec8ee" defer></script>
 </body>
 </html>

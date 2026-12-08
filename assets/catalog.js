@@ -55,6 +55,7 @@
         const catalogMessage = document.querySelector("#catalog-message");
         const catalogRetry = document.querySelector("#catalog-retry");
         const gameGrid = document.querySelector("#game-grid");
+        const quickGrid = document.querySelector("#quick-grid");
         const searchInput = document.querySelector("#game-search");
         const groupSelect = document.querySelector("#game-group-filter");
         const skillSelect = document.querySelector("#game-skill-filter");
@@ -77,7 +78,7 @@
         let closingDialog = false;
         let currentFilter = "all";
         let currentGroup = "all";
-        let currentView = "all";
+        let currentView = null;
         let catalogPosition = null;
         let dataScript = null;
         let loadAttempt = 0;
@@ -203,6 +204,16 @@
             `;
         }
 
+        function quickGameMarkup(game, index) {
+            return `<li><a class="quick-game" href="${escapeHtml(game.href)}"
+                data-open-game="${escapeHtml(game.slug)}" aria-label="${escapeHtml(game.title)}の せつめいを みる">
+                <span class="quick-visual"><img src="${escapeHtml(game.quickImage ?? game.titleImage)}"
+                    data-fallback-src="${escapeHtml(game.titleImage)}" alt="" width="320" height="200"
+                    loading="${index < 8 ? "eager" : "lazy"}" decoding="async"></span>
+                <span class="quick-title">${escapeHtml(game.title)}</span>
+            </a></li>`;
+        }
+
         function renderGames() {
             const skills = [...new Set(games.flatMap((game) => game.skills))];
             groupSelect.replaceChildren(new Option("すべて", "all"));
@@ -230,34 +241,43 @@
                     game.seo?.guideTitle, game.seo?.guideDescription
                 ].filter(Boolean).join(" ")));
             });
-            gameGrid.innerHTML = games.map(gameCardMarkup).join("");
+            quickGrid.innerHTML = games.map(quickGameMarkup).join("");
+            gameGrid.replaceChildren();
             cards.clear();
-            gameGrid.querySelectorAll(".game-card").forEach((card) => cards.set(card.dataset.slug, card));
         }
 
         function applyFilters() {
             const terms = searchInput.value.trim().split(/\s+/).map(normalizeSearch).filter(Boolean);
+            const active = currentView !== null || currentGroup !== "all" || currentFilter !== "all" || terms.length > 0;
+            // The overview is always available; build detailed cards only when requested.
+            if (active && !cards.size) {
+                gameGrid.innerHTML = games.map(gameCardMarkup).join("");
+                gameGrid.querySelectorAll(".game-card").forEach((card) => cards.set(card.dataset.slug, card));
+            }
+            gameGrid.hidden = !active;
             const ordered = [...games];
             if (currentView === "new") ordered.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
             if (currentView === "online") ordered.sort((a, b) => (a.onlineOrder ?? Infinity) - (b.onlineOrder ?? Infinity));
             let count = 0;
             ordered.forEach((game) => {
-                const visible = (currentView !== "new" || isRecentlyPublished(game))
+                const visible = active && (currentView !== "new" || isRecentlyPublished(game))
                     && (currentView !== "online" || Boolean(game.onlineOrder))
                     && (currentGroup === "all" || game.group === currentGroup)
                     && (currentFilter === "all" || game.skills.includes(currentFilter))
                     && terms.every((term) => searchIndex.get(game.slug).includes(term));
                 const card = cards.get(game.slug);
-                card.hidden = !visible;
-                gameGrid.append(card);
+                if (card) {
+                    card.hidden = !visible;
+                    gameGrid.append(card);
+                }
                 if (visible) count++;
             });
             viewButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.catalogView === currentView)));
             groupSelect.value = currentGroup;
             skillSelect.value = currentFilter;
-            filterStatus.textContent = `${games.length} ゲームのうち ${count} ゲーム`;
-            resetButton.hidden = currentView === "all" && currentGroup === "all" && currentFilter === "all" && !searchInput.value;
-            emptyResults.hidden = count > 0;
+            filterStatus.textContent = active ? `${games.length} ゲームのうち ${count} ゲーム` : "ことばや しゅるいを えらぶと、ここに でるよ。";
+            resetButton.hidden = !active;
+            emptyResults.hidden = !active || count > 0;
             const group = gameGroups.find((item) => item.id === currentGroup);
             filterContext.textContent = group ? `${group.title}：${group.note}` : (currentView === "online"
                 ? "オンラインで たいせん・きょうりょく・かいわが できる ゲームです。"
@@ -265,7 +285,9 @@
         }
 
         function setFilters(position = {}) {
-            currentView = viewButtons.some((button) => button.dataset.catalogView === position.view) ? position.view : "all";
+            // Old unfiltered visits must not reopen the formerly automatic full list.
+            currentView = viewButtons.some((button) => button.dataset.catalogView === position.view)
+                && (position.view !== "all" || position.layoutVersion === 3) ? position.view : null;
             currentGroup = [...groupSelect.options].some((option) => option.value === position.group) ? position.group : "all";
             currentFilter = [...skillSelect.options].some((option) => option.value === position.filter) ? position.filter : "all";
             searchInput.value = typeof position.query === "string" ? position.query.slice(0, 100) : "";
@@ -273,7 +295,7 @@
         }
 
         function getCatalogPosition(scrollY = window.scrollY) {
-            return { layoutVersion: 2, filter: currentFilter, group: currentGroup, view: currentView, query: searchInput.value, scrollY };
+            return { layoutVersion: 3, filter: currentFilter, group: currentGroup, view: currentView, query: searchInput.value, scrollY };
         }
 
         function updateHistory(state, hash, push = false) {
@@ -303,7 +325,7 @@
             }
             setFilters(position ?? {});
             // Older layouts used a much longer list; retain their filter, but not their pixel position.
-            if (position?.layoutVersion === 2 && Number.isFinite(position.scrollY) && position.scrollY >= 0) {
+            if (position?.layoutVersion === 3 && Number.isFinite(position.scrollY) && position.scrollY >= 0) {
                 catalogPosition = getCatalogPosition(position.scrollY);
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     window.scrollTo({ top: position.scrollY, behavior: "instant" });
@@ -423,7 +445,7 @@
             });
         });
 
-        gameGrid.addEventListener("error", (event) => {
+        catalogContent.addEventListener("error", (event) => {
             const image = event.target;
             if (!(image instanceof HTMLImageElement)) return;
             const fallback = image.dataset.fallbackSrc;
@@ -433,6 +455,7 @@
             image.src = fallback;
         }, true);
         gameGrid.addEventListener("click", handleGameClick);
+        quickGrid.addEventListener("click", handleGameClick);
 
         dialogPlay.addEventListener("click", (event) => {
             if (!normalClick(event)) return;
