@@ -1004,6 +1004,63 @@ body:has(.practice-animal.solo-game){overflow:hidden;background:#211e35}
   .online-mode .rematch-presets .button { font-size: 12px; padding: 6px; }
   .online-mode .rematch-actions .button { font-size: 13px; padding: 9px 12px; }
 }
+.online-mode .central-result { text-align: center; padding: 2px 0 14px; }
+.online-mode .central-result-private { display: flex; align-items: center; justify-content: center; gap: 7px; color: #66513c; font-size: 13px; margin: 0 0 13px; }
+.online-mode .central-result-icon { display: grid; place-items: center; color: #765226; margin: 4px auto 10px; }
+.online-mode .central-result-day { font-size: 13px; color: #66513c; margin: 5px 0; }
+.online-mode .central-result h3 { font-size: clamp(20px, 2.6vw, 25px); line-height: 1.9; margin: 10px 0 16px; text-wrap: balance; }
+.online-mode .central-result-message { border: 2px solid #b58b4c; border-radius: 15px; background: #fff7df; padding: 17px 12px; color: #46331e; }
+.online-mode .central-result-message p { margin: 0; line-height: 1.95; font-size: 19px; text-wrap: balance; }
+.online-mode .central-result-name { font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+.online-mode .central-result-intro, .online-mode .central-result-person { display: block; }
+.online-mode .central-result-phrase { display: block; white-space: nowrap; }
+.online-mode .central-result .central-result-verdict { font-size: clamp(25px, 3vw, 31px); font-weight: 800; line-height: 1.9; margin-top: 8px; }
+.online-mode .central-result-answer { display: block; white-space: nowrap; }
+.online-mode .central-result-message.is-wolf { border-color: #84518b; background: #f4e5f1; color: #522b5b; }
+.online-mode .central-result-message.is-human { border-color: #668054; background: #eef3e1; color: #304a2c; }
+.online-mode .central-result-footnote { margin: 15px 0 0; font-size: 13px; line-height: 1.9; color: #66513c; }
+.online-mode .result-history > .central-result + .central-result { border-top: 1px solid #baa47d; padding-top: 22px; }
+@media (max-height: 720px) {
+  .online-mode .central-result h3 { font-size: 20px; margin: 5px 0 8px; }
+  .online-mode .central-result-icon { display: none; }
+  .online-mode .central-result-message { padding: 9px; }
+  .online-mode .central-result .central-result-verdict { font-size: 25px; line-height: 1.7; }
+  .online-mode .central-result-private, .online-mode .central-result-footnote { margin: 5px 0; }
+}
+@media (max-height: 650px) {
+  .online-mode .central-result-private, .online-mode .central-result-day, .online-mode .central-result-footnote { display: none; }
+  .online-mode .central-result h3 { font-size: 19px; }
+  .online-mode .central-result-message p { line-height: 1.75; }
+}
+.online-mode .rematch-entry { width: 100%; max-width: 650px; flex: 0 0 auto; margin: 5px auto; }
+.online-mode .rematch-launch { width: 100%; margin: 0; gap: 12px; padding: 9px 22px; }
+.online-mode .rematch-launch span { display: grid; gap: 2px; }
+.online-mode .rematch-launch strong { font-size: 20px; line-height: 1.9; }
+.online-mode .rematch-launch small { font-size: 13px; line-height: 1.7; font-weight: 500; }
+.online-mode .rematch-wait { border: 1px solid #d7b975; background: #f6e9c9; color: #473621; border-radius: 8px; padding: 7px 14px; text-align: center; }
+.online-mode .rematch-wait strong { font-size: 17px; line-height: 2; }
+.online-mode .rematch-wait p { margin: 2px 0; font-size: 14px; line-height: 1.9; color: #473621; }
+.online-mode .online-night .target:has(.night-target-note) { flex-wrap: wrap; }
+.online-mode .wolf-partner-choice { margin: 5px 0; padding: 6px 10px; border: 1px solid #c9b171; border-radius: 8px; background: #1c2838; color: #fff4d0; line-height: 1.9; overflow-wrap: anywhere; }
+.online-mode .wolf-partner-choice strong { color: #ffe293; }
+.online-mode .wolf-decision-choices { list-style: none; padding: 8px 10px; margin: 8px 0 12px; border-radius: 8px; background: #ede1cb; color: #49321f; line-height: 2; overflow-wrap: anywhere; }
+.online-mode .wolf-decision .central-result-verdict { overflow-wrap: anywhere; }
+.online-mode .modal:has(>.wolf-decision) { width: min(560px,calc(100vw - 28px)); }
+.online-mode .wolf-decision h3 { font-size: clamp(18px,2.2vw,22px); line-height: 1.9; margin: 6px 0 10px; }
+.online-mode .wolf-decision { padding-bottom: 4px; }
+.online-mode .wolf-decision .central-result-message { padding: 10px; }
+.online-mode .wolf-decision .central-result-private, .online-mode .wolf-decision .central-result-day { margin: 4px 0; }
+.online-mode .wolf-decision .central-result-footnote { margin: 8px 0 0; }
+@media (min-width: 740px) {
+  .online-mode .wolf-partner-choice { font-size: 14px; margin: 2px 0; padding: 3px 8px; }
+  .online-mode .online-night:has(.wolf-partner-choice) .online-night-instruction { font-size: 13px; margin: 2px 0; }
+}
+.online-mode .night-target-note { flex-basis: 100%; font-size: 11px; line-height: 1.8; text-align: left; }
+@media (max-height: 720px) and (min-width: 740px) {
+  .online-mode .rematch-launch { padding: 3px 15px; min-height: 52px; }
+  .online-mode .rematch-launch strong { font-size: 17px; }
+  .online-mode .rematch-launch small { font-size: 12px; }
+}
 
 .used-roles { color: #443b35; text-align: left; }
 .used-roles-intro { margin: 14px 0 18px; font-size: 15px; line-height: 2.1; }
@@ -1051,14 +1108,14 @@ rt{font-size:.58em;font-weight:500;letter-spacing:0;line-height:1.2}
 .practice-entry{display:flex;align-items:center;gap:23px;padding:27px 32px;background:#f4edf9;border:1px solid #dfd2eb;border-radius:22px;margin-top:26px}
 .practice-entry h2{font-size:21px;margin:8px 0}.practice-entry p{font-size:14px;color:var(--muted);line-height:2}.practice-entry>.button{flex-shrink:0;margin-left:auto}
 .practice-entry-art{display:flex;flex-shrink:0;align-self:stretch;width:142px;align-items:center}.practice-entry-art .pupil-portrait{width:90px;flex-shrink:0}.practice-entry-art .pupil-portrait+div{margin-left:-36px;margin-top:25px}
-.pupil-portrait{aspect-ratio:1;background-image:url('./practice-classmates.webp');background-size:300% 200%;background-repeat:no-repeat;width:100%;flex-shrink:0}
+.pupil-portrait{aspect-ratio:1;background-image:url('./practice-classmates.png');background-size:300% 200%;background-repeat:no-repeat;width:100%;flex-shrink:0}
 .practice-main{max-width:1184px;margin:0 auto;padding:6px 28px 55px;color:var(--ink)}
 .practice-topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px;font-size:14px;color:var(--purple)}
 .practice-topline>span{display:flex;align-items:center;gap:7px}.practice-title-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}
 .practice-title-row h1{font-size:32px;line-height:1.8;letter-spacing:.025em;margin-top:7px;outline:none}.practice-title-row h1:focus-visible{outline:2px solid var(--purple);outline-offset:5px}
 .practice-day{display:flex;align-items:center;gap:9px;flex-shrink:0;background:#fff;border:1px solid #e1d5ec;border-radius:16px;padding:11px 18px;color:var(--purple);font-size:15px;font-weight:700}
 .practice-progress{height:5px;border-radius:4px;background:#e7dfea;margin-bottom:27px;overflow:hidden}.practice-progress>span{display:block;background:#9980b5;height:100%;border-radius:4px;transition:width .3s}
-.practice-layout{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:24px;align-items:start}.practice-story{min-width:0}.classroom-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:22px 22px 0 0;padding:20px 19px 0;background:#342f48 url('./classroom-night.webp') center 56%/cover;color:#fff}
+.practice-layout{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:24px;align-items:start}.practice-story{min-width:0}.classroom-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:22px 22px 0 0;padding:20px 19px 0;background:#342f48 url('./classroom-night.png') center 56%/cover;color:#fff}
 .classroom-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2b264c50,#342c4a7d 50%,#2a223dbe);z-index:-1}.stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fce7bd;font-size:13px}.stage-top>span{display:inline-flex;align-items:center;gap:7px}.stage-top>span:last-child{color:#f0e5fa}
 .classmate-lineup{display:flex;align-items:end;gap:0;min-height:206px;padding:26px 0 23px}.classmate{position:relative;width:20%;min-width:0;transition:opacity .2s;isolation:isolate;text-align:center}.classmate .pupil-portrait{max-width:155px;margin:0 auto}.classmate-name{display:inline-block;padding:3px 10px;border:1px solid #d3c4e670;border-radius:8px;background:#332b48dc;color:#fff4e1;font-size:14px;letter-spacing:.025em}
 .classmate.speaking::before{content:"";position:absolute;inset:-12px 0 20px;border-radius:40%;background:radial-gradient(ellipse,#f6d58865,transparent 70%);z-index:-1}.classmate.speaking .classmate-name{background:#ffe5ab;color:#55426d;border-color:#ffe5ab;font-weight:800}.classmate.away .pupil-portrait{filter:grayscale(1);opacity:.38}.classmate.away .classmate-name{opacity:.6}.classmate>small{display:block;font-size:11px;position:absolute;left:0;right:0;bottom:-19px;color:#eadff0}.at-night::before{background:#151831b8}
@@ -1272,26 +1329,3 @@ rt{font-size:.58em;font-weight:500;letter-spacing:0;line-height:1.2}
 .end-game-confirmation p{line-height:2;overflow-wrap:anywhere}
 .end-game-confirmation .modal-actions{flex-wrap:wrap}
 .end-game-confirmation .button{flex:1 1 180px;min-width:0;white-space:normal;line-height:1.9}
-
-.title-park-link {
- display: inline-flex;
- align-items: center;
- justify-content: center;
- justify-self: center;
- min-height: 44px;
- padding: 8px 18px;
- color: #fff1d1;
- background: #1b2034e6;
- border: 1px solid #ddbe7c99;
- border-radius: 10px;
- font-size: 14px;
- font-weight: 700;
- text-decoration: none;
-}
-.title-park-link:hover { background: #36364a; }
-.title-park-link:focus-visible { outline: 3px solid #ffe3a2; outline-offset: 3px; }
-
-/* Deliberate selection before committing a solo story answer. */
-.practice-animal.solo-game .story-choice.selected{border-color:#6e438a;background:#eee3f6;box-shadow:0 0 0 2px #6e438a}
-.practice-animal.solo-game .story-choice-instruction,.practice-animal.solo-game .story-choice-status{font-size:16px;line-height:1.8;margin:12px 0}
-.practice-animal.solo-game .story-choice-confirm{min-height:48px;margin-top:8px}
