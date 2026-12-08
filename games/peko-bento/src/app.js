@@ -1,22 +1,22 @@
-import {createGame,moveFood,submit,toggleNote,possibilities} from './core.js';
-import {createLesson,nextLesson,LESSONS} from './lessons.js';
-import {readPrefs,savePrefs} from './storage.js';
-import {Sound} from './audio.js';
-import * as V from './view.js?v=7a943ea70985';
-import {bindInput} from './input.js';
-import {Timeline} from './timeline.js';
+import {createGame,moveFood,submit,toggleNote,possibilities} from './core.js?v=8305e10925bf';
+import {createLesson,nextLesson,LESSONS} from './lessons.js?v=a4365de9ad01';
+import {readPrefs,savePrefs} from './storage.js?v=b858e4d16ad1';
+import {Sound} from './audio.js?v=f12712cce209';
+import * as V from './view.js?v=b5fb1870467d';
+import {bindInput} from './input.js?v=08bef6e1adde';
+import {Timeline} from './timeline.js?v=0f1004104f2e';
 const timeline=new Timeline();
 const root=document.getElementById('app'),menu=document.getElementById('menu'),prefs=readPrefs(),sound=new Sound(prefs);
 let screen='title',game=null,speech='',expanded=false,mood='waiting',tipTimer;
 function later(fn,ms){timeline.after(fn,ms);}
 function syncPause(){const paused=menu.open||document.hidden;document.body.classList.toggle('game-paused',paused);sound.paused=paused;sound.update();if(paused)timeline.pause();else timeline.resume();}
-function change(name,html){timeline.clear();cleanup();clearTimeout(tipTimer);screen=name;menu.close();sound.paused=false;sound.setScene(['game','result','intro'].includes(name)?'game':'title');root.innerHTML=`<button class="menu-button" data-action="menu" aria-label="メニュー">☰</button>${html}`;document.getElementById('tooltip').classList.remove('show');window.scrollTo(0,0);syncPause();}
+function change(name,html){timeline.clear();cleanup();GameLifecycle.clock.clearTimeout(tipTimer);screen=name;menu.close();sound.paused=false;sound.setScene(['game','result','intro'].includes(name)?'game':'title');root.innerHTML=`<button class="menu-button" data-action="menu" aria-label="メニュー">☰</button>${html}`;document.getElementById('tooltip').classList.remove('show');window.scrollTo(0,0);syncPause();}
 function refresh(){if(screen==='game')V.updateGame(game,speech,expanded,mood);}
 function say(text){speech=text;const el=document.getElementById('speech');if(el)el.textContent=text;}
 function begin(g,preview=false){game=g;expanded=false;mood='waiting';speech='';if(preview){change('intro',`<section class="choice-screen"><h1>こんかいの おかず</h1><div class="intro-foods">${g.candidates.map(V.icon).join('')}</div></section>`);later(()=>play(g),1500);}else play(g);}
 function play(g){game=g;change('game',V.gameShell(g));if(g.mode==='lesson'){speech=LESSONS[g.stage].intro;if(g.extra)speech='もう１もん！ '+speech;if(g.stage===4&&g.extra)speech='３つの おべんとうを くらべよう。かわったのは どこかな？';}else if(g.mode==='free')speech='もう じぶんで すいりできそうだね！ こまったら ぼくを タップしてね。';else if(!prefs.entered){speech='なかみと ばしょを あてて、ふたを あけよう！';prefs.entered=true;savePrefs(prefs);later(()=>{if(speech==='なかみと ばしょを あてて、ふたを あけよう！')say('まずは きになる３つを えらんでみよう！');},4200);}refresh();if(g.mode==='lesson'&&g.stage===3&&!g.extra)later(()=>{if(!g.hints&&g.phase==='playing')say('はいってないと おもったら ダブルタップで ×！');},6500);}
 function practice(){if(prefs.trained)change('practice-select',V.practiceSelect());else{begin(createLesson(1));say('おかあさんの まほうのおべんとう！ なかみを あてないと あかないんだ。');later(()=>{if(speech==='おかあさんの まほうのおべんとう！ なかみを あてないと あかないんだ。')say(LESSONS[1].intro);},5500);}}
-function tip(text,anchor){const el=document.getElementById('tooltip');clearTimeout(tipTimer);el.textContent=text;el.classList.add('show');const r=anchor.getBoundingClientRect();el.style.left=`${Math.min(innerWidth-130,Math.max(130,r.left+r.width/2))}px`;el.style.top=`${Math.max(8,r.top-58)}px`;tipTimer=setTimeout(()=>el.classList.remove('show'),1900);}
+function tip(text,anchor){const el=document.getElementById('tooltip');GameLifecycle.clock.clearTimeout(tipTimer);el.textContent=text;el.classList.add('show');const r=anchor.getBoundingClientRect();el.style.left=`${Math.min(innerWidth-130,Math.max(130,r.left+r.width/2))}px`;el.style.top=`${Math.max(8,r.top-58)}px`;tipTimer=GameLifecycle.clock.setTimeout(()=>el.classList.remove('show'),1900);}
 function hint(){if(screen!=='game'||game.mode==='normal'||game.phase!=='playing')return;game.hints++;mood='thinking';if(game.mode==='lesson'){speech=LESSONS[game.stage].hints[Math.min(game.hints-1,1)];}else{const possible=possibilities(game);if(!game.history.length)speech='まずは きになる３つを ためしてみよう。';else if(game.hints%2===1)speech='いちどに かえるのは ひとつ。まえの けっかと くらべよう。';else if(game.history[0].total===3)speech='３つとも はいってるね。おかずは かえずに、ばしょを いれかえよう。';else if(game.history[0].total===0)speech='この３つは はいっていないね。×メモを つけると おぼえやすいよ。';else speech=possible.length===1?'これまでの けっかを ぜんぶ みたす ならびを かんがえよう。':'ひとつだけ かえて、○と△の あわせた かずを くらべてみよう。';}refresh();document.querySelector('.history-row')?.classList.add('hint-glow');}
 function judge(){if(screen!=='game')return;const r=submit(game);if(r.status==='duplicate'){say('これは もう ためしたよ！');return;}if(r.status!=='accepted')return;sound.effect('judge');mood='thinking';// Do not publish feedback/history before the magic finishes.
  document.getElementById('submit').disabled=true;document.querySelectorAll('[data-slot]').forEach(e=>e.disabled=true);document.getElementById('secret').classList.add('judging');
@@ -26,7 +26,7 @@ function showMenu(){cleanup();menu.innerHTML=`<h2 id="menu-heading">メニュー
 function action(name){void sound.unlock();if(name==='menu')showMenu();else if(name==='close'){menu.close();syncPause();}else if(name==='bgm'||name==='sfx'){prefs[name]=!prefs[name];savePrefs(prefs);sound.update();showMenu();}else if(name==='help'){menu.innerHTML=V.help();syncPause();}else if(name==='title')change('title',V.title());else if(name==='difficulty')change('difficulty',V.difficulty());else if(name==='practice')practice();else if(name.startsWith('level:'))begin(createGame(name.split(':')[1]),true);else if(name.startsWith('lesson:'))begin(createLesson(Number(name.split(':')[1])));else if(name==='free')begin(Object.assign(createGame('easy'),{mode:'free'}),true);else if(name==='finish-free'){prefs.trained=true;savePrefs(prefs);change('difficulty',V.difficulty());}else if(name==='submit')judge();else if(name==='history'){expanded=!expanded;refresh();}else if(name==='hint')hint();else if(name==='next')advance();else if(name==='retry'&&game){if(game.mode==='lesson')begin(createLesson(game.stage,game.extra));else begin(Object.assign(createGame(game.level),{mode:game.mode}),true);}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(a)action(a.dataset.action);const explain=e.target.closest('[data-explain]');if(explain)tip(explain.dataset.explain==='total'?'この３つのうち、はいってる かずだよ。':'○＝ばしょまであってる　△＝おかずはあってるけど ばしょちがい',explain);});
 menu.addEventListener('close',syncPause);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&['game','intro'].includes(screen))showMenu();syncPause();});
+GameLifecycle.configure({isActive:()=>['game','intro'].includes(screen),isPaused:()=>menu.open,cancelInput:()=>cleanup()});
 const cleanup=bindInput(root,{playing:()=>screen==='game'&&game.phase==='playing'&&!menu.open,used:id=>game.guess.includes(id),move:(id,target,palette)=>{if(moveFood(game,id,target,palette)){sound.effect('place');speech='';refresh();}},note:id=>{if(toggleNote(game,id)){sound.effect('note');refresh();}else if(game.mode==='lesson'&&game.stage<3)say('×メモは れんしゅう３で やってみよう。');},name:(id,el)=>tip(V.food(id).name,el)});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-action="hint"]'))sound.effect('hint');});
 change('title',V.title());

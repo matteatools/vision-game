@@ -54,7 +54,7 @@
     musicSource.connect(ctx.destination);
     musicSource.start();
   }
-  async function unlock() { if (muted) return; try { const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return; if (!ctx) ctx = new Audio(); if (ctx.state !== 'running') await ctx.resume(); } catch { ctx = null; } }
+  async function unlock() { if (muted) return; try { const Audio = GameLifecycle.AudioContext || GameLifecycle.AudioContext; if (!Audio) return; if (!ctx) ctx = new Audio(); if (ctx.state !== 'running') await ctx.resume(); } catch { ctx = null; } }
   function stop() {
     musicWanted = false;
     if (musicSource) { musicSource.stop(); musicSource.disconnect(); musicSource = null; }

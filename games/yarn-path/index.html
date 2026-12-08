@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="yarn-path" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1803,6 +1809,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <button class="sound-button" id="sound-button" type="button" aria-label="おとを きりかえる" aria-pressed="true">🔊</button>
     <img id="pom-sprite" src="assets/pom-pom-white-v1.webp" alt="" hidden>
 
@@ -2105,7 +2118,7 @@
                 mode: "practice",
                 playing: false,
                 locked: true,
-                soundOn: localStorage.getItem(SOUND_KEY) !== "off",
+                soundOn: GameStorage.local.getItem(SOUND_KEY) !== "off",
                 audioContext: null,
                 masterGain: null,
                 sfxGain: null,
@@ -2134,16 +2147,16 @@
             };
 
             function schedule(callback, delay) {
-                const timer = window.setTimeout(callback, delay);
+                const timer = GameLifecycle.clock.setTimeout(callback, delay);
                 state.timers.push(timer);
                 return timer;
             }
 
             function clearTimers() {
-                state.timers.forEach(window.clearTimeout);
+                state.timers.forEach(GameLifecycle.clock.clearTimeout);
                 state.timers = [];
                 if (state.animationFrame !== null) {
-                    cancelAnimationFrame(state.animationFrame);
+                    GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                     state.animationFrame = null;
                 }
             }
@@ -2161,7 +2174,7 @@
             }
 
             function readBest() {
-                const value = Number(localStorage.getItem(BEST_KEY));
+                const value = GameStorage.local.readNumber(BEST_KEY);
                 return Number.isFinite(value) && value > 0 ? value : 0;
             }
 
@@ -2189,13 +2202,13 @@
             function saveBest(elapsed) {
                 const previous = readBest();
                 const isNew = previous === 0 || elapsed < previous;
-                if (isNew) localStorage.setItem(BEST_KEY, String(elapsed));
+                if (isNew) GameStorage.local.setItem(BEST_KEY, String(elapsed));
                 return { previous, isNew };
             }
 
             function readCollection() {
                 try {
-                    const saved = JSON.parse(localStorage.getItem(COLLECTION_KEY) || "[]");
+                    const saved = GameStorage.local.readJSON(COLLECTION_KEY, [], Array.isArray);
                     return CAT_DATA.map((_, index) => {
                         const count = Number(saved[index]);
                         return Number.isInteger(count) && count > 0 ? count : 0;
@@ -2206,7 +2219,7 @@
             }
 
             function saveCollection(collection) {
-                localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
+                GameStorage.local.setItem(COLLECTION_KEY, JSON.stringify(collection));
             }
 
             function addCat(catId) {
@@ -2219,7 +2232,7 @@
 
             function readHouse() {
                 try {
-                    const saved = JSON.parse(localStorage.getItem(HOUSE_KEY) || "[]");
+                    const saved = GameStorage.local.readJSON(HOUSE_KEY, [], Array.isArray);
                     const house = Array.from({ length: elements.houseSlots.length }, (_, index) => {
                         const id = saved[index];
                         return Number.isInteger(id) && id >= 0 && id < CAT_DATA.length ? id : null;
@@ -2232,7 +2245,7 @@
             }
 
             function saveHouse(house) {
-                localStorage.setItem(HOUSE_KEY, JSON.stringify(house));
+                GameStorage.local.setItem(HOUSE_KEY, JSON.stringify(house));
             }
 
             function countPlaced(house, catId) {
@@ -2376,7 +2389,7 @@
                 musicUnlocked = true;
                 if (!state.soundOn) return null;
                 if (!state.audioContext) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                     if (AudioContext) {
                         state.audioContext = new AudioContext();
                         state.masterGain = state.audioContext.createGain();
@@ -2406,7 +2419,7 @@
 
             function stopMusic() {
                 if (state.musicDuckTimer !== null) {
-                    window.clearTimeout(state.musicDuckTimer);
+                    GameLifecycle.clock.clearTimeout(state.musicDuckTimer);
                     state.musicDuckTimer = null;
                 }
                 if (state.musicElement) {
@@ -2457,8 +2470,8 @@
                 const isAccent = ["correct", "finish", "reward", "go"].includes(kind);
                 const lowLevel = isAccent ? 0.022 : 0.042;
                 music.volume = lowLevel;
-                if (state.musicDuckTimer !== null) window.clearTimeout(state.musicDuckTimer);
-                state.musicDuckTimer = window.setTimeout(() => {
+                if (state.musicDuckTimer !== null) GameLifecycle.clock.clearTimeout(state.musicDuckTimer);
+                state.musicDuckTimer = GameLifecycle.clock.setTimeout(() => {
                     if (state.soundOn && state.musicElement === music) music.volume = MUSIC_VOLUME;
                     state.musicDuckTimer = null;
                 }, (Math.min(0.8, soundLength + 0.06) + 0.16) * 1000);
@@ -3037,10 +3050,10 @@
 
                 elements.score.innerHTML = `<span>${state.score}/10</span><span class="score-unit">ほん</span>`;
                 if (state.score >= CHALLENGE_COUNTS.length) {
-                    state.finishedAt = performance.now();
+                    state.finishedAt = GameLifecycle.clock.now();
                     state.playing = false;
                     if (state.animationFrame !== null) {
-                        cancelAnimationFrame(state.animationFrame);
+                        GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                         state.animationFrame = null;
                     }
                     schedule(finishChallenge, 720);
@@ -3105,15 +3118,15 @@
                 if (!state.playing || state.mode !== "challenge") return;
                 const elapsed = Math.max(0, now - state.startedAt);
                 elements.scoreLabel.textContent = `${formatSeconds(elapsed)}びょう`;
-                state.animationFrame = requestAnimationFrame(challengeLoop);
+                state.animationFrame = GameLifecycle.clock.requestAnimationFrame(challengeLoop);
             }
 
             function beginChallenge() {
                 state.playing = true;
                 state.locked = false;
-                state.startedAt = performance.now();
+                state.startedAt = GameLifecycle.clock.now();
                 state.finishedAt = 0;
-                state.animationFrame = requestAnimationFrame(challengeLoop);
+                state.animationFrame = GameLifecycle.clock.requestAnimationFrame(challengeLoop);
             }
 
             function resetGame(mode) {
@@ -3130,7 +3143,7 @@
                 elements.guideCard.hidden = false;
                 elements.countdown.hidden = true;
                 showScreen("game");
-                requestAnimationFrame(() => {
+                GameLifecycle.clock.requestAnimationFrame(() => {
                     resizeCanvas();
                     if (mode === "practice") nextPracticePuzzle();
                     else if (mode === "training") nextTrainingPuzzle();
@@ -3181,7 +3194,7 @@
                 state.playing = false;
                 state.locked = true;
                 if (state.animationFrame !== null) {
-                    cancelAnimationFrame(state.animationFrame);
+                    GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                     state.animationFrame = null;
                 }
                 playSound("finish");
@@ -3298,7 +3311,7 @@
             });
             elements.sound.addEventListener("click", () => {
                 state.soundOn = !state.soundOn;
-                localStorage.setItem(SOUND_KEY, state.soundOn ? "on" : "off");
+                GameStorage.local.setItem(SOUND_KEY, state.soundOn ? "on" : "off");
                 elements.sound.textContent = state.soundOn ? "🔊" : "🔇";
                 elements.sound.setAttribute("aria-pressed", String(state.soundOn));
                 elements.sound.setAttribute("aria-label", state.soundOn ? "おとを けす" : "おとを だす");
@@ -3330,8 +3343,8 @@
             });
 
             window.addEventListener("resize", () => {
-                window.clearTimeout(state.resizeTimer);
-                state.resizeTimer = window.setTimeout(resizeCanvas, 120);
+                GameLifecycle.clock.clearTimeout(state.resizeTimer);
+                state.resizeTimer = GameLifecycle.clock.setTimeout(resizeCanvas, 120);
             });
 
             updateBest();

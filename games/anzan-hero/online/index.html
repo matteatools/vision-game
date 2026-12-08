@@ -1,4 +1,19 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../"><title>みんなで あんざんヒーロー</title><link rel="icon" href="assets/rangers/red-guide.webp"><link rel="stylesheet" href="effects.css"><link rel="stylesheet" href="finishers.css"><link rel="stylesheet" href="online/style.css"></head><body>
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../">
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="anzan-hero-online" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="anzan-hero-online" data-title="index.html" data-session-keys="anzan-coop-session" data-game-critical></script>
+<!-- /game-support-head -->
+<title>みんなで あんざんヒーロー</title><link rel="icon" href="assets/rangers/red-guide.webp"><link rel="stylesheet" href="effects.css?v=1dfa5caf4f02" data-game-critical><link rel="stylesheet" href="finishers.css?v=31def5fa19de" data-game-critical><link rel="stylesheet" href="online/style.css?v=2709ae4d6194" data-game-critical></head><body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="online/index.html">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
 <main>
 <header><h1>みんなで あんざんヒーロー</h1><button id="sound">おと OFF</button><button id="exit">きちへ もどる</button></header>
 <p id="notice" role="status">最大6人で、ひとつの敵にたちむかおう！</p>
@@ -6,4 +21,4 @@
 <section id="lobby" class="card" hidden><h2>へや <strong id="roomCode"></strong></h2><div class="invite"><button id="copy">参加リンクをコピー</button><button id="qrButton">QRコード</button><div id="qr" hidden></div></div><div id="settings"><label>コース <select id="course"></select></label><label>あそびかた <select id="mode"><option value="normal">通常（ふつう）</option><option value="vision">ビジョン</option></select></label><label>開始ステージ <select id="enemy"></select></label><small>へやをつくった人が選べます。勝つと次のステージに進みます。</small></div><div class="room-stage"><img id="lobbyEnemyArt" alt=""><div><p id="lobbyCourse"></p><strong id="roomStage"></strong><p id="lobbyEnemy"></p></div></div><div class="equipment"><label>よびな <input id="nickname" maxlength="8" value="ヒーロー"></label><label>ヒーロー <select id="hero"></select></label><div id="equipment"></div></div><div id="roster"></div><button id="ready">じゅんび OK</button><button id="start">みんなで スタート</button><p id="waiting"></p></section>
 <section id="battle" hidden><div class="hud"><b id="round"></b><b id="timer"></b><b id="shield"></b><span id="answered"></span></div><div class="arena"><div class="enemy-heading"><b id="enemyName"></b><progress id="hp" value="1" max="1"></progress><span id="hpText"></span></div><div id="sprite"></div><div id="team"></div><div id="attackNames" aria-live="polite"></div></div><div class="question-card"><b id="equation"></b><span id="digits"></span><p id="feedback" role="status"></p><b id="combo"></b><div id="answers"></div></div><div id="hostControls"><button id="pause">いったん とめる</button><button id="abort">バトルを中断</button></div></section>
 <section id="result" class="card" hidden><h2 id="resultTitle"></h2><p id="teamResult"></p><p id="myResult"></p><p id="reward"></p><button id="again">もういちど</button></section>
-</main><script src="core.js"></script><script src="game-model.js"></script><script src="effects.js"></script><script src="finishers.js"></script><script type="module" src="online/main.js"></script></body></html>
+</main><script src="core.js?v=7faccdca4a53" data-game-critical></script><script src="game-model.js?v=36e65205720e" data-game-critical></script><script src="effects.js?v=f6d6fcc355d6" data-game-critical></script><script src="finishers.js?v=3ef7bf64b733" data-game-critical></script><script type="module" src="online/main.js?v=0789e3f09b0f" data-game-critical></script></body></html>

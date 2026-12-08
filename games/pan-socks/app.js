@@ -23,7 +23,7 @@
   const accessibleDay = () => TEST_UNLOCK_ALL ? 30 : Math.min(30, Save.progress() + 1);
   const timeWords = m => m.limit === 60000 ? '1ぷん' : '1ぷん30びょう';
   function intro() {
-    cancelAnimationFrame(raf); clearDrag(); if (game) game.stop(); game = null; Sound.stop();
+    GameLifecycle.clock.cancelAnimationFrame(raf); clearDrag(); if (game) game.stop(); game = null; Sound.stop();
     if (selectedMode().day > accessibleDay()) modeId = Socks.MODES[accessibleDay() - 1].id;
     const m = selectedMode(); screen('intro-screen');
     $('intro-day').textContent = m.day + 'にちめ / 30にち'; $('intro-story').textContent = m.story;
@@ -78,7 +78,7 @@
   }
   function expression(name, duration = 1500) { $('pan-image').src = name === 'normal' ? 'pan.svg' : 'assets/pan-' + name + '.svg'; expressionUntil = duration ? game.time + duration : 0; }
   function title() {
-    cancelAnimationFrame(raf); if (game) game.stop(); game = null; clearDrag();
+    GameLifecycle.clock.cancelAnimationFrame(raf); if (game) game.stop(); game = null; clearDrag();
     Sound.stop(); syncEffects(); if (pauseDialog.open) pauseDialog.close(); screen('title-screen');
     $('chosen-mode').textContent = selectedMode().day + 'にちめ・' + selectedMode().name;
     $('journey-progress').textContent = Save.progress() + ' / 30にち クリア' + (TEST_UNLOCK_ALL ? '・おためし 全ステージかいほう中' : '');
@@ -108,12 +108,12 @@
     renderModePage(); modeDialog.showModal();
   }
   async function start(stage = -1) {
-    cancelAnimationFrame(raf); Sound.stop(); clearDrag(); if (game) game.stop();
+    GameLifecycle.clock.cancelAnimationFrame(raf); Sound.stop(); clearDrag(); if (game) game.stop();
     await Sound.unlock();
     // A single user gesture can only start one screen transition.
     if (pauseDialog.open) pauseDialog.close();
     const params = new URLSearchParams(location.search);
-    const seed = params.has('seed') ? Number(params.get('seed')) : Date.now();
+    const seed = params.has('seed') ? Number(params.get('seed')) : GameLifecycle.clock.dateNow();
     game = new Socks.Game(stage === 2 ? (hasIncident(selectedMode()) ? modeId : 2) : stage >= 0 ? 1 : modeId, seed, stage);
     screen('play-screen'); $('play-screen').classList.remove('paused'); nodes = []; visitors = {}; messageUntil = 0; expressionUntil = 0; lastPaint = 0;
     incidentVisitors.forEach(img=>img.hidden=true); wrap.dataset.effect = ''; wrap.dataset.effects = ''; wrap.dataset.breath = ''; lightX = lightY = .5;
@@ -133,7 +133,7 @@
       el.innerHTML = sockSVG(c.color, c.pattern); board.appendChild(el); nodes.push(el);
     }
     wrap.classList.toggle('has-character', game.mode.incidents.some(type => type !== 'hole'));
-    arrange(); resize(); say(defaultMessage()); render(); lastFrame = performance.now(); raf = requestAnimationFrame(frame);
+    arrange(); resize(); say(defaultMessage()); render(); lastFrame = GameLifecycle.clock.now(); raf = GameLifecycle.clock.requestAnimationFrame(frame);
     Sound.startMusic();
     $('pause-button').focus({ preventScroll: true });
   }
@@ -237,7 +237,7 @@
     if (expressionUntil && game.time >= expressionUntil) expression('normal', 0);
     for (const [type, until] of Object.entries(visitors)) if (game.time >= until) { $('visitor-' + type).classList.remove('show'); delete visitors[type]; }
     nodes.forEach(el => { if (el.dataset.missUntil && game.time >= +el.dataset.missUntil) { el.classList.remove('miss'); delete el.dataset.missUntil; } });
-    if (game.active) raf = requestAnimationFrame(frame);
+    if (game.active) raf = GameLifecycle.clock.requestAnimationFrame(frame);
   }
   function win() {
     clearDrag(); Sound.stop(); Sound.play('win'); syncEffects();
@@ -270,10 +270,10 @@
     if (game) game.dragging = null;
   }
   function pause() {
-    if (!game?.active) return; clearDrag(); game.pause(); Sound.stop(); cancelAnimationFrame(raf);
+    if (!game?.active) return; clearDrag(); game.pause(); Sound.stop(); GameLifecycle.clock.cancelAnimationFrame(raf);
     $('play-screen').classList.add('paused'); pauseDialog.showModal();
   }
-  function resume() { if (!game || game.state !== 'paused') return; pauseDialog.close(); game.resume(); Sound.startMusic(); $('play-screen').classList.remove('paused'); renderCards(); lastFrame = performance.now(); raf = requestAnimationFrame(frame); }
+  function resume() { if (!game || game.state !== 'paused') return; pauseDialog.close(); game.resume(); Sound.startMusic(); $('play-screen').classList.remove('paused'); renderCards(); lastFrame = GameLifecycle.clock.now(); raf = GameLifecycle.clock.requestAnimationFrame(frame); }
   function allowSelect() {
     if (!game?.active || !lessonReady) return false;
     if (game.practice && game.stage === 1 && !game.dragged) { say('まずは ひとつ、ひっぱって はなしてみよう。'); return false; }
@@ -372,8 +372,7 @@
   document.querySelectorAll('[data-sound]').forEach(el => el.onclick = () => { Sound.toggle(); updateSound(); });
   pauseDialog.addEventListener('cancel', e => { e.preventDefault(); resume(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && game?.active) { e.preventDefault(); pause(); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.addEventListener('pagehide', () => { pause(); Sound.stop(); });
+  GameLifecycle.configure({isActive:()=>Boolean(game?.active),isPaused:()=>game?.state==='paused',cancelInput:clearDrag});
   window.addEventListener('resize', resize);
   new ResizeObserver(() => {
     if (!game || $('play-screen').hidden) return;

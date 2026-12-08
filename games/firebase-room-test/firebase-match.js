@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getDatabase, ref, child, get, set, onValue, serverTimestamp, onDisconnect } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+import { getDatabase, ref, child, get, set, onValue, serverTimestamp, onDisconnect } from '../../assets/online-firebase.js?v=6232b62f13cb';
 export { child, get, set, onValue, serverTimestamp, onDisconnect };
 
 let client;
@@ -17,7 +17,8 @@ async function initialize() {
 
 export async function openMatch(game, code, op, fighter = 'slime', token = '') {
   if (!/^\d{4}$/.test(code)) throw Error('4けたの部屋番号を入れてね。');
-  client ??= initialize().catch(e => { client = null; throw e; });
+  globalThis.GameOnline?.begin();
+  client ??= (globalThis.GameOnline ? GameOnline.track(initialize) : initialize()).catch(e => { client = null; throw e; });
   const { uid, database } = await client;
   const room = ref(database, game + '/' + code);
   const host = { uid, fighter, token };
@@ -33,6 +34,7 @@ export async function openMatch(game, code, op, fighter = 'slime', token = '') {
         throw Object.assign(Error(op === 'create' ? '使用中の部屋です。' : '部屋番号を確認してね。満室または期限切れの場合もあります。'), { status:409 });
     }
   }
+  globalThis.GameOnline?.watchRoom(()=>get(child(room,'players')));
   const snapshot = await get(child(room, 'players'));
   const players = snapshot.val() || {};
   const seat = [0,1].find(i => players[i]?.uid === uid && players[i].token === token);

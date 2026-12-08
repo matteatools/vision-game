@@ -35,7 +35,7 @@
     el('pullGacha').textContent = gachaBusy ? 'ヒーローパワーを かいほうちゅう…' : !remaining ? 'ガチャ コンプリート！' : '1かい ひく · 10パワー';
   }
   function resetGacha() {
-    if (gachaTimer !== null) clearTimeout(gachaTimer);
+    if (gachaTimer !== null) GameLifecycle.clock.clearTimeout(gachaTimer);
     gachaTimer = null; gachaBusy = false; lastGachaReward = null;
     el('gachaReveal').className = 'gacha-reveal';
     el('gachaReveal').innerHTML = '<div class="hero-orb" aria-hidden="true"><span>✦</span></div><p>どんな ヒーローパワーに であえるかな？</p>';
@@ -130,7 +130,7 @@
   document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => { el(button.dataset.closeDialog).close(); clearAttackEffect(); window.GameMusic?.sync(); }));
   document.querySelectorAll('.collection-dialog').forEach(dialog => dialog.addEventListener('close', () => { clearAttackEffect(); window.GameMusic?.sync(); }));
   el('gachaDialog').addEventListener('close', () => {
-    if (gachaTimer !== null) clearTimeout(gachaTimer);
+    if (gachaTimer !== null) GameLifecycle.clock.clearTimeout(gachaTimer);
     gachaTimer = null; gachaBusy = false;
     if (lastGachaReward) revealReward(lastGachaReward);
     renderPowerBalance();
@@ -152,7 +152,7 @@
     el('gachaStatus').textContent = 'ヒーローパワー、かいほう！';
     el('gachaReveal').className = 'gacha-reveal opening';
     el('gachaReveal').innerHTML = '<div class="hero-orb" aria-hidden="true"><span>✦</span></div><p>どんな ちからが めざめるかな…</p>';
-    gachaTimer = setTimeout(() => { gachaTimer = null; gachaBusy = false; revealReward(outcome.reward); renderPowerBalance(); }, 650);
+    gachaTimer = GameLifecycle.clock.setTimeout(() => { gachaTimer = null; gachaBusy = false; revealReward(outcome.reward); renderPowerBalance(); }, 650);
   });
   el('previewGachaSkill').addEventListener('click', () => {
     if (!lastGachaReward || gachaBusy) return;

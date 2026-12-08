@@ -13,9 +13,7 @@
 ゲーム情報の正本は [`data/games.json`](data/games.json) です。更新後は次を実行します。
 
 ```powershell
-python scripts/build-home-thumbnails.py
-powershell -ExecutionPolicy Bypass -File scripts/build-site.ps1
-powershell -ExecutionPolicy Bypass -File scripts/check-seo.ps1
+powershell -ExecutionPolicy Bypass -File scripts/check-site.ps1 -Prepare
 ```
 
 一覧用画像の生成には Python と Pillow が必要です。`build-home-thumbnails.py` は公開ゲームの `titleImage` から、`assets/home/quick/` に320×200ピクセル以内の軽量WebP画像を生成します。ゲーム追加・タイトル画像更新時に実行してください。`build-site.ps1` が画像の内容に応じたキャッシュ更新用URLを `quickImage` として生成データへ付加します。小さい画像は一覧専用で、ゲーム説明やゲーム本体ではそれぞれの表示用画像を使います。
@@ -41,6 +39,56 @@ python scripts/build-anzan-previews.py
 ```
 
 タイトル画面では、未表示の敵画像や未再生の音声をまとめて先読みしません。画像・音声を追加するときは、タイトル表示に必要か、ゲーム開始後に必要かを確認し、実際に使う画面で読み込みます。まほうせきの画像はHTMLへ再埋め込みせず、`games/magic-gems/assets/images/` の画像ファイルを参照します。
+
+## 保存・起動失敗への対応と共通チェック
+
+`assets/game-storage.js` は、保存を拒否された場合や容量不足の場合に、その画面内のメモリーへ記録を保持します。既存の保存キーを変えず、他のゲームの記録やブラウザーの保存APIには手を加えません。新しい保存処理には `GameStorage.local` / `GameStorage.session` を使い、JSONは `readJSON(key, 初期値, 検証関数)`、数値は `readNumber` で検査してください。失敗した書き込みの戻り値は `false` です。メモリーの記録はページを閉じると失われます。
+
+公開ゲームの入口には、HTMLだけで表示できる再試行・ゲームパークへのリンクを置きます。`assets/game-boot.js` は必須ファイルの読み込みと開始操作の表示を確認してから案内を消します。診断ゲームは文書全体を復元するため、復元前と初回描画後の専用通知も使います。新しいゲームの追加や共有コードの更新後は `scripts/sync-game-support.py` で入口とキャッシュ更新用URLを生成します。`-Prepare` にも含まれます。
+
+生成を行わず、現在のファイルを確認する場合:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/check-site.ps1
+```
+
+共通チェックはSEO・参照整合性・保存処理のテスト・既存の盤面テスト・全公開ゲームのブラウザー確認を実行します。ブラウザーではPC・スマートフォン縦横、練習などへの移動、保存拒否・容量不足・壊れた記録、本体または必須ファイルの取得失敗からの再試行を確認します。公開は行いません。ログと失敗時の画像は `../vision-game-work/logs/game-checks/` に出します。
+
+Node.jsとPlaywrightが必要です。この作業環境のPython・Playwrightの場所は、公開フォルダ外の `../vision-game-work/tools/check-environment.json` に保存しています。設定されたツールが存在しない場合はCodex同梱のツールも探します。別環境では公開フォルダ外にPlaywrightを用意し、そのモジュールのパスを環境変数 `PLAYWRIGHT_MODULE` に設定してください。Windowsではインストール済みのEdgeを利用し、別のブラウザー実行ファイルを使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE` を指定できます。
+
+`-Games anzan-hero,yarn-path`、`-Modes normal,denied` で修正箇所だけ確認できます。`-SkipBrowser` は静的検査だけを行うため、全体確認の代わりにはなりません。新しいゲームで入口のボタンが異なる場合は `scripts/check-games.cjs` の選択条件も更新してください。各ゲームの全ステージや実機の音声・タッチ操作、複数端末のオンライン対戦は別途試遊します。
+
+## スマートフォンでの中断・復帰
+
+一人用ゲームのプレイ中に、アプリ切り替え・画面ロック・画面回転・履歴からの復帰が発生した場合は、「ひとやすみ」を表示します。ゲームの時計、遅延処理、アニメーションと音を止め、「つづける」を押すまで再開しません。操作中のドラッグや押しっぱなしの入力は解除します。タイトル画面には中断の案内を出さず、手動で開いていた一時停止やメニューは維持します。
+
+共有処理は `assets/game-lifecycle.js` にあります。ゲームの進行には `GameLifecycle.clock` のタイマー・描画予約・`now()` を使い、実際の保存日時やオンラインのサーバー時刻には通常の `Date.now()` を使います。音は `GameLifecycle.Audio` / `GameLifecycle.AudioContext`、または `trackAudio` で管理します。画面やモードが増えた場合は `configure` のプレイ中・手動停止中・オンライン中の条件も確認してください。ブラウザーや通信SDKの時計は置き換えません。
+
+オンライン対戦・協力プレイ・教室人狼は一人用の時計停止の対象にしません。暗算ヒーローのフラッシュ練習と、残しているクラシック版にも中断処理を入れています。中断後のページ再読み込みやOSによるタブ破棄は、途中のプレイを復元する対象ではありません。
+
+共通チェックの `resume` 条件で、中断中と復帰直後に時間や問題が進まないこと、明示的に再開できること、縦横回転を確認します。本番の終了時刻、音の停止・再開、手動停止の維持、ドラッグ解除と追加の入口も確認します。これはブラウザー上で中断イベントを再現する自動チェックです。iPhone・Android実機の画面ロックやOSによる音声制御は別途実機で確認します。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/check-site.ps1 -Modes resume
+```
+
+## オンライン通信が切れたとき
+
+オンライン機能のある8ゲームに、切断・送信待ちの共通案内を用意しています。電波が戻れば現在の部屋を確認し、確認できない場合も「タイトルへ もどる」で退出できます。送信確認が10秒を超えた場合にも案内を出します。対戦の時計は進むため、一人用の「ひとやすみ」とは別の扱いです。
+
+再接続は同じ通信をつなぎ直し、確認中の回答や入室操作を再実行しません。教室人狼の手動再接続はページを読み直し、保存済みの参加情報から戻ります。いろゆうれいは切断時に参加枠を外す既存ルールのため、参加が終了していたら新しい部屋へ入り直します。部屋が終了した場合にも退出できます。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/check-site.ps1 -Modes online
+```
+
+省略時の共通チェックにも含まれます。`scripts/check-online.cjs` は実際のゲーム画面と部屋処理を使い、通信部分だけをローカルの疑似通信に置き換えて、入室待ち・切断復旧・遅れて届く応答・部屋終了を再現します。外部への通信とWebSocketは遮断し、公開サーバーに部屋を作りません。Firebaseの権限ルール、実際の複数端末間通信、iPhone・Android固有の通信復帰は別途実機で確認します。ログ・画像は公開フォルダ外の `../vision-game-work/logs/` に保存します。
+
+## タブレットの選択・文章送りの確認
+
+`scripts/check-site.ps1 -Modes tablet` で、あわせて10の複数指・タッチ中断・指の捕捉解除・画面中断・通常のなぞり操作と、教室人狼ステージ3の無操作・画面回転・タップ・Enter/Spaceの押しっぱなしを確認します。教室人狼は全10ステージで、選択肢の初期選択がなく、選び直し・連打・押しっぱなし・画面回転では進まず、別の「これにする」で確定することも確認します。通常の共通チェックにも含まれます。保存記録は検証用のブラウザー内に隔離し、結果は公開フォルダ外に保存します。これはブラウザー上のタッチ再現であり、各タブレット実機の確認とは分けて扱います。
+
+教室人狼の一人用の会話選択は `games/classroom-werewolf/solo-choices.js` にまとめています。選ぶ操作と確定する操作を分け、確定ボタンへ自動でフォーカスを移しません。選択画面を閉じた場合は未確定の選択を破棄し、再び開いたときも明示的な選択を必要とします。
 
 ## 資格資料について
 

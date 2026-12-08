@@ -1,16 +1,29 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="anzan-hero-flash-training" data-game-critical></script>
+<!-- /game-support-head -->
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14273e">
   <title>フラッシュトレーニング | あんざんヒーロー</title>
   <link rel="icon" href="../assets/rangers/red-guide.webp">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="hero.css">
-  <link rel="stylesheet" href="sequence.css">
+  <link rel="stylesheet" href="style.css?v=34298c79585b" data-game-critical>
+  <link rel="stylesheet" href="hero.css?v=15c5de86db57" data-game-critical>
+  <link rel="stylesheet" href="sequence.css?v=78c45826cada" data-game-critical>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
   <div class="app-shell" id="setup">
     <header class="topbar">
       <a class="quiet-button back-home" id="back-home" href="../index.html">← きちに もどる</a>
@@ -77,7 +90,7 @@
   </main>
 
   <dialog id="guide" aria-labelledby="guide-title"><div class="guide-heading"><h2 id="guide-title">あそびかた</h2><button class="quiet-button" id="guide-close" type="button" aria-label="とじる">×</button></div><ol><li><strong id="guide-step1">けた・はやさ・かずを えらぼう。</strong><p id="guide-copy1">はじめは「1けた・3びょう・5こ」から。</p></li><li><strong>3・2・1で スタート！</strong><p id="guide-copy2">でてくる すうじを、あたまの なかで たそう。</p></li><li><strong id="guide-step3">ぜんぶで、いくつ？</strong><p id="guide-copy3">さいごに こたえを いれてね。</p></li></ol><button class="primary-button" id="guide-done" type="button">わかった！</button></dialog>
-  <script src="core.js"></script>
-  <script src="app.js"></script>
+  <script src="core.js?v=e97bf0296ceb" data-game-critical></script>
+  <script src="app.js?v=02016eb219ef" data-game-critical></script>
 </body>
 </html>

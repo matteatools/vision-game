@@ -1,4 +1,4 @@
-import {applyFontCalibration} from './font-calibration.js';
+import {applyFontCalibration} from './font-calibration.js?v=9b4b89a25fda';
 // Shared geometry: visible model, animation and grading use these same curves.
 function parsePath(value){
  const tokens=value.match(/[MLCQ]|-?(?:\d*\.\d+|\d+)/g);let i=0,x=0,y=0;const result=[];

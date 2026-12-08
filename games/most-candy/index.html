@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="most-candy" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1173,6 +1179,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <button class="bgm-button" id="bgm-button" type="button" aria-label="BGMを切り替える" aria-pressed="true">BGM ON</button>
     <button class="sound-button" id="sound-button" type="button" aria-label="効果音を切り替える" aria-pressed="true">🔊</button>
 
@@ -1397,7 +1410,7 @@
                 init() {
                     if (!state.soundOn) return null;
                     if (!state.audioContext) {
-                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                         if (AudioContext) state.audioContext = new AudioContext();
                     }
                     if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -1439,7 +1452,7 @@
             };
 
             function schedule(callback, delay) {
-                const id = window.setTimeout(() => {
+                const id = GameLifecycle.clock.setTimeout(() => {
                     state.timeouts = state.timeouts.filter((value) => value !== id);
                     callback();
                 }, delay);
@@ -1449,10 +1462,10 @@
 
             function clearTiming() {
                 if (state.timer !== null) {
-                    window.clearInterval(state.timer);
+                    GameLifecycle.clock.clearInterval(state.timer);
                     state.timer = null;
                 }
-                state.timeouts.forEach(window.clearTimeout);
+                state.timeouts.forEach(GameLifecycle.clock.clearTimeout);
                 state.timeouts = [];
             }
 
@@ -1481,7 +1494,7 @@
             function generateLevel(forcedType = null) {
                 for (let attempt = 0; attempt < 800; attempt += 1) {
                     const items = Array.from({ length: 9 }, (_, index) => ({
-                        id: `${Date.now()}-${attempt}-${index}`,
+                        id: `${GameLifecycle.clock.dateNow()}-${attempt}-${index}`,
                         size: randomItem(VALUES.size),
                         color: randomItem(VALUES.color),
                         shape: randomItem(VALUES.shape),
@@ -1546,7 +1559,7 @@
                     : "まだないよ";
             }
 
-            const bgm = new Audio("assets/rarara-ragtime-3.mp3");
+            const bgm = new GameLifecycle.Audio("assets/rarara-ragtime-3.mp3");
             bgm.loop = true;
             bgm.preload = "none";
             bgm.volume = 0.3;
@@ -1621,8 +1634,8 @@
             }
 
             function startTimer() {
-                if (state.timer !== null) window.clearInterval(state.timer);
-                state.timer = window.setInterval(() => {
+                if (state.timer !== null) GameLifecycle.clock.clearInterval(state.timer);
+                state.timer = GameLifecycle.clock.setInterval(() => {
                     if (state.phase !== "choose" || state.mode !== "challenge") return;
                     state.elapsed += 1;
                     elements.timeDisplay.textContent = formatTime(state.elapsed);

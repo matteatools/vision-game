@@ -254,7 +254,7 @@ function initSoundBank() {
   Object.entries(SFX).forEach(([name, config]) => {
     try {
       const voices = Array.from({ length: config.voices }, () => {
-        const audio = new Audio(config.src);
+        const audio = new GameLifecycle.Audio(config.src);
         const voice = { audio, busy: false, playId: 0, timers: [] };
         audio.preload = 'auto';
         audio.preservesPitch = false;
@@ -270,7 +270,7 @@ function initSoundBank() {
     } catch (_) { /* Audio is optional. */ }
   });
   try {
-    bgmAudio = new Audio(BGM.src);
+    bgmAudio = new GameLifecycle.Audio(BGM.src);
     bgmAudio.preload = 'auto';
     bgmAudio.loop = true;
     bgmAudio.volume = BGM.volume;
@@ -279,7 +279,7 @@ function initSoundBank() {
 }
 
 function clearVoiceTimers(voice) {
-  voice.timers.forEach((timer) => clearTimeout(timer));
+  voice.timers.forEach((timer) => GameLifecycle.clock.clearTimeout(timer));
   voice.timers.length = 0;
 }
 
@@ -301,7 +301,7 @@ function scheduleVoiceCutoff(voice, playId, generation, baseVolume, cutoff, fade
 
   for (let step = 1; step <= steps; step += 1) {
     const delay = fadeStart + (fadeDuration * step / steps);
-    const timer = setTimeout(() => {
+    const timer = GameLifecycle.clock.setTimeout(() => {
       if (voice.playId !== playId || generation !== soundGeneration) return;
       if (step === steps) {
         stopVoice(voice, playId);
@@ -491,7 +491,7 @@ function startPractice() {
   render();
   const intro = $('#trainingIntro');
   intro.hidden = false;
-  requestAnimationFrame(() => $('#trainingIntroBtn').focus());
+  GameLifecycle.clock.requestAnimationFrame(() => $('#trainingIntroBtn').focus());
   playBgm();
 }
 
@@ -613,7 +613,7 @@ function choose(player, action) {
   if ((state.mode === 'cpu' || state.mode === 'practice') && player === 0) {
     state.locked = true;
     const currentSession = state.session;
-    setTimeout(() => {
+    GameLifecycle.clock.setTimeout(() => {
       if (state.session !== currentSession || !$('#game').classList.contains('active')) return;
       state.choice[1] = plannedCpuAction;
       resolveTurn();
@@ -1085,7 +1085,7 @@ function continueTrainingDuel(coachText) {
 
 function schedule(callback, delay) {
   const currentSession = state.session;
-  setTimeout(() => {
+  GameLifecycle.clock.setTimeout(() => {
     if (state.session === currentSession && $('#game').classList.contains('active')) callback();
   }, delay);
 }

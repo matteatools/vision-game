@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="total-ten-classic" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -470,6 +476,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
 
 <div id="app">
     <!-- タイトル画面 -->
@@ -564,7 +577,7 @@
     function initAudio() {
         try {
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                audioCtx = new (GameLifecycle.AudioContext || GameLifecycle.AudioContext)();
             }
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume();
@@ -591,12 +604,12 @@
     function playSelectSound() { playTone(800 + currentSum * 50, 'sine', 0.1, 0.05); }
     function playClearSound() { 
         playTone(1046.50, 'sine', 0.1); // C6
-        setTimeout(() => playTone(1318.51, 'sine', 0.1), 100); // E6
-        setTimeout(() => playTone(1567.98, 'sine', 0.2), 200); // G6
+        GameLifecycle.clock.setTimeout(() => playTone(1318.51, 'sine', 0.1), 100); // E6
+        GameLifecycle.clock.setTimeout(() => playTone(1567.98, 'sine', 0.2), 200); // G6
     }
     function playMistakeSound() { 
         playTone(200, 'sawtooth', 0.3, 0.2); 
-        setTimeout(() => playTone(150, 'sawtooth', 0.4, 0.2), 150); 
+        GameLifecycle.clock.setTimeout(() => playTone(150, 'sawtooth', 0.4, 0.2), 150);
     }
     function playGameOverSound() { playTone(300, 'square', 1.0, 0.1); }
     
@@ -617,7 +630,7 @@
         osc.stop(audioCtx.currentTime + 0.6);
         
         // ピューンという高音アクセント
-        setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             const osc2 = audioCtx.createOscillator();
             const gain2 = audioCtx.createGain();
             osc2.type = 'sine';
@@ -640,18 +653,18 @@
     }
 
     function getHighScore() {
-        try { return localStorage.getItem('make10_highscore') || 0; }
+        try { return GameStorage.local.readNumber('make10_highscore'); }
         catch(e) { return 0; }
     }
     function saveHighScore(score) {
         try {
             let high = getHighScore();
-            if (score > high) localStorage.setItem('make10_highscore', score);
+            if (score > high) GameStorage.local.setItem('make10_highscore', score);
         } catch(e) {}
     }
 
     function showTitle() {
-        clearInterval(timerInterval);
+        GameLifecycle.clock.clearInterval(timerInterval);
         document.getElementById('high-score').innerText = getHighScore();
         switchScreen('title-screen');
     }
@@ -692,12 +705,12 @@
         }
 
         switchScreen('game-screen');
-        requestAnimationFrame(() => {
+        GameLifecycle.clock.requestAnimationFrame(() => {
             classicBoardRect = boardEl.getBoundingClientRect();
         });
         
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
+        GameLifecycle.clock.clearInterval(timerInterval);
+        timerInterval = GameLifecycle.clock.setInterval(() => {
             timeUntilPenalty--;
             timeEl.innerText = timeUntilPenalty;
             if (timeUntilPenalty <= 0) {
@@ -709,7 +722,7 @@
     }
 
     function gameOver() {
-        clearInterval(timerInterval);
+        GameLifecycle.clock.clearInterval(timerInterval);
         playGameOverSound();
         document.getElementById('result-score').innerText = score;
         
@@ -747,7 +760,7 @@
         if (noTransition) {
             block.el.style.transition = 'none';
             // 表示直後にアニメーション設定を戻す
-            setTimeout(() => {
+            GameLifecycle.clock.setTimeout(() => {
                 if (block && block.el) block.el.style.transition = '';
             }, 50);
         } else {
@@ -789,6 +802,8 @@
     }
 
     function handleInputStart(e) {
+        if (e.touches?.length > 1) { clearSelection(); return; }
+        if (isDragging || (e.button != null && e.button !== 0)) return;
         e.preventDefault();
         if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         classicBoardRect = boardEl.getBoundingClientRect();
@@ -808,6 +823,7 @@
     }
 
     function handleInputMove(e) {
+        if (e.touches?.length > 1) { clearSelection(); return; }
         if (!isDragging) return;
         e.preventDefault();
 
@@ -857,7 +873,7 @@
             
             // 画面を揺らす
             boardEl.classList.add('shake-animation');
-            setTimeout(() => boardEl.classList.remove('shake-animation'), 300);
+            GameLifecycle.clock.setTimeout(() => boardEl.classList.remove('shake-animation'), 300);
             
             clearSelection();
             
@@ -874,7 +890,7 @@
     }
 
     function clearSelection() {
-        selectedPath.forEach(b => b.el.classList.remove('selected'));
+        boardEl.querySelectorAll('.block.selected').forEach(block => block.classList.remove('selected'));
         selectedPath = [];
         currentSum = 0;
         isDragging = false;
@@ -885,6 +901,9 @@
     boardEl.addEventListener('touchstart', handleInputStart, { passive: false });
     boardEl.addEventListener('touchmove', handleInputMove, { passive: false });
     window.addEventListener('touchend', handleInputEnd, { passive: false });
+    window.addEventListener('touchcancel', clearSelection);
+    window.addEventListener('blur', clearSelection);
+    GameLifecycle.configure({cancelInput:clearSelection});
     
     boardEl.addEventListener('mousedown', handleInputStart);
     window.addEventListener('mousemove', handleInputMove);
@@ -962,10 +981,10 @@
             p.style.top = `${cy + (Math.random() * 20 - 10)}%`;
             p.style.animationDuration = `${0.3 + Math.random() * 0.3}s`;
             boardEl.appendChild(p);
-            setTimeout(() => p.remove(), 600);
+            GameLifecycle.clock.setTimeout(() => p.remove(), 600);
         }
 
-        setTimeout(() => el.remove(), 600);
+        GameLifecycle.clock.setTimeout(() => el.remove(), 600);
     }
 
     function showComboText(text) {
@@ -973,13 +992,13 @@
         el.className = 'combo-text';
         el.innerHTML = text;
         boardEl.appendChild(el);
-        setTimeout(() => el.remove(), 1500);
+        GameLifecycle.clock.setTimeout(() => el.remove(), 1500);
     }
 
     function screenFlash() {
         const flash = document.getElementById('flash-overlay');
         flash.classList.add('flash-active');
-        setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             flash.classList.remove('flash-active');
         }, 50);
     }
@@ -1002,7 +1021,7 @@
                 playExplosionSound(); // ボムと同じ音
                 screenFlash();
                 boardEl.classList.add('shake-animation');
-                setTimeout(() => boardEl.classList.remove('shake-animation'), 300);
+                GameLifecycle.clock.setTimeout(() => boardEl.classList.remove('shake-animation'), 300);
                 
                 showComboText("PERFECT 20!<br><span style='font-size:20px;color:magenta;'>ボーナス +50</span>");
                 bonusPts += 50; // 20を作っただけでも50点ボーナス
@@ -1023,7 +1042,7 @@
                 
                 // 画面を大きく揺らす（回数と時間を増やす）
                 boardEl.classList.add('shake-animation');
-                setTimeout(() => boardEl.classList.remove('shake-animation'), 400);
+                GameLifecycle.clock.setTimeout(() => boardEl.classList.remove('shake-animation'), 400);
                 
                 if (isSquare) {
                     showComboText("BOMB!!<br><span style='font-size:20px;color:gold;'>2x2 まきこみ!</span>");
@@ -1056,7 +1075,7 @@
                                     bonusPts += 15; // ボーナス増量
                                     
                                     // 巻き込んだブロックの場所で小爆発
-                                    setTimeout(() => {
+                                    GameLifecycle.clock.setTimeout(() => {
                                         createExplosion(c * (100/8) + 6, r * 10 + 5, 0.5);
                                     }, Math.random() * 200);
                                 }
@@ -1071,7 +1090,7 @@
                     // 横に広がるようにエフェクトを順番に出す
                     const horizontalEffectStep = classicMobilePerformance ? 25 : 15;
                     for (let i = 0; i <= 100; i += horizontalEffectStep) {
-                        setTimeout(() => {
+                        GameLifecycle.clock.setTimeout(() => {
                             createExplosion(i, targetR * 10 + 5, 1.2);
                         }, i * 2);
                     }
@@ -1097,7 +1116,7 @@
                     // 縦に広がるようにエフェクトを順番に出す
                     const verticalEffectStep = classicMobilePerformance ? 20 : 10;
                     for (let i = 0; i <= 100; i += verticalEffectStep) {
-                        setTimeout(() => {
+                        GameLifecycle.clock.setTimeout(() => {
                             createExplosion(cx, i, 1.2);
                         }, i * 2);
                     }
@@ -1155,7 +1174,7 @@
             applyGravity();
             
             // 盤面のブロックが少なすぎる場合の自動補充
-            setTimeout(() => {
+            GameLifecycle.clock.setTimeout(() => {
                 let remainingBlocks = 0;
                 for (let c = 0; c < COLS; c++) {
                     for (let r = 0; r < ROWS; r++) {
@@ -1184,7 +1203,7 @@
         el.className = 'warning-effect';
         el.innerText = text;
         boardEl.appendChild(el);
-        setTimeout(() => el.remove(), 1200);
+        GameLifecycle.clock.setTimeout(() => el.remove(), 1200);
     }
 
     function showScoreEffect(block, pts) {
@@ -1195,7 +1214,7 @@
         el.style.left = `${block.c * (100/8) + 5}%`;
         el.style.top = `${block.r * 10}%`;
         boardEl.appendChild(el);
-        setTimeout(() => el.remove(), 600);
+        GameLifecycle.clock.setTimeout(() => el.remove(), 600);
     }
 
     // 浮いているブロックを下に落とす＆斜めに崩す（砂崩れ）
@@ -1275,7 +1294,7 @@
             const newBlock = createBlock(c, ROWS); // 画面外下に生成
             board[c][ROWS - 1] = newBlock;
             newBlock.r = ROWS - 1;
-            setTimeout(() => updateBlockPosition(newBlock), 20);
+            GameLifecycle.clock.setTimeout(() => updateBlockPosition(newBlock), 20);
         }
     }
 

@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="chameleon-catch" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1526,6 +1532,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <button class="sound-button" id="sound-button" type="button" aria-label="音を切り替える" aria-pressed="true">🔊</button>
 
     <section class="screen title-screen" id="screen-title" aria-labelledby="game-title">
@@ -1789,7 +1802,7 @@
                 caught: 0,
                 combo: 0,
                 bestCombo: 0,
-                best: Number.parseInt(localStorage.getItem(BEST_KEY) || "0", 10),
+                best: GameStorage.local.readNumber(BEST_KEY),
                 timeLeft: GAME_DURATION,
                 startedAt: 0,
                 current: null,
@@ -1819,10 +1832,10 @@
             }
 
             function clearTimers() {
-                window.clearInterval(state.timerId);
-                window.clearTimeout(state.redTimerId);
-                window.clearTimeout(state.transitionId);
-                window.cancelAnimationFrame(state.purpleFrame);
+                GameLifecycle.clock.clearInterval(state.timerId);
+                GameLifecycle.clock.clearTimeout(state.redTimerId);
+                GameLifecycle.clock.clearTimeout(state.transitionId);
+                GameLifecycle.clock.cancelAnimationFrame(state.purpleFrame);
                 state.timerId = null;
                 state.redTimerId = null;
                 state.transitionId = null;
@@ -1831,7 +1844,7 @@
 
             function getAudioContext() {
                 if (!state.audioContext) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                     if (AudioContext) state.audioContext = new AudioContext();
                 }
                 if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -1927,7 +1940,7 @@
                 elements.ruleChip.style.background = meta.chip;
                 elements.ruleChip.classList.toggle("is-new", isNew);
                 if (isNew) {
-                    window.setTimeout(() => elements.ruleChip.classList.remove("is-new"), 560);
+                    GameLifecycle.clock.setTimeout(() => elements.ruleChip.classList.remove("is-new"), 560);
                 }
             }
 
@@ -2052,7 +2065,7 @@
 
             function beginPurpleRotation() {
                 state.purpleAngle = Math.random() * 360;
-                state.purpleLastTime = performance.now();
+                state.purpleLastTime = GameLifecycle.clock.now();
 
                 const rotate = (time) => {
                     if (state.mode !== "game" || state.current?.type !== "purple" || state.locked) return;
@@ -2060,16 +2073,16 @@
                     state.purpleLastTime = time;
                     state.purpleAngle = (state.purpleAngle + PURPLE_SPEED * delta / 1000) % 360;
                     elements.inner.style.transform = `rotate(${state.purpleAngle}deg)`;
-                    state.purpleFrame = window.requestAnimationFrame(rotate);
+                    state.purpleFrame = GameLifecycle.clock.requestAnimationFrame(rotate);
                 };
 
-                state.purpleFrame = window.requestAnimationFrame(rotate);
+                state.purpleFrame = GameLifecycle.clock.requestAnimationFrame(rotate);
             }
 
             function spawnChameleon() {
                 if (state.mode !== "game") return;
-                window.clearTimeout(state.redTimerId);
-                window.cancelAnimationFrame(state.purpleFrame);
+                GameLifecycle.clock.clearTimeout(state.redTimerId);
+                GameLifecycle.clock.cancelAnimationFrame(state.purpleFrame);
                 state.redTimerId = null;
                 state.purpleFrame = null;
                 state.locked = false;
@@ -2104,7 +2117,7 @@
                 }
 
                 if (selection.type === "red") {
-                    state.redTimerId = window.setTimeout(() => failCurrent("にげられた！"), RED_LIMIT_MS);
+                    state.redTimerId = GameLifecycle.clock.setTimeout(() => failCurrent("にげられた！"), RED_LIMIT_MS);
                 }
             }
 
@@ -2127,14 +2140,14 @@
                 feedback.className = `feedback${bad ? " bad" : ""}`;
                 feedback.textContent = text;
                 elements.feedback.replaceChildren(feedback);
-                window.setTimeout(() => feedback.remove(), 650);
+                GameLifecycle.clock.setTimeout(() => feedback.remove(), 650);
             }
 
             function captureCurrent() {
                 if (state.locked) return;
                 state.locked = true;
-                window.clearTimeout(state.redTimerId);
-                window.cancelAnimationFrame(state.purpleFrame);
+                GameLifecycle.clock.clearTimeout(state.redTimerId);
+                GameLifecycle.clock.cancelAnimationFrame(state.purpleFrame);
                 elements.redTimer.hidden = true;
                 elements.wrap.classList.add("is-caught");
 
@@ -2149,7 +2162,7 @@
                     showFeedback(completedColor ? "3かい できた！" : `${state.practiceSuccesses} / 3 できた！`);
                     playSound("correct");
 
-                    state.transitionId = window.setTimeout(() => {
+                    state.transitionId = GameLifecycle.clock.setTimeout(() => {
                         if (!completedColor) {
                             spawnChameleon();
                             return;
@@ -2170,27 +2183,27 @@
                 showFeedback(state.combo >= 4 ? `${state.combo}ひき れんぞく！` : "つかまえた！");
                 playSound("correct");
 
-                state.transitionId = window.setTimeout(spawnChameleon, 430);
+                state.transitionId = GameLifecycle.clock.setTimeout(spawnChameleon, 430);
             }
 
             function failCurrent(message = "おしい！") {
                 if (state.locked || state.mode !== "game") return;
                 state.locked = true;
-                window.clearTimeout(state.redTimerId);
-                window.cancelAnimationFrame(state.purpleFrame);
+                GameLifecycle.clock.clearTimeout(state.redTimerId);
+                GameLifecycle.clock.cancelAnimationFrame(state.purpleFrame);
                 elements.redTimer.hidden = true;
                 elements.wrap.classList.add("is-escaped");
                 state.combo = 0;
                 showFeedback(message, true);
                 playSound("wrong");
-                state.transitionId = window.setTimeout(spawnChameleon, 430);
+                state.transitionId = GameLifecycle.clock.setTimeout(spawnChameleon, 430);
             }
 
             function handleInput(inputDirection) {
                 if (state.mode !== "game" || state.locked || !state.current) return;
                 const button = elements.directionButtons.find((item) => item.dataset.dir === inputDirection);
                 button?.classList.add("is-pressed");
-                window.setTimeout(() => button?.classList.remove("is-pressed"), 100);
+                GameLifecycle.clock.setTimeout(() => button?.classList.remove("is-pressed"), 100);
 
                 if (!isCorrectInput(inputDirection)) {
                     failCurrent("にげられた！");
@@ -2218,7 +2231,7 @@
                 state.combo = 0;
                 state.bestCombo = 0;
                 state.timeLeft = GAME_DURATION;
-                state.startedAt = performance.now();
+                state.startedAt = GameLifecycle.clock.now();
                 state.current = null;
                 state.lastDirection = null;
                 state.lastSpawnZone = -1;
@@ -2238,14 +2251,14 @@
             function startChallenge() {
                 resetRun("challenge");
                 state.locked = false;
-                state.timerId = window.setInterval(() => {
-                    const elapsed = (performance.now() - state.startedAt) / 1000;
+                state.timerId = GameLifecycle.clock.setInterval(() => {
+                    const elapsed = (GameLifecycle.clock.now() - state.startedAt) / 1000;
                     state.timeLeft = Math.max(0, GAME_DURATION - elapsed);
                     updateHud();
                     if (state.timeLeft <= 0) endGame();
                 }, 100);
 
-                window.requestAnimationFrame(spawnChameleon);
+                GameLifecycle.clock.requestAnimationFrame(spawnChameleon);
             }
 
             function startPractice() {
@@ -2262,7 +2275,7 @@
 
                 if (state.caught > state.best) {
                     state.best = state.caught;
-                    localStorage.setItem(BEST_KEY, String(state.best));
+                    GameStorage.local.setItem(BEST_KEY, String(state.best));
                 }
 
                 elements.resultCaught.textContent = state.caught;

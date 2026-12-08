@@ -12,7 +12,7 @@ export function createVoicePlayer(env, recordedIds = [], audioRoot = './assets/a
   const request = generation;
   if(available.has(id)) {
    try {
-    const audio = new env.Audio(`${audioRoot}/${id}.mp3`);
+    const audio = GameLifecycle.trackAudio(new env.Audio(`${audioRoot}/${id}.mp3`));
     current = audio;
     const failed = () => {if(request===generation){stop();onError();}};
     audio.onerror = failed;

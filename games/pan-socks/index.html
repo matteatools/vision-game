@@ -1,10 +1,16 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="pan-socks" data-game-critical></script>
+<!-- /game-support-head -->
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#25483e">
 <meta name="description" content="色と模様が同じ靴下を見つけ、二枚ずつそろえて三十日間の物語を進める無料Webゲームです。">
-<title>それでもぼくはくつしたをそろえる。｜めとあたまのゲームパーク</title><link rel="icon" href="pan.svg" type="image/svg+xml"><link rel="stylesheet" href="remake.css">
-<script defer src="game-core.js"></script><script defer src="storage.js"></script><script defer src="audio.js"></script><script defer src="render.js"></script><script defer src="app.js"></script>
+<title>それでもぼくはくつしたをそろえる。｜めとあたまのゲームパーク</title><link rel="icon" href="pan.svg" type="image/svg+xml"><link rel="stylesheet" href="remake.css?v=33cb2f145afa" data-game-critical>
+<script defer src="game-core.js?v=46ffb3a93fe6" data-game-critical></script><script defer src="storage.js?v=49a09fb2e7f8" data-game-critical></script><script defer src="audio.js?v=cb68211bffed" data-game-critical></script><script defer src="render.js?v=1ff8143c5bbc" data-game-critical></script><script defer src="app.js?v=24de3775118a" data-game-critical></script>
     <link rel="canonical" href="https://matteatools.github.io/vision-game/games/pan-socks/">
     <meta property="og:site_name" content="めとあたまのゲームパーク">
     <meta property="og:title" content="それでもぼくはくつしたをそろえる。｜めとあたまのゲームパーク">
@@ -17,7 +23,14 @@
     <meta name="twitter:description" content="色と模様が同じ靴下を見つけ、二枚ずつそろえて三十日間の物語を進める無料Webゲームです。">
     <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/pan-socks.jpg">
 </head>
-<body><main>
+<body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+<main>
 <section id="title-screen" class="screen title-screen" aria-label="タイトル">
 <h1><img class="title-logo" src="assets/logo.svg" alt="それでもぼくはくつしたをそろえる" width="760" height="280"></h1>
 <nav class="title-menu" aria-label="あそぶ"><div class="main-buttons"><button id="practice-button" class="button light">れんしゅう</button><button id="start-button" class="button primary">スタート<span aria-hidden="true"> →</span></button></div><button id="mode-button" class="mode-link">あそぶひ：<span id="chosen-mode"></span><span aria-hidden="true">⌄</span></button><p id="journey-progress" class="journey-progress">0 / 30にち クリア</p><a class="park-link" href="../../index.html#games">ゲームパークへ もどる</a></nav>

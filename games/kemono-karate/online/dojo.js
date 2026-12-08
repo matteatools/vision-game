@@ -533,10 +533,10 @@ function setResultPoses(winnerIndex) {
   loserArt.alt = `${fighterDisplayName(loserIndex)}の はいぼくポーズ`;
 }
 
-import {roomRequest} from './room-api.js';
+import {roomRequest} from './room-api.js?v=e8a72a45ff86';
 
 const id = new URL(location.href).searchParams.get('room');
-const token = sessionStorage.getItem('kemono-karate:' + id);
+const token = GameStorage.session.getItem('kemono-karate:' + id);
 const state = {sound:true, fighterIds:[]};
 let current, locked = true;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -671,6 +671,6 @@ $('#soundBtn').onclick = () => {
   $('#soundBtn').textContent = state.sound ? '♪' : '×';
   $('#soundBtn').setAttribute('aria-label', state.sound ? 'おとを けす' : 'おとを だす');
 };
-$$('[data-back]').forEach(button => button.onclick = () => location.assign('./'));
+$$('[data-back]').forEach(button => button.onclick = () => GameOnline.exit());
 if (!token || !id) location.replace(id ? './?room=' + encodeURIComponent(id) : './');
 else refresh();

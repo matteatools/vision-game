@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="pyoko-harvest-classic" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -243,6 +249,13 @@
     </style>
 </head>
 <body class="flex flex-col items-center min-h-screen p-2 select-none">
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
 
     <!-- タイムバー -->
     <div id="timeBarWrapper" class="px-2 mt-2">
@@ -331,6 +344,7 @@
         let score = 0;
         let timeLeft = GAME_DURATION;
         let isPlaying = false;
+    GameLifecycle.configure({isActive:()=>isPlaying});
         let activeIndex = -1;
         let gameTimer = null;
         let lampTimer = null;
@@ -355,7 +369,7 @@
         const resultModeLabel = document.getElementById('resultModeLabel');
 
         // 音声コンテキスト (Web Audio API)
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
         const audioCtx = new AudioContext();
 
         // 機械的な効果音を生成する関数
@@ -518,7 +532,7 @@
                 createRipple(lamp);
                 if (gain > 1) showFloatingText(lamp, `+${gain}`, '#fbbf24');
 
-                clearTimeout(lampTimer);
+                GameLifecycle.clock.clearTimeout(lampTimer);
                 activateLamp();
 
             } else {
@@ -530,7 +544,7 @@
                 
                 playSound('miss');
                 lamp.classList.add('miss');
-                setTimeout(() => lamp.classList.remove('miss'), 300);
+                GameLifecycle.clock.setTimeout(() => lamp.classList.remove('miss'), 300);
             }
         }
 
@@ -554,13 +568,13 @@
             
             let pos = 0;
             let op = 1;
-            const anim = setInterval(() => {
+            const anim = GameLifecycle.clock.setInterval(() => {
                 pos -= 2;
                 op -= 0.05;
                 el.style.transform = `translate(-50%, calc(-50% + ${pos}px))`;
                 el.style.opacity = op;
                 if(op <= 0) {
-                    clearInterval(anim);
+                    GameLifecycle.clock.clearInterval(anim);
                     el.remove();
                 }
             }, 20);
@@ -570,7 +584,7 @@
             const ripple = document.createElement('div');
             ripple.classList.add('particle');
             element.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 400);
+            GameLifecycle.clock.setTimeout(() => ripple.remove(), 400);
         }
 
         function activateLamp() {
@@ -587,7 +601,7 @@
             const lamp = gridContainer.children[activeIndex];
             lamp.classList.add('active');
 
-            lampTimer = setTimeout(() => {
+            lampTimer = GameLifecycle.clock.setTimeout(() => {
                 if (isPlaying) {
                     activateLamp();
                 }
@@ -595,10 +609,10 @@
         }
 
         function startGameLoop() {
-            const startTime = Date.now();
+            const startTime = GameLifecycle.clock.dateNow();
             
-            gameTimer = setInterval(() => {
-                const elapsed = (Date.now() - startTime) / 1000;
+            gameTimer = GameLifecycle.clock.setInterval(() => {
+                const elapsed = (GameLifecycle.clock.dateNow() - startTime) / 1000;
                 timeLeft = Math.max(0, GAME_DURATION - elapsed);
                 timeDisplay.textContent = timeLeft.toFixed(1);
                 updateTimeBar();
@@ -651,7 +665,7 @@
             
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            setTimeout(() => {
+            GameLifecycle.clock.setTimeout(() => {
                 activateLamp();
                 startGameLoop();
             }, 300);
@@ -661,8 +675,8 @@
             if (!isPlaying) return;
             
             isPlaying = false;
-            clearInterval(gameTimer);
-            clearTimeout(lampTimer);
+            GameLifecycle.clock.clearInterval(gameTimer);
+            GameLifecycle.clock.clearTimeout(lampTimer);
             
             if (activeIndex !== -1 && gridContainer.children[activeIndex]) {
                 gridContainer.children[activeIndex].classList.remove('active');
@@ -680,8 +694,8 @@
 
         function endGame(saveRecord) {
             isPlaying = false;
-            clearInterval(gameTimer);
-            clearTimeout(lampTimer);
+            GameLifecycle.clock.clearInterval(gameTimer);
+            GameLifecycle.clock.clearTimeout(lampTimer);
             
             if (activeIndex !== -1 && gridContainer.children[activeIndex]) {
                 gridContainer.children[activeIndex].classList.remove('active');
@@ -698,13 +712,13 @@
 
         function saveScore(size, newScore) {
             const key = `speedAttack_best_${size}`;
-            let scores = JSON.parse(localStorage.getItem(key) || '[]');
+            let scores = GameStorage.local.readJSON(key, [], Array.isArray).filter(item => item && Number.isFinite(item.score) && item.score >= 0 && typeof item.date === 'string');
             
             scores.push({ score: newScore, date: new Date().toLocaleDateString() });
             scores.sort((a, b) => b.score - a.score);
             scores = scores.slice(0, 3);
             
-            localStorage.setItem(key, JSON.stringify(scores));
+            GameStorage.local.setItem(key, JSON.stringify(scores));
         }
 
         function showResult() {
@@ -713,7 +727,7 @@
 
             // ベスト更新チェック
             const key = `speedAttack_best_${currentGridSize}`;
-            const prevScores = JSON.parse(localStorage.getItem(key) || '[]');
+            const prevScores = GameStorage.local.readJSON(key, [], Array.isArray).filter(item => item && Number.isFinite(item.score) && item.score >= 0 && typeof item.date === 'string');
             const prevBest = prevScores.length > 0 ? prevScores[0].score : -Infinity;
             const isNewRecord = score > prevBest;
 
@@ -727,7 +741,7 @@
                 ${isNewRecord ? '<div class="text-center text-green-400 font-bold text-sm mt-1 game-font">✦ NEW RECORD! ✦</div>' : ''}
             `;
             
-            const scores = JSON.parse(localStorage.getItem(key) || '[]');
+            const scores = GameStorage.local.readJSON(key, [], Array.isArray).filter(item => item && Number.isFinite(item.score) && item.score >= 0 && typeof item.date === 'string');
             rankingList.innerHTML = '';
             if (scores.length === 0) {
                 rankingList.innerHTML = '<div class="text-center text-gray-500 py-2">No Records</div>';

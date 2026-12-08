@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="color-ghosts" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="color-ghosts" data-title="index.html" data-session-keys="" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1682,6 +1689,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <audio id="bgm-audio" src="assets/audio/shinrock-night-adventure.mp3" preload="none" loop></audio>
     <button class="sound-button title-sound-button" type="button" data-sound-toggle aria-label="効果音を切る" aria-pressed="true">🔊</button>
     <button class="sound-button title-music-button" type="button" data-music-toggle aria-label="BGMを切る" aria-pressed="true">♫</button>
@@ -1866,7 +1880,7 @@
 
             function readMusicPreference() {
                 try {
-                    return localStorage.getItem(MUSIC_KEY) !== "off";
+                    return GameStorage.local.getItem(MUSIC_KEY) !== "off";
                 } catch {
                     return true;
                 }
@@ -1874,7 +1888,7 @@
 
             function writeMusicPreference(enabled) {
                 try {
-                    localStorage.setItem(MUSIC_KEY, enabled ? "on" : "off");
+                    GameStorage.local.setItem(MUSIC_KEY, enabled ? "on" : "off");
                 } catch {
                     // 保存できない環境でも、このプレイ中の設定は維持する。
                 }
@@ -1944,7 +1958,7 @@
                 init() {
                     if (!state.soundOn) return null;
                     if (!state.audioContext) {
-                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                         if (AudioContext) state.audioContext = new AudioContext();
                     }
                     if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -1994,18 +2008,18 @@
             };
 
             function schedule(callback, delay) {
-                const timer = window.setTimeout(callback, delay);
+                const timer = GameLifecycle.clock.setTimeout(callback, delay);
                 state.timeouts.push(timer);
                 return timer;
             }
 
             function clearRoundTiming() {
                 if (state.animationFrame !== null) {
-                    cancelAnimationFrame(state.animationFrame);
+                    GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                     state.animationFrame = null;
                 }
                 if (state.roundTimer !== null) {
-                    window.clearTimeout(state.roundTimer);
+                    GameLifecycle.clock.clearTimeout(state.roundTimer);
                     state.roundTimer = null;
                 }
             }
@@ -2013,7 +2027,7 @@
             function clearAllTiming() {
                 clearRoundTiming();
                 cancelOfudaDrag();
-                state.timeouts.forEach(window.clearTimeout);
+                state.timeouts.forEach(GameLifecycle.clock.clearTimeout);
                 state.timeouts = [];
             }
 
@@ -2026,14 +2040,14 @@
             }
 
             function readBest() {
-                const value = Number(localStorage.getItem(BEST_KEY));
+                const value = GameStorage.local.readNumber(BEST_KEY);
                 return Number.isFinite(value) && value > 0 ? value : 0;
             }
 
             function updateBest(score = state.best) {
                 if (score > state.best) {
                     state.best = score;
-                    localStorage.setItem(BEST_KEY, String(score));
+                    GameStorage.local.setItem(BEST_KEY, String(score));
                 }
                 elements.titleBest.textContent = `${state.best}たい`;
             }
@@ -2228,14 +2242,14 @@
                 renderBoard();
                 Sound.night();
                 elements.nightTimer.textContent = state.currentLevel.seconds.toFixed(1);
-                state.roundTimer = window.setTimeout(beginNightCountdown, 250);
+                state.roundTimer = GameLifecycle.clock.setTimeout(beginNightCountdown, 250);
             }
 
             function beginNightCountdown() {
                 if (state.phase !== "night") return;
-                state.nightEndsAt = performance.now() + state.currentLevel.seconds * 1000;
-                state.roundTimer = window.setTimeout(startMorning, state.currentLevel.seconds * 1000);
-                state.animationFrame = requestAnimationFrame(updateNightTimer);
+                state.nightEndsAt = GameLifecycle.clock.now() + state.currentLevel.seconds * 1000;
+                state.roundTimer = GameLifecycle.clock.setTimeout(startMorning, state.currentLevel.seconds * 1000);
+                state.animationFrame = GameLifecycle.clock.requestAnimationFrame(updateNightTimer);
             }
 
             function updateNightTimer(now) {
@@ -2243,7 +2257,7 @@
                 const remaining = Math.max(0, state.nightEndsAt - now);
                 elements.nightTimer.textContent = (remaining / 1000).toFixed(1);
                 if (remaining > 0) {
-                    state.animationFrame = requestAnimationFrame(updateNightTimer);
+                    state.animationFrame = GameLifecycle.clock.requestAnimationFrame(updateNightTimer);
                 }
             }
 
@@ -2693,12 +2707,15 @@
             let coop;
             document.getElementById('coop-button').onclick = async () => {
                 const dialog = document.getElementById('coop-room');
+                document.getElementById('coop-entry').disabled = true;
                 dialog.showModal();
                 document.getElementById('coop-note').textContent = '通信の準備中…';
-                try { coop = await import('./coop.js'); if (dialog.open) coop.open(); }
-                catch { document.getElementById('coop-note').textContent = '通信を準備できません。接続を確認してね。'; }
+                try { coop = await import('./coop.js?v=482209265695'); if (dialog.open) coop.open(); }
+                catch { document.getElementById('coop-note').textContent = '通信を準備できません。「もどる」で戻って、もう一度試してね。'; }
+                finally { document.getElementById('coop-entry').disabled = !coop; }
             };
             document.getElementById('coop-back').onclick = () => document.getElementById('coop-room').close();
+            GameLifecycle.configure({isRealtime:()=>state.mode === "coop" || Boolean(document.querySelector('#coop-room[open]'))});
             window.ghostBoard = {
                 pattern:createPattern,
                 home() {
@@ -2720,8 +2737,8 @@
                     setDaytime(phase==='night'?'night':'day');
                     elements.nightTimer.hidden=phase!=='night';
                     if(phase==='night') {
-                        if(state.animationFrame)cancelAnimationFrame(state.animationFrame);
-                        state.nightEndsAt=performance.now()+remaining; updateNightTimer(performance.now());
+                        if(state.animationFrame)GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
+                        state.nightEndsAt=GameLifecycle.clock.now()+remaining; updateNightTimer(GameLifecycle.clock.now());
                     }
                     elements.progressLabel.textContent='協力 '+g.stage+'日目';
                     elements.progress.textContent=g.score+'たい';

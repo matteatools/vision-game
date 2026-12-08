@@ -1,4 +1,4 @@
-import {createDuel} from '../puzzle-duels/duel.js';
+import {createDuel} from '../puzzle-duels/duel.js?v=e73d577f927f';
 const bridge=window.magicGemsOnline;
 const root=document.getElementById('root');
 const host=document.createElement('div');host.className='duel-gems';host.hidden=true;document.body.append(host);

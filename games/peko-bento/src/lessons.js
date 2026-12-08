@@ -1,4 +1,4 @@
-import {createGame,FOODS,score} from './core.js';
+import {createGame,FOODS,score} from './core.js?v=8305e10925bf';
 export const LESSONS=[null,
  {title:'はいってる おかず',intro:'この３つのうち、いくつ はいってるかな？ ばしょは まだ きにしなくていいよ。',hints:['おかずを ひとつだけ かえて、くらべてみよう。','はいってる かずが ふえたら、いれた おかずが あたりだね。']},
  {title:'ばしょも あってる',intro:'こんどは ばしょも みてみよう！ おなじ おかずでも、ばしょで かわるよ。',hints:['○と△を みてみよう。△は ばしょが ちがうんだね。','おかずを かえずに、ならびを かえてみよう。']},

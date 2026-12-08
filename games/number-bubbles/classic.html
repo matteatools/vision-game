@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="number-bubbles-classic" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -140,6 +146,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
 
 <canvas id="gameCanvas"></canvas>
 
@@ -222,7 +235,7 @@
     let audioCtx = null;
     function initAudio() {
         if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            audioCtx = new (GameLifecycle.AudioContext || GameLifecycle.AudioContext)();
         } else if (audioCtx.state === 'suspended') {
             audioCtx.resume();
         }
@@ -370,15 +383,15 @@
         return `speedcount_${contentType}_${gameMode}_${sequence.length}`;
     }
     function getBestScores() {
-        const d = localStorage.getItem(getScoreKey());
-        return d ? JSON.parse(d) : [];
+
+        return GameStorage.local.readJSON(getScoreKey(), [], Array.isArray).filter(value => Number.isFinite(value) && value >= 0);
     }
     function saveScoreAndGetPrev(time) {
         const scores = getBestScores();
         const prevBest = scores.length > 0 ? scores[0] : null;
         scores.push(parseFloat(time));
         scores.sort((a, b) => a - b);
-        localStorage.setItem(getScoreKey(), JSON.stringify(scores.slice(0, 3)));
+        GameStorage.local.setItem(getScoreKey(), JSON.stringify(scores.slice(0, 3)));
         return prevBest;
     }
 
@@ -447,23 +460,23 @@
         bottomPanel.classList.remove('hidden');
 
         countdownValue = 3;
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        if (animationFrameId) GameLifecycle.clock.cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
         loop();
 
         // 3, 2, 1 → GO! → プレイ開始
         [1000, 2000, 3000].forEach((ms, i) => {
-            setTimeout(() => { countdownValue = 2 - i; }, ms);
+            GameLifecycle.clock.setTimeout(() => { countdownValue = 2 - i; }, ms);
         });
-        setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             gameState = 'playing';
-            startTime = Date.now();
+            startTime = GameLifecycle.clock.dateNow();
         }, 3700);
     }
 
     function quitGame() {
         gameState = 'menu';
-        if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+        if (animationFrameId) { GameLifecycle.clock.cancelAnimationFrame(animationFrameId); animationFrameId = null; }
         startScreen.classList.remove('hidden');
         resultScreen.classList.add('hidden');
         bottomPanel.classList.add('hidden');
@@ -472,7 +485,7 @@
     function gameClear() {
         gameState = 'result';
         playClearSound();
-        const elapsed = ((Date.now() - startTime) / 1000).toFixed(3);
+        const elapsed = ((GameLifecycle.clock.dateNow() - startTime) / 1000).toFixed(3);
         document.getElementById('final-time').textContent = elapsed;
 
         const prevBest = saveScoreAndGetPrev(elapsed);
@@ -484,7 +497,7 @@
             comp.innerHTML = `<span class="not-record">ベスト: ${prevBest.toFixed(3)}びょう<br>さ: +${diff}びょう</span>`;
         }
 
-        setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             bottomPanel.classList.add('hidden');
             resultScreen.classList.remove('hidden');
         }, 1000);
@@ -561,7 +574,7 @@
         if (gameState === 'menu') return;
 
         if (gameState === 'playing') {
-            timerDisplay.textContent = ((Date.now() - startTime) / 1000).toFixed(3);
+            timerDisplay.textContent = ((GameLifecycle.clock.dateNow() - startTime) / 1000).toFixed(3);
         }
 
         ctx.textAlign = 'center';
@@ -623,7 +636,7 @@
         }
 
         if (gameState === 'playing' || gameState === 'countdown' || gameState === 'result' || ripples.length > 0 || particles.length > 0) {
-            animationFrameId = requestAnimationFrame(loop);
+            animationFrameId = GameLifecycle.clock.requestAnimationFrame(loop);
         } else {
             animationFrameId = null;
         }

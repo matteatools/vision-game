@@ -1,5 +1,5 @@
-import { openMatch, child, get, set, onValue } from '../../firebase-room-test/firebase-match.js';
-import { newRoom, play, view } from './game.js';
+import { openMatch, child, get, set, onValue } from '../../firebase-room-test/firebase-match.js?v=eef86f5048e6';
+import { newRoom, play, view } from './game.js?v=66f8d665e513';
 
 let current;
 async function match(id, token, op, fighter) {
@@ -10,7 +10,8 @@ async function match(id, token, op, fighter) {
     game.players = Object.values(value || {}).map(p => ({fighter:p.fighter}));
   }
   players(entry.players);
-  let own, other, unsubscribe, watchedRound, failure;
+  let own, other, unsubscribe, watchedRound, failure, connected=false;
+  const stopConnection=onValue(entry.connection,s=>{connected=!!s.val();});
   const stopPlayers = onValue(child(room,'players'), s => players(s.val()), e => { failure = e; });
   function moveRef(i) { return child(room, 'turns/' + game.round + '/' + i); }
   async function restore() {
@@ -37,12 +38,13 @@ async function match(id, token, op, fighter) {
       if (round === game.round) other = snapshot.val();
     }, e => { failure = e; });
   }
-  try { await restore(); } catch(e) { stopPlayers(); throw e; }
+  try { await restore(); } catch(e) { stopPlayers(); stopConnection(); throw e; }
   return {
     id, token,
-    close() { unsubscribe?.(); stopPlayers(); },
+    close() { unsubscribe?.(); stopPlayers(); stopConnection(); GameOnline.end(); },
     async request(op, data) {
       if (failure) throw failure;
+      if (!connected) throw Error('接続を確認しています…');
       if (op === 'play' && !own && !game.finished && game.round === data.round) {
         play(structuredClone(game), seat, data.round, data.move);
         await set(moveRef(seat), data.move);

@@ -1,6 +1,6 @@
-import {FOODS,LEVELS} from './core.js';
-import {PARK_URL} from './config.js?v=1c2d6fb74051';
-import {LESSONS} from './lessons.js';
+import {FOODS,LEVELS} from './core.js?v=8305e10925bf';
+import {PARK_URL} from './config.js?v=fa14b500926b';
+import {LESSONS} from './lessons.js?v=a4365de9ad01';
 export const food=id=>FOODS.find(f=>f.id===id);
 export const icon=id=>id?`<img draggable="false" src="${food(id).image}" alt="${food(id).name}">`:'';
 export const peko=(mood='waiting',hint=false)=>`<button class="peko illustrated-peko ${mood}" ${hint?'data-action="hint" aria-label="ペコに ヒントをきく"':'tabindex="-1" aria-label="ペコ"'}><img src="assets/peko-portrait-v2.jpg" alt="ペコ"><span class="mood-mark">${{waiting:'…',thinking:'？',sad:'…',excited:'！',happy:'♪'}[mood]||'…'}</span>${hint?'<small>ヒント</small>':''}</button>`;

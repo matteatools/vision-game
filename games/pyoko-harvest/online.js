@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getDatabase, ref, child, get, set, onValue, onDisconnect, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
-import { MATCH_MS, COUNTDOWN_MS, CLAIM_GRACE_MS, makeSchedule, tally } from './match.js';
+import { getDatabase, ref, child, get, set, onValue, onDisconnect, serverTimestamp, runTransaction } from '../../assets/online-firebase.js?v=6232b62f13cb';
+import { MATCH_MS, COUNTDOWN_MS, CLAIM_GRACE_MS, makeSchedule, tally } from './match.js?v=1e9e65c18531';
 
 const $ = id => document.getElementById(id);
 const dialog = $('harvest-room');
@@ -25,7 +25,7 @@ function showMessage(text) {
 function now(s) { return Date.now()+s.offset; }
 function startTime(s) { return s.data?.guest?.at+COUNTDOWN_MS; }
 function save(s) {
-  sessionStorage.setItem(storageKey,JSON.stringify({code:s.code,token:s.token,seat:s.seat}));
+  GameStorage.session.setItem(storageKey,JSON.stringify({code:s.code,token:s.token,seat:s.seat}));
 }
 export function open() {
   $('harvest-entry').hidden=false;
@@ -36,20 +36,20 @@ export function open() {
 function closeSession(s) {
   clearInterval(s.timer);
   s.stops.forEach(stop=>stop());
-  s.disconnect?.cancel().catch(()=>{});
-  set(child(s.room,'online/'+s.seat),false).catch(()=>{});
+  set(child(s.room,'online/'+s.seat),false).then(()=>s.disconnect?.cancel()).catch(()=>{});
+  GameOnline.end();
   if(session===s)session=null;
 }
 async function enter(create, resume) {
   if(entering||session)return;
   let code=resume?.code || $('harvest-code').value.normalize('NFKC').trim();
   if(!create&&!/^\d{4}$/.test(code)){showMessage('4けたの番号を入れてね。');return;}
-  entering=true;
+  GameOnline.begin();entering=true;
   $('harvest-entry').disabled=true;
   showMessage('接続しています…');
   let s;
   try {
-    client ??= initialize().catch(e=>{client=null;throw e;});
+    client ??= GameOnline.track(initialize).catch(e=>{client=null;throw e;});
     const {db,uid}=await client;
     const token=resume?.token || crypto.randomUUID();
     let room, seat=resume?.seat;
@@ -74,6 +74,7 @@ async function enter(create, resume) {
     const data=(await get(room)).val();
     if(data?.[seat===0?'host':'guest']?.uid!==uid || data?.[seat===0?'host':'guest']?.token!==token)
       throw Error('この部屋には入り直せません。新しい部屋に入ってね。');
+    GameOnline.watchRoom(()=>get(room));
     s=session={room,uid,token,seat,code,data,offset:0,connected:false,stops:[],timer:null,pending:new Set(),finished:false,shown:false,finalizing:false};
     save(s);
     $('harvest-entry').hidden=true;
@@ -95,14 +96,14 @@ async function enter(create, resume) {
     s.stops.push(onValue(room,snap=>{
       if(session!==s)return;
       s.data=snap.val();
-      if(!s.data){showMessage('部屋が終了しました。入口へ戻ってね。');return;}
+      if(!s.data){s.connected=false;GameOnline.fail({status:404});showMessage('部屋が終了しました。入口へ戻ってね。');return;}
       render(s);
     },e=>{if(session===s){s.connected=false;showMessage('部屋を読み込めません。'+(e.code||''));}}));
     s.timer=setInterval(()=>render(s),50);
     render(s);
   }catch(e){
-    if(s)closeSession(s);
-    if(resume)sessionStorage.removeItem(storageKey);
+    if(s)closeSession(s);else GameOnline.end();
+    if(resume)GameStorage.session.removeItem(storageKey);
     showMessage(e.message || '通信を確認してね。');
   }finally{entering=false;$('harvest-entry').disabled=false;}
 }
@@ -115,7 +116,7 @@ function finish(s) {
     if(!s.data)throw Error('部屋が終了しました。');
     s.finished=true;
     clearInterval(s.timer);
-    sessionStorage.removeItem(storageKey);
+    GameStorage.session.removeItem(storageKey);
     const scores=tally(s.data.schedule,s.data.claims);
     const winner=s.data.forfeit!=null?1-s.data.forfeit:scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;
     window.harvestBoard.result(scores,s.seat,winner,s.data.forfeit!=null);
@@ -167,7 +168,7 @@ export async function hit(index,id) {
   }finally{if(session===s){s.pending.delete(id);render(s);}}
 }
 export async function leave() {
-  if(entering)return;
+  if(entering||(session&&!GameOnline.state.connected))return GameOnline.exit();
   const s=session;
   if(s && !s.finished){
     try {
@@ -177,14 +178,13 @@ export async function leave() {
     }
     closeSession(s);
   }
-  sessionStorage.removeItem(storageKey);dialog.close();window.harvestBoard.home();
+  GameStorage.session.removeItem(storageKey);dialog.close();window.harvestBoard.home();
 }
 $('harvest-create').onclick=()=>enter(true);
 $('harvest-join').onsubmit=e=>{e.preventDefault();enter(false);};
 $('harvest-back').onclick=leave;
 dialog.oncancel=e=>{e.preventDefault();leave();};
 export async function resume() {
-  let saved;
-  try{saved=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
+  const saved=GameStorage.session.readRoomSession(storageKey);
   if(saved){open();await enter(false,saved);}
 }

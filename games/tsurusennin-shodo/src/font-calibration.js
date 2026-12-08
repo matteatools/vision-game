@@ -1,8 +1,8 @@
-import {calibratedFontOutlines} from './calibrated-font-outlines.js';
+import {calibratedFontOutlines} from './calibrated-font-outlines.js?v=91004c0a5776';
 // Full integration candidate: font geometry retained; independent review pending.
 // Coordinates are in the source font's 1000-unit em. Stroke identities/order
 // follow the existing teaching data; the individual contours were inspected.
-import {calibratedStrokeCandidates} from './calibrated-stroke-candidates.js';
+import {calibratedStrokeCandidates} from './calibrated-stroke-candidates.js?v=40b75791042b';
 export const fontStrokeCalibration=calibratedStrokeCandidates;
 
 export function pathData(value,frame){

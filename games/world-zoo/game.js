@@ -57,7 +57,7 @@
   let toastTimer = null;
   let lastFocus = null;
   let resizeTimer = null;
-  const bgm = new Audio("assets/audio/yousei-no-mori-2.mp3");
+  const bgm = new GameLifecycle.Audio("assets/audio/yousei-no-mori-2.mp3");
   bgm.loop = true;
   bgm.preload = "none";
   bgm.volume = 0.3;
@@ -209,7 +209,7 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
       saveStatus.textContent = "ほぞんしました";
-      window.setTimeout(() => { saveStatus.textContent = ""; }, 1300);
+      GameLifecycle.clock.setTimeout(() => { saveStatus.textContent = ""; }, 1300);
     } catch (error) {
       console.warn("ほぞんできませんでした。", error);
       saveStatus.textContent = "ほぞんできません";
@@ -230,7 +230,7 @@
     if (name !== "game" && name !== "practice") game = null;
     render();
     resetPagePosition();
-    window.requestAnimationFrame(resetPagePosition);
+    GameLifecycle.clock.requestAnimationFrame(resetPagePosition);
     app.focus({ preventScroll: true });
   }
 
@@ -531,7 +531,7 @@
     currentView = "game";
     render();
     resetPagePosition();
-    window.requestAnimationFrame(resetPagePosition);
+    GameLifecycle.clock.requestAnimationFrame(resetPagePosition);
     return true;
   }
 
@@ -560,7 +560,7 @@
     currentView = "practice";
     render();
     resetPagePosition();
-    window.requestAnimationFrame(resetPagePosition);
+    GameLifecycle.clock.requestAnimationFrame(resetPagePosition);
   }
 
   function practiceInfo() {
@@ -635,7 +635,7 @@
     document.getElementById("keepSearchingButton")?.addEventListener("click", keepSearching);
     updateBoardClasses();
     renderFoundAnimals(practice ? game.discoveries.at(-1) : null);
-    window.requestAnimationFrame(drawPaths);
+    GameLifecycle.clock.requestAnimationFrame(drawPaths);
   }
 
   function bindBoard() {
@@ -890,7 +890,7 @@
     if (message) {
       announce(message);
       const caption = container.querySelector("p");
-      window.setTimeout(() => { if (caption.isConnected) caption.textContent = "みつけた なかま"; }, 1400);
+      GameLifecycle.clock.setTimeout(() => { if (caption.isConnected) caption.textContent = "みつけた なかま"; }, 1400);
     }
   }
 
@@ -981,7 +981,7 @@
     const node = document.querySelector(`.letter-cell[data-row="${cell.row}"][data-col="${cell.col}"]`);
     if (!node) return;
     node.classList.add("hint-start");
-    window.setTimeout(() => node.classList.remove("hint-start"), 4200);
+    GameLifecycle.clock.setTimeout(() => node.classList.remove("hint-start"), 4200);
   }
 
   function updateCurrentWord() {
@@ -1273,7 +1273,7 @@
         </div>`, { closeOnBackdrop: false, onClose: resolve });
       const button = document.getElementById("revivalClose");
       button.disabled = true;
-      window.setTimeout(() => { if (button.isConnected) { button.disabled = false; button.focus(); playSound("revive"); } }, 1250);
+      GameLifecycle.clock.setTimeout(() => { if (button.isConnected) { button.disabled = false; button.focus(); playSound("revive"); } }, 1250);
       button.addEventListener("click", () => closeModal());
     });
   }
@@ -1330,18 +1330,18 @@
 
   function showToast(message) {
     document.querySelector(".toast")?.remove();
-    window.clearTimeout(toastTimer);
+    GameLifecycle.clock.clearTimeout(toastTimer);
     const toast = document.createElement("div");
     toast.className = "toast";
     toast.textContent = message;
     document.body.appendChild(toast);
     announce(message);
-    toastTimer = window.setTimeout(() => toast.remove(), 2400);
+    toastTimer = GameLifecycle.clock.setTimeout(() => toast.remove(), 2400);
   }
 
   function announce(message) {
     liveRegion.textContent = "";
-    window.setTimeout(() => { liveRegion.textContent = message; }, 20);
+    GameLifecycle.clock.setTimeout(() => { liveRegion.textContent = message; }, 20);
   }
 
   function returnToGamePark() {
@@ -1351,7 +1351,7 @@
   function ensureAudio() {
     if (!save.sound) return null;
     if (!audioContext) {
-      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      const AudioCtor = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
       if (!AudioCtor) return null;
       audioContext = new AudioCtor();
     }
@@ -1409,8 +1409,8 @@
 
   window.addEventListener("resize", () => {
     if (game?.selecting) cancelSelection();
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(drawPaths, 80);
+    GameLifecycle.clock.clearTimeout(resizeTimer);
+    resizeTimer = GameLifecycle.clock.setTimeout(drawPaths, 80);
   });
   window.addEventListener("scroll", () => { if (game?.selecting) cancelSelection(); }, { passive: true });
 

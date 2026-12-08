@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="total-ten" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="total-ten" data-title="index.html" data-session-keys="" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -2650,6 +2657,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <div class="ambient"></div>
     <audio id="bgm" src="./assets/audio/otologic-gb-rpg-a12-2.mp3" loop preload="auto" aria-hidden="true"></audio>
 
@@ -2848,6 +2862,7 @@
         let board = Array.from({ length: COLS }, () => Array(ROWS).fill(null));
         let nextId = 0;
         let isDragging = false;
+        let selectionPointerId = null;
         let isResolving = false;
         let selectedPath = [];
         let currentSum = 0;
@@ -2856,12 +2871,12 @@
         let penaltyInterval = 15;
         let timerInterval = null;
         let audioCtx = null;
-        let soundEnabled = localStorage.getItem("totalten_sound") !== "off";
-        let musicEnabled = localStorage.getItem("totalten_music_v1") !== "off";
+        let soundEnabled = GameStorage.local.getItem("totalten_sound") !== "off";
+        let musicEnabled = GameStorage.local.getItem("totalten_music_v1") !== "off";
         const audioSamples = {
-            cut: new Audio("./Cut01-1.mp3"),
-            smash: new Audio("./assets/audio/smash-impact.mp3"),
-            slime: new Audio("./assets/audio/slime-step.mp3")
+            cut: new GameLifecycle.Audio("./Cut01-1.mp3"),
+            smash: new GameLifecycle.Audio("./assets/audio/smash-impact.mp3"),
+            slime: new GameLifecycle.Audio("./assets/audio/slime-step.mp3")
         };
         let lastClearAt = 0;
         let streak = 0;
@@ -2914,8 +2929,8 @@
         }
 
         function armScheduledTask(task) {
-            task.startedAt = performance.now();
-            task.timeoutId = window.setTimeout(() => {
+            task.startedAt = GameLifecycle.clock.now();
+            task.timeoutId = GameLifecycle.clock.setTimeout(() => {
                 task.timeoutId = null;
                 scheduledGameTasks.delete(task);
                 task.callback();
@@ -2935,10 +2950,10 @@
         }
 
         function pauseScheduledTasks() {
-            const now = performance.now();
+            const now = GameLifecycle.clock.now();
             scheduledGameTasks.forEach((task) => {
                 if (task.timeoutId === null) return;
-                window.clearTimeout(task.timeoutId);
+                GameLifecycle.clock.clearTimeout(task.timeoutId);
                 task.timeoutId = null;
                 task.remaining = Math.max(0, task.remaining - (now - task.startedAt));
             });
@@ -2952,15 +2967,15 @@
 
         function clearScheduledTasks() {
             scheduledGameTasks.forEach((task) => {
-                if (task.timeoutId !== null) window.clearTimeout(task.timeoutId);
+                if (task.timeoutId !== null) GameLifecycle.clock.clearTimeout(task.timeoutId);
             });
             scheduledGameTasks.clear();
         }
 
         function startPenaltyTimer() {
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             if (isPracticeMode || isPaused || !gameIsActive) return;
-            timerInterval = setInterval(() => {
+            timerInterval = GameLifecycle.clock.setInterval(() => {
                 if (!gameIsActive || isPaused || isResolving) return;
                 timeUntilPenalty--;
                 updateTimer();
@@ -2984,15 +2999,10 @@
         function pauseGame() {
             if (!gameIsActive || isPaused) return;
             isPaused = true;
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             timerInterval = null;
             pauseScheduledTasks();
-            isDragging = false;
-            selectedPath.forEach((block) => block.el?.classList.remove("selected"));
-            selectedPath = [];
-            currentSum = 0;
-            drawPath();
-            updateSumDisplay();
+            clearSelection();
             Object.values(audioSamples).forEach((sample) => sample.pause());
             pauseMusic();
             if (audioCtx?.state === "running") audioCtx.suspend().catch(() => {});
@@ -3023,9 +3033,10 @@
         }
 
         function showTitle() {
+            if (window.slimeMatch?.active) { GameOnline.exit(); return; }
             if (window.slimeMatch?.lose()) return;
             document.querySelector("#result-screen .primary-button").onclick = startGame;
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             timerInterval = null;
             resetPauseState({ clearTasks: true });
             clearSelection();
@@ -3051,18 +3062,18 @@
         }
 
         function getHighScore() {
-            return Number(localStorage.getItem("make10_highscore") || 0);
+            return GameStorage.local.readNumber("make10_highscore");
         }
 
         function saveHighScore(value) {
             if (value > getHighScore()) {
-                localStorage.setItem("make10_highscore", String(value));
+                GameStorage.local.setItem("make10_highscore", String(value));
             }
         }
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
-            localStorage.setItem("totalten_sound", soundEnabled ? "on" : "off");
+            GameStorage.local.setItem("totalten_sound", soundEnabled ? "on" : "off");
             updateSoundButton();
             if (soundEnabled) {
                 initAudio();
@@ -3088,7 +3099,7 @@
 
         function toggleMusic() {
             musicEnabled = !musicEnabled;
-            localStorage.setItem("totalten_music_v1", musicEnabled ? "on" : "off");
+            GameStorage.local.setItem("totalten_music_v1", musicEnabled ? "on" : "off");
             updateMusicButtons();
             syncMusic();
         }
@@ -3127,7 +3138,7 @@
         function initAudio() {
             if (!soundEnabled) return;
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                audioCtx = new (GameLifecycle.AudioContext || GameLifecycle.AudioContext)();
             }
             if (audioCtx.state === "suspended") audioCtx.resume();
         }
@@ -3216,7 +3227,7 @@
 
         function startGame() {
             initAudio();
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             timerInterval = null;
             resetPauseState({ clearTasks: true });
             isPracticeMode = false;
@@ -3250,7 +3261,7 @@
             }
 
             switchScreen("game-screen");
-            requestAnimationFrame(() => {
+            GameLifecycle.clock.requestAnimationFrame(() => {
                 resizePathCanvas();
                 drawPath();
             });
@@ -3260,7 +3271,7 @@
 
         function startPractice() {
             initAudio();
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             timerInterval = null;
             resetPauseState({ clearTasks: true });
             document.getElementById("help-modal").classList.remove("show");
@@ -3296,7 +3307,7 @@
             practiceGuideTextEl.textContent = challenge.message;
             practiceGuideEl.classList.remove("hidden");
             hintEl.textContent = "スライムを うえ・した・ひだり・みぎにつなごう";
-            requestAnimationFrame(() => {
+            GameLifecycle.clock.requestAnimationFrame(() => {
                 resizePathCanvas();
                 drawPath();
             });
@@ -3315,8 +3326,9 @@
         }
 
         function finishBattle() {
+            clearSelection();
             if (slimeMatch.lose()) return;
-            clearInterval(timerInterval);
+            GameLifecycle.clock.clearInterval(timerInterval);
             timerInterval = null;
             isResolving = true;
             playExplosionSound();
@@ -3382,7 +3394,7 @@
             if (!block || !block.el) return;
             if (noTransition) {
                 block.el.style.transition = "none";
-                requestAnimationFrame(() => {
+                GameLifecycle.clock.requestAnimationFrame(() => {
                     if (block.el) block.el.style.transition = "";
                 });
             }
@@ -3403,6 +3415,7 @@
 
         function handlePointerDown(event) {
             if (isPaused || isResolving || !gameIsActive) return;
+            if (event.button !== 0 || event.isPrimary === false || selectionPointerId !== null) return;
             event.preventDefault();
             initAudio();
             boardRectCache = boardEl.getBoundingClientRect();
@@ -3410,7 +3423,9 @@
             if (!cell) return;
             const block = board[cell.c][cell.r];
             if (!block) return;
-            boardEl.setPointerCapture?.(event.pointerId);
+            clearSelection();
+            selectionPointerId = event.pointerId;
+            try { boardEl.setPointerCapture?.(event.pointerId); } catch {}
             isDragging = true;
             selectedPath = [block];
             currentSum = block.val;
@@ -3422,6 +3437,7 @@
         }
 
         function handlePointerMove(event) {
+            if (event.pointerId !== selectionPointerId) return;
             if (isPaused || !isDragging || isResolving) return;
             event.preventDefault();
             const cell = getCellFromPointer(event);
@@ -3455,7 +3471,9 @@
         }
 
         function handlePointerEnd(event) {
-            if (isPaused || !isDragging || isResolving) return;
+            if (event.pointerId !== selectionPointerId) return;
+            releaseSelectionPointer();
+            if (isPaused || !isDragging || isResolving || !gameIsActive) { clearSelection(); return; }
             event.preventDefault();
             if (currentSum === 10 || currentSum === 20) {
                 checkSumResult();
@@ -3475,8 +3493,19 @@
             }
         }
 
+        function releaseSelectionPointer() {
+            const id = selectionPointerId;
+            selectionPointerId = null;
+            if (id !== null && boardEl.hasPointerCapture?.(id)) boardEl.releasePointerCapture(id);
+        }
+
+        function cancelSelectionPointer(event) {
+            if (event.pointerId === selectionPointerId) clearSelection();
+        }
+
         function clearSelection() {
-            selectedPath.forEach((block) => block.el?.classList.remove("selected"));
+            releaseSelectionPointer();
+            boardEl.querySelectorAll(".block.selected").forEach(block => block.classList.remove("selected"));
             selectedPath = [];
             currentSum = 0;
             isDragging = false;
@@ -3591,7 +3620,7 @@
             let message = "ジャスト10！";
             let submessage = "スライムを きった！";
 
-            const now = Date.now();
+            const now = GameLifecycle.clock.dateNow();
             streak = now - lastClearAt < 3200 ? streak + 1 : 1;
             lastClearAt = now;
 
@@ -3843,17 +3872,21 @@
                 const newBlock = createBlock(c, ROWS);
                 board[c][ROWS - 1] = newBlock;
                 newBlock.r = ROWS - 1;
-                requestAnimationFrame(() => updateBlockPosition(newBlock));
+                GameLifecycle.clock.requestAnimationFrame(() => updateBlockPosition(newBlock));
             }
         }
 
         boardEl.addEventListener("pointerdown", handlePointerDown);
         boardEl.addEventListener("pointermove", handlePointerMove);
         boardEl.addEventListener("pointerup", handlePointerEnd);
-        boardEl.addEventListener("pointercancel", handlePointerEnd);
+        boardEl.addEventListener("pointercancel", cancelSelectionPointer);
+        boardEl.addEventListener("lostpointercapture", cancelSelectionPointer);
+        window.addEventListener("pointerup", handlePointerEnd);
+        window.addEventListener("blur", clearSelection);
+        GameLifecycle.configure({isActive:()=>gameIsActive,isPaused:()=>isPaused,cancelInput:clearSelection});
         function schedulePathCanvasResize() {
             if (resizeFrame) return;
-            resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = GameLifecycle.clock.requestAnimationFrame(() => {
                 resizeFrame = 0;
                 resizePathCanvas();
             });
@@ -3882,6 +3915,6 @@
         updateMusicButtons();
         showTitle();
     </script>
-    <script src="./online.js"></script>
+    <script src="./online.js?v=7fa34742abda"></script>
 </body>
 </html>

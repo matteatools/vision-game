@@ -1,4 +1,4 @@
-import { openMatch, child, onValue, set, serverTimestamp, onDisconnect } from '../firebase-room-test/firebase-match.js';
+import { openMatch, child, onValue, set, serverTimestamp, onDisconnect } from '../firebase-room-test/firebase-match.js?v=eef86f5048e6';
 
 export async function connectSlimes(s, op) {
   const { room, seat, players, connection, offset } = await openMatch('slimeMatches',s.code,op,'slime',s.token);
@@ -15,7 +15,8 @@ export async function connectSlimes(s, op) {
   function close() {
     ended = true;
     stops.splice(0).forEach(stop => stop());
-    disconnect.cancel().catch(() => {});
+    set(presence,serverTimestamp()).then(()=>disconnect.cancel()).catch(() => {});
+    GameOnline.end();
   }
   listen(at('players'), value => { ready = Boolean(value?.[1]); });
   listen(at('packet/'+opponent), value => { inbox = value; });

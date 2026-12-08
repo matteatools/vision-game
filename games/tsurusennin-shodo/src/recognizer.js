@@ -1,4 +1,4 @@
-import { master } from './master.js';
+import { master } from './master.js?v=d4f5139cb3df';
 const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 export function resample(points, count = 24) {
   if (!points.length) return [];

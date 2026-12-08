@@ -1,5 +1,5 @@
 (function (root, factory) {
-  const core = factory(root.WarikiriData || (typeof require === "function" ? require("./stage-data.js") : null));
+  const core = factory(root.WarikiriData || (typeof require === "function" ? require("./stage-data.js?v=1858fdb3237d") : null));
   if (typeof module === "object" && module.exports) module.exports = core;
   root.WarikiriCore = core;
 })(typeof globalThis !== "undefined" ? globalThis : this, function (data) {

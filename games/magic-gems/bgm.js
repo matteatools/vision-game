@@ -1,8 +1,8 @@
 const gameRoot = document.getElementById("root");
 const musicStorageKey = "magic_gems_music_v1";
-let musicEnabled = window.localStorage.getItem(musicStorageKey) !== "off";
+let musicEnabled = GameStorage.local.getItem(musicStorageKey) !== "off";
 
-const bgm = new Audio("./assets/audio/maou-loop-bgm-ethnic12.mp3");
+const bgm = new GameLifecycle.Audio("./assets/audio/maou-loop-bgm-ethnic12.mp3");
 bgm.id = "magic-gems-bgm";
 bgm.loop = true;
 bgm.preload = "none";
@@ -55,7 +55,7 @@ function updateMusicButtons() {
 
 function toggleMusic() {
   musicEnabled = !musicEnabled;
-  window.localStorage.setItem(musicStorageKey, musicEnabled ? "on" : "off");
+  GameStorage.local.setItem(musicStorageKey, musicEnabled ? "on" : "off");
   updateMusicButtons();
   syncMusic();
 }
@@ -129,7 +129,7 @@ function ensureMusicControls() {
 let syncFrame = 0;
 function scheduleSync() {
   if (syncFrame) return;
-  syncFrame = window.requestAnimationFrame(() => {
+  syncFrame = GameLifecycle.clock.requestAnimationFrame(() => {
     syncFrame = 0;
     ensureMusicControls();
     syncMusic();

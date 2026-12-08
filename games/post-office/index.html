@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="post-office" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="post-office" data-title="index.html" data-session-keys="puzzle-duel:post" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1873,6 +1880,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <audio id="bgm-audio" src="./assets/audio/otologic-oato-ga-yoroshiiyode-simple.mp3" preload="metadata" loop></audio>
     <main id="app">
         <section id="title-screen" class="screen title-screen active" aria-labelledby="game-title">
@@ -2261,7 +2275,7 @@
             let ordinaryRoundsUntilPattern = 0;
 
             function wait(ms) {
-                return new Promise((resolve) => window.setTimeout(resolve, ms));
+                return new Promise((resolve) => GameLifecycle.clock.setTimeout(resolve, ms));
             }
 
             function preloadGameArt() {
@@ -2280,12 +2294,12 @@
             }
 
             function getBest() {
-                return Number(localStorage.getItem("postoffice_best") || 0);
+                return GameStorage.local.readNumber("postoffice_best");
             }
 
             function saveBest(value) {
                 if (value > getBest()) {
-                    localStorage.setItem("postoffice_best", String(value));
+                    GameStorage.local.setItem("postoffice_best", String(value));
                 }
             }
 
@@ -2295,7 +2309,7 @@
 
             function readMusicPreference() {
                 try {
-                    return localStorage.getItem(MUSIC_KEY) !== "off";
+                    return GameStorage.local.getItem(MUSIC_KEY) !== "off";
                 } catch {
                     return true;
                 }
@@ -2303,7 +2317,7 @@
 
             function writeMusicPreference(enabled) {
                 try {
-                    localStorage.setItem(MUSIC_KEY, enabled ? "on" : "off");
+                    GameStorage.local.setItem(MUSIC_KEY, enabled ? "on" : "off");
                 } catch {
                     // 保存できない環境でも、このプレイ中の設定は維持する。
                 }
@@ -2335,7 +2349,7 @@
 
             function initAudio() {
                 if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    audioContext = new (GameLifecycle.AudioContext || GameLifecycle.AudioContext)();
                 }
                 if (audioContext.state === "suspended") {
                     audioContext.resume();
@@ -2392,17 +2406,17 @@
             }
 
             function setGuidePortrait(src, duration = 0) {
-                clearTimeout(guideResetTimer);
+                GameLifecycle.clock.clearTimeout(guideResetTimer);
                 elements.guideCharacter.src = src;
                 if (duration > 0) {
-                    guideResetTimer = window.setTimeout(() => {
+                    guideResetTimer = GameLifecycle.clock.setTimeout(() => {
                         elements.guideCharacter.src = ART.hedgehogNormal;
                     }, duration);
                 }
             }
 
             function hideRivalCutIn() {
-                clearTimeout(rivalCutInTimer);
+                GameLifecycle.clock.clearTimeout(rivalCutInTimer);
                 elements.rivalCutIn.classList.remove("show");
                 elements.rivalCutIn.setAttribute("aria-hidden", "true");
             }
@@ -2411,15 +2425,15 @@
                 hideRivalCutIn();
                 elements.rivalCutIn.classList.add("show");
                 elements.rivalCutIn.setAttribute("aria-hidden", "false");
-                rivalCutInTimer = window.setTimeout(hideRivalCutIn, duration);
+                rivalCutInTimer = GameLifecycle.clock.setTimeout(hideRivalCutIn, duration);
             }
 
             function showEffect(message, duration = 780, variant = "") {
-                clearTimeout(effectTimer);
+                GameLifecycle.clock.clearTimeout(effectTimer);
                 elements.effectText.textContent = message;
                 elements.effectText.classList.toggle("penalty", variant === "penalty");
                 elements.effectText.classList.add("show");
-                effectTimer = window.setTimeout(() => {
+                effectTimer = GameLifecycle.clock.setTimeout(() => {
                     elements.effectText.classList.remove("show");
                     elements.effectText.classList.remove("penalty");
                 }, duration);
@@ -2458,7 +2472,7 @@
                 elements.board.appendChild(mail.element);
                 if (entering) {
                     mail.element.getBoundingClientRect();
-                    requestAnimationFrame(() => {
+                    GameLifecycle.clock.requestAnimationFrame(() => {
                         mail.element.style.setProperty("--row", String(row));
                     });
                 }
@@ -2677,7 +2691,7 @@
                 if (mode !== "game" || debugPaused || gamePaused) return;
                 roundTimerRemaining = duration;
                 timerActive = true;
-                timerDeadline = performance.now() + duration;
+                timerDeadline = GameLifecycle.clock.now() + duration;
                 elements.modeLabel.textContent = "つぎの てがみまで";
 
                 const tick = (now) => {
@@ -2692,14 +2706,14 @@
                         advanceBoard();
                         return;
                     }
-                    timerFrame = requestAnimationFrame(tick);
+                    timerFrame = GameLifecycle.clock.requestAnimationFrame(tick);
                 };
-                timerFrame = requestAnimationFrame(tick);
+                timerFrame = GameLifecycle.clock.requestAnimationFrame(tick);
             }
 
             function cancelTimer() {
                 timerActive = false;
-                cancelAnimationFrame(timerFrame);
+                GameLifecycle.clock.cancelAnimationFrame(timerFrame);
             }
 
             function startWorkTimer(duration = workRemaining) {
@@ -2707,7 +2721,7 @@
                 if (mode !== "game" || gamePaused) return;
                 workRemaining = duration;
                 workTimerActive = true;
-                workDeadline = performance.now() + duration;
+                workDeadline = GameLifecycle.clock.now() + duration;
 
                 const tick = (now) => {
                     if (!workTimerActive) return;
@@ -2718,28 +2732,28 @@
                         finishGame("time");
                         return;
                     }
-                    workTimerFrame = requestAnimationFrame(tick);
+                    workTimerFrame = GameLifecycle.clock.requestAnimationFrame(tick);
                 };
-                workTimerFrame = requestAnimationFrame(tick);
+                workTimerFrame = GameLifecycle.clock.requestAnimationFrame(tick);
             }
 
             function pauseWorkTimer() {
                 if (workTimerActive) {
-                    workRemaining = Math.max(0, workDeadline - performance.now());
+                    workRemaining = Math.max(0, workDeadline - GameLifecycle.clock.now());
                 }
                 cancelWorkTimer();
             }
 
             function cancelWorkTimer() {
                 workTimerActive = false;
-                cancelAnimationFrame(workTimerFrame);
+                GameLifecycle.clock.cancelAnimationFrame(workTimerFrame);
             }
 
             function schedulePracticeMiss(delay) {
-                clearTimeout(practiceWaitTimer);
+                GameLifecycle.clock.clearTimeout(practiceWaitTimer);
                 practiceWaitRemaining = delay;
-                practiceWaitDeadline = performance.now() + delay;
-                practiceWaitTimer = window.setTimeout(async () => {
+                practiceWaitDeadline = GameLifecycle.clock.now() + delay;
+                practiceWaitTimer = GameLifecycle.clock.setTimeout(async () => {
                     practiceWaitTimer = 0;
                     practiceWaitRemaining = 0;
                     if (gamePaused || mode !== "practice" || PRACTICE_STEPS[practiceStep]?.type !== "miss") return;
@@ -2767,14 +2781,14 @@
                     Music.pause();
                     speechBeforePause = elements.speech.textContent;
                     if (timerActive) {
-                        roundTimerRemaining = Math.max(0, timerDeadline - performance.now());
+                        roundTimerRemaining = Math.max(0, timerDeadline - GameLifecycle.clock.now());
                     }
                     cancelTimer();
                     pauseWorkTimer();
 
                     if (mode === "practice" && PRACTICE_STEPS[practiceStep]?.type === "miss") {
-                        practiceWaitRemaining = Math.max(0, practiceWaitDeadline - performance.now());
-                        clearTimeout(practiceWaitTimer);
+                        practiceWaitRemaining = Math.max(0, practiceWaitDeadline - GameLifecycle.clock.now());
+                        GameLifecycle.clock.clearTimeout(practiceWaitTimer);
                         practiceWaitTimer = 0;
                     }
                     setSpeech("ひとやすみ。つづけるときは ボタンを おしてね。");
@@ -2819,7 +2833,7 @@
                     `;
                     elements.birdLayer.appendChild(bird);
                 });
-                window.setTimeout(() => {
+                GameLifecycle.clock.setTimeout(() => {
                     elements.birdLayer.innerHTML = "";
                 }, 1100);
             }
@@ -2874,7 +2888,7 @@
                 if (expectedPracticeWrong) {
                     inputLocked = true;
                     setSpeech("これが おしまちがい。ふちゅういマークが 1こ つくよ！");
-                    practiceWaitTimer = window.setTimeout(() => {
+                    practiceWaitTimer = GameLifecycle.clock.setTimeout(() => {
                         if (mode !== "practice" || PRACTICE_STEPS[practiceStep]?.type !== "wrong") return;
                         practiceStep += 1;
                         setupPracticeStep();
@@ -2892,7 +2906,7 @@
                     pauseWorkTimer();
                     showEffect("ふちゅういマークが 5こ！\nおこられちゃった！", 900, "penalty");
                     setSpeech("おしまちがいが 5かい。きょうの しごとは おわりだよ。");
-                    window.setTimeout(() => {
+                    GameLifecycle.clock.setTimeout(() => {
                         if (mode === "game") finishGame("anger");
                     }, 900);
                 }
@@ -2979,10 +2993,10 @@
             function resetState() {
                 cancelTimer();
                 cancelWorkTimer();
-                clearTimeout(practiceWaitTimer);
+                GameLifecycle.clock.clearTimeout(practiceWaitTimer);
                 practiceWaitTimer = 0;
                 practiceWaitRemaining = 0;
-                clearTimeout(guideResetTimer);
+                GameLifecycle.clock.clearTimeout(guideResetTimer);
                 hideRivalCutIn();
                 elements.birdLayer.innerHTML = "";
                 setGuidePortrait(ART.hedgehogNormal);
@@ -3045,7 +3059,7 @@
             }
 
             function setupPracticeStep() {
-                clearTimeout(practiceWaitTimer);
+                GameLifecycle.clock.clearTimeout(practiceWaitTimer);
                 practiceWaitTimer = 0;
                 practiceWaitRemaining = 0;
                 if (practiceStep >= PRACTICE_STEPS.length) {
@@ -3093,7 +3107,7 @@
                 cancelTimer();
                 cancelWorkTimer();
                 Music.stop();
-                clearTimeout(practiceWaitTimer);
+                GameLifecycle.clock.clearTimeout(practiceWaitTimer);
                 inputLocked = true;
                 elements.whistles.forEach((button) => button.classList.remove("blowing"));
                 saveBest(deliveredCount);
@@ -3122,8 +3136,8 @@
                 cancelTimer();
                 cancelWorkTimer();
                 Music.stop();
-                clearTimeout(practiceWaitTimer);
-                clearTimeout(guideResetTimer);
+                GameLifecycle.clock.clearTimeout(practiceWaitTimer);
+                GameLifecycle.clock.clearTimeout(guideResetTimer);
                 hideRivalCutIn();
                 elements.birdLayer.innerHTML = "";
                 mode = "title";
@@ -3312,6 +3326,6 @@
             updateMusicButtons();
         })();
     </script>
-<script type="module" src="./online.js"></script>
+<script type="module" src="./online.js?v=ff46b3875127"></script>
 </body>
 </html>

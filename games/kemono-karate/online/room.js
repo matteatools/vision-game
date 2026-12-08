@@ -1,4 +1,4 @@
-import {roomRequest} from './room-api.js';
+import {roomRequest} from './room-api.js?v=e8a72a45ff86';
 const $ = id => document.getElementById(id);
 const names = { kotaro:'コタロウ', leon:'レオン', cheetah:'チースケ', jaguar:'ジャック', 'white-tiger':'びゃっこ' };
 let id = new URL(location.href).searchParams.get('room');
@@ -39,25 +39,25 @@ async function enterRoom(create, selectedId) {
   try {
     for (let attempt = 0; attempt < 24; attempt++) {
       if (create) {
-        const pending = JSON.parse(sessionStorage.getItem('kemono-karate:pending-room') || 'null');
+        const pending = JSON.parse(GameStorage.session.getItem('kemono-karate:pending-room') || 'null');
         id = pending?.id ?? String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
         token = pending?.token ?? crypto.randomUUID();
-        sessionStorage.setItem('kemono-karate:pending-room', JSON.stringify({id, token}));
+        GameStorage.session.setItem('kemono-karate:pending-room', JSON.stringify({id, token}));
       } else {
         id = selectedId;
-        token = sessionStorage.getItem('kemono-karate:' + id) || crypto.randomUUID();
-        sessionStorage.setItem('kemono-karate:' + id, token);
+        token = GameStorage.session.getItem('kemono-karate:' + id) || crypto.randomUUID();
+        GameStorage.session.setItem('kemono-karate:' + id, token);
       }
       let joined;
       try {
         joined = await request(create ? 'create' : 'join', {fighter:$('fighter').value});
       } catch (e) {
         if (!create || e.status !== 409) throw e;
-        sessionStorage.removeItem('kemono-karate:pending-room');
+        GameStorage.session.removeItem('kemono-karate:pending-room');
         continue;
       }
-      sessionStorage.setItem('kemono-karate:' + id, token);
-      if (create) sessionStorage.removeItem('kemono-karate:pending-room');
+      GameStorage.session.setItem('kemono-karate:' + id, token);
+      if (create) GameStorage.session.removeItem('kemono-karate:pending-room');
       history.replaceState(null, '', '?room=' + encodeURIComponent(id));
       render(joined);
       return;
@@ -75,4 +75,4 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'コピーしました'; }
   catch { $('error').textContent = 'アドレス欄から招待リンクをコピーしてください。'; }
 };
-if (id && (token = sessionStorage.getItem('kemono-karate:' + id))) refresh();
+if (id && (token = GameStorage.session.getItem('kemono-karate:' + id))) refresh();

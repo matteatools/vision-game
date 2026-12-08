@@ -3,7 +3,7 @@ window.GameMusic=(()=>{
  'use strict';
  const tracks={base:'sounds/bgm/base.mp3',battle:'sounds/bgm/battle.mp3',skills:'sounds/bgm/skills.mp3'};
  const mix={base:.32,battle:.30,skills:.34};
- const player=new Audio();player.preload='none';player.loop=true;player.volume=0;
+ const player=new GameLifecycle.Audio();player.preload='none';player.loop=true;player.volume=0;
  player.dataset.bgm='true';
  let activated=false,current=null,pending=false,token=0,fade=0,level=0,pageHidden=false;
  const el=id=>document.getElementById(id);
@@ -14,16 +14,16 @@ window.GameMusic=(()=>{
   return screen==='home'?'base':null;
  }
  function pause(){
-  token++;pending=false;cancelAnimationFrame(fade);fade=0;
+  token++;pending=false;GameLifecycle.clock.cancelAnimationFrame(fade);fade=0;
   player.pause();player.volume=0;
  }
  function fadeIn(){
-  cancelAnimationFrame(fade);const started=performance.now();
+  GameLifecycle.clock.cancelAnimationFrame(fade);const started=GameLifecycle.clock.now();
   const step=now=>{
    const amount=Math.max(0,Math.min(1,(now-started)/350));player.volume=level*amount;
-   fade=amount<1?requestAnimationFrame(step):0;
+   fade=amount<1?GameLifecycle.clock.requestAnimationFrame(step):0;
   };
-  fade=requestAnimationFrame(step);
+  fade=GameLifecycle.clock.requestAnimationFrame(step);
  }
  function sync(){
   const next=scene(),{muted,volume}=GameSound.settings();

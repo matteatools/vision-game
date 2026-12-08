@@ -53,7 +53,7 @@ if (gameRoot) {
 
   function rememberMultiTouch(event) {
     if (event.touches.length > 1) {
-      ignoreSceneClicksUntil = Date.now() + 1000;
+      ignoreSceneClicksUntil = GameLifecycle.clock.dateNow() + 1000;
     }
   }
 
@@ -68,8 +68,8 @@ if (gameRoot) {
   document.addEventListener(
     "touchend",
     () => {
-      if (ignoreSceneClicksUntil > Date.now()) {
-        ignoreSceneClicksUntil = Date.now() + 600;
+      if (ignoreSceneClicksUntil > GameLifecycle.clock.dateNow()) {
+        ignoreSceneClicksUntil = GameLifecycle.clock.dateNow() + 600;
       }
     },
     { capture: true, passive: true },
@@ -78,7 +78,7 @@ if (gameRoot) {
     "click",
     (event) => {
       if (
-        Date.now() < ignoreSceneClicksUntil &&
+        GameLifecycle.clock.dateNow() < ignoreSceneClicksUntil &&
         event.target instanceof Element &&
         event.target.closest(".scene-button")
       ) {

@@ -1,10 +1,24 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>けもの空手 対戦ルーム｜めとあたまのゲームパーク</title><link rel="stylesheet" href="./style.css"></head>
-<body><main><header><img src="../assets/logo-kemono-karate-isshu-nyukon-v1.webp" alt="けもの空手 一手入魂！"><h1>オンライン対戦ルーム</h1></header>
+<html lang="ja"><head>
+<!-- game-support-head -->
+<script src="../../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="kemono-karate-online" data-game-critical></script>
+<script src="../../../assets/game-online.js?v=47454aa74415" data-game="kemono-karate-online" data-title="../index.html" data-session-keys="kemono-karate:pending-room" data-game-critical></script>
+<!-- /game-support-head -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>けもの空手 対戦ルーム｜めとあたまのゲームパーク</title><link rel="stylesheet" href="./style.css?v=d73a4dbde78b" data-game-critical></head>
+<body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+<main><header><img src="../assets/logo-kemono-karate-isshu-nyukon-v1.webp" alt="けもの空手 一手入魂！"><h1>オンライン対戦ルーム</h1></header>
 <section id="lobby"><p>ふたりで技を選んで、先に三本取ろう。</p><label>選手を選ぶ <select id="fighter"></select></label><button id="enter">部屋を作る</button>
 <form id="joinForm"><label>部屋番号 <input id="code" type="text" inputmode="numeric" pattern="[0-9０-９]{4}" maxlength="4" size="5" placeholder="例 0123" required></label><button id="join">番号で入る</button></form></section>
 <section id="arena" hidden><h2>相手の入室を待っています</h2><div id="invite"><p id="numberLabel">相手に伝える部屋番号 <strong id="number"></strong></p><button id="copy">招待リンクをコピー</button></div>
 </section>
 <p id="error" role="alert"></p><details><summary>あそびかた</summary><p>ためると気合いが1増えます。はなつと全部の気合いを使い、ためている相手から一本取れます。お互いにはなつと、気合いが多い方が一本。同じなら相殺です。</p><p>まもると攻撃を防げます。気合い5では「はなつ」だけが使え、まもりを破れます。一本の後は、それぞれ取られた本数ぶんの気合いで再開します。</p></details>
-<a id="home" href="./" hidden>新しい部屋へ</a><p><small>おとの そざい：<a href="https://otologic.jp/">OtoLogic</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>）</small></p></main><script type="module" src="./room.js"></script></body></html>
+<a id="home" href="./" hidden>新しい部屋へ</a><p><small>おとの そざい：<a href="https://otologic.jp/">OtoLogic</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>）</small></p></main><script type="module" src="./room.js?v=90e4134625ba" data-game-critical></script></body></html>
 

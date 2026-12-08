@@ -7,7 +7,8 @@ window.slimeMatch = (() => {
 
   async function request(s, op, data) {
     if (op === 'play') return s.match.poll(data);
-    const { connectSlimes } = await import('./slime-api.js');
+    GameOnline.begin();
+    const { connectSlimes } = await GameOnline.track(()=>import('./slime-api.js?v=c83dae5662bd'));
     s.match = await connectSlimes(s, op);
     if (s !== session) s.match.close();
   }
@@ -114,6 +115,7 @@ window.slimeMatch = (() => {
     } catch (e) {
       if (s !== session) return;
       session = null;
+      GameOnline.end();
       controls.disabled = false;
       status.textContent = e.status ? e.message : '接続できませんでした。もう一度ためしてね。';
     }
@@ -131,7 +133,8 @@ window.slimeMatch = (() => {
   }
   dialog.querySelector('[data-create]').onclick = () => enterRoom(true);
   dialog.querySelector('[data-join]').onclick = () => enterRoom(false);
-  dialog.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.querySelector('[data-close]').onclick = () => session ? GameOnline.exit() : dialog.close();
+  dialog.addEventListener('cancel', event => { if(session){event.preventDefault();GameOnline.exit();} });
   dialog.addEventListener('close', () => {
     if (session && !session.started) { session.match?.close(); session = null; }
   });

@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ja"><head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="#root button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="seirei-okuri" data-game-critical></script>
+<!-- /game-support-head -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efdb"><meta name="description" content="ランタンのせいれいを移して同じ仲間をそろえ、空へ送る順番を考える無料のWebパズルゲームです。">
-<title>せいれいおくり｜めとあたまのゲームパーク</title><link rel="stylesheet" href="presentation.css"><link rel="stylesheet" href="board-focus.css"><link rel="stylesheet" href="storybook.css"><link rel="stylesheet" href="title.css">
+<title>せいれいおくり｜めとあたまのゲームパーク</title><link rel="stylesheet" href="presentation.css?v=21681aa0d9d4" data-game-critical><link rel="stylesheet" href="board-focus.css?v=61441e589bc6" data-game-critical><link rel="stylesheet" href="storybook.css?v=b46250c96d39" data-game-critical><link rel="stylesheet" href="title.css?v=8eeaf621d2fd" data-game-critical>
 <style>[hidden]{display:none!important}.startup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;z-index:100;background:#f7f1e3;color:#514c46;font:16px/1.8 Meiryo,sans-serif}.startup button{min-height:44px;padding:10px 18px;border:1px solid #8b9f61;border-radius:12px;background:#e0edb6;color:#465733;font:inherit}</style>
-<script defer src="boot.js"></script><script defer src="progress.js"></script><script defer src="audio-assets.js"></script><script defer src="audio.js"></script><script defer src="pour-animation.js"></script>
-<script defer src="vendor/react-18.3.1.min.js"></script><script defer src="vendor/react-dom-18.3.1.min.js"></script><script defer src="app.js?v=1a0ceab4c7b4"></script>
+<script defer src="boot.js?v=298476388ec7" data-game-critical></script><script defer src="progress.js?v=67b032ceba3d" data-game-critical></script><script defer src="audio-assets.js?v=5b458f8c1001" data-game-critical></script><script defer src="audio.js?v=73651f67dba6" data-game-critical></script><script defer src="pour-animation.js?v=a9f5b267cd88" data-game-critical></script>
+<script defer src="vendor/react-18.3.1.min.js?v=2f55dc99046d" data-game-critical></script><script defer src="vendor/react-dom-18.3.1.min.js?v=887557652de8" data-game-critical></script><script defer src="app.js?v=bae5f2d7432e" data-game-critical></script>
     <link rel="canonical" href="https://matteatools.github.io/vision-game/games/seirei-okuri/">
     <meta property="og:site_name" content="めとあたまのゲームパーク">
     <meta property="og:title" content="せいれいおくり｜めとあたまのゲームパーク">
@@ -16,4 +22,11 @@
     <meta name="twitter:title" content="せいれいおくり｜めとあたまのゲームパーク">
     <meta name="twitter:description" content="ランタンのせいれいを移して同じ仲間をそろえ、空へ送る順番を考える無料のWebパズルゲームです。">
     <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/seirei-okuri.jpg">
-</head><body><div id="startup" class="startup" role="status"><div><p id="startup-message">せいれいおくりを よみこんでいます。</p><button onclick="location.reload()">もういちど よみこむ</button><noscript><p>あそぶには、ブラウザの JavaScriptを ゆうこうにしてください。</p></noscript></div></div><div id="root"></div></body></html>
+</head><body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+<div id="startup" class="startup" role="status"><div><p id="startup-message">せいれいおくりを よみこんでいます。</p><button onclick="location.reload()">もういちど よみこむ</button><noscript><p>あそぶには、ブラウザの JavaScriptを ゆうこうにしてください。</p></noscript></div></div><div id="root"></div></body></html>

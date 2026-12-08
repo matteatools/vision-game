@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, signInAnonymously, browserSessionPersistence, setPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getDatabase, ref, child, set, get, onValue, runTransaction, serverTimestamp, onDisconnect } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+import { getDatabase, ref, child, set, get, onValue, runTransaction, serverTimestamp, onDisconnect } from '../../assets/online-firebase.js?v=6232b62f13cb';
 
 const $ = id => document.getElementById(id);
 const panel = $('coop-room');
@@ -34,11 +34,11 @@ async function enter(create) {
   if (busy || session) return;
   let code = $('coop-code').value.normalize('NFKC').trim();
   if (!create && !/^\d{4}$/.test(code)) { note.textContent='4けたの番号を入れてね。'; return; }
-  busy = true;
+  GameOnline.begin();busy = true;
   $('coop-entry').disabled = true;
   note.textContent='接続しています…';
   try {
-    login ??= account().catch(e=>{login=null;throw e;});
+    login ??= GameOnline.track(account).catch(e=>{login=null;throw e;});
     const {db,uid} = await login;
     let room, seat;
     if (create) {
@@ -56,6 +56,11 @@ async function enter(create) {
       }
     }
     if(seat===undefined)throw Error(create?'部屋を作れませんでした。':'部屋番号を確認してね。満室・開始後の部屋には入れません。');
+    GameOnline.watchRoom(async()=>{
+      const snap=await get(room);
+      if(snap.val()?.players?.[seat]!==uid)throw Object.assign(Error('参加が終了しました。'),{status:410});
+      return snap;
+    });
     const s=session={room,seat,uid,code,stops:[],offset:0,data:null,timer:0,connected:false};
     s.presence=child(room,'players/'+seat);
     s.disconnect=onDisconnect(s.presence);
@@ -64,17 +69,19 @@ async function enter(create) {
     s.stops.push(onValue(ref(db,'.info/serverTimeOffset'),snap=>{s.offset=snap.val()||0;}));
     s.stops.push(onValue(ref(db,'.info/connected'),async snap=>{
       if(session!==s)return;
-      s.connected=snap.val()===true;
-      if(s.connected) { try {await s.disconnect.remove();} catch(e){if(session===s)fail(e);} }
+      s.connected=false;
+      if(snap.val()) { try {await s.disconnect.remove(); if(session===s)s.connected=true;} catch(e){if(session===s)fail(e);} }
       else note.textContent='接続を確認しています…';
     }));
     s.stops.push(onValue(room,snap=>{if(session===s){s.data=snap.val();render(s);}},e=>{
       if(session===s)leave('部屋との接続が終了しました。');
     }));
-  } catch(e){fail(e);}
+  } catch(e){if(!session)GameOnline.end();fail(e);}
   finally {busy=false;$('coop-entry').disabled=false;}
 }
 function leave(message='') {
+  if(busy||(session&&!GameOnline.state.connected))return GameOnline.exit();
+  GameOnline.end();
   const s=session;
   session=null;
   if(s){
@@ -100,7 +107,7 @@ function later(s,at,callback) {
 function render(s) {
   clearTimeout(s.timer);
   const data=s.data;
-  if(data?.players?.[s.seat]!==s.uid){leave('部屋との接続が終了しました。');return;}
+  if(data?.players?.[s.seat]!==s.uid){s.connected=false;GameOnline.fail({status:410});return;}
   const count=Object.values(data.players).length;
   const g=data.game;
   if(!g){
@@ -156,6 +163,6 @@ $('coop-start').onclick=()=>{
   const count=Object.values(s.data.players).length;
   change(s,g=>g?undefined:nextNight(1,count,0,0,1));
 };
-$('coop-back').onclick=()=>{if(!busy)leave();};
-panel.oncancel=e=>{e.preventDefault();if(!busy)leave();};
+$('coop-back').onclick=()=>leave();
+panel.oncancel=e=>{e.preventDefault();leave();};
 export {open,leave,edit,vote};

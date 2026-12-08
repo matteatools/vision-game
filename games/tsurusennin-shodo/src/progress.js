@@ -1,4 +1,4 @@
-import { words, dictionaryCharacters } from './data.js';
+import { words, dictionaryCharacters } from './data.js?v=45b7a55e4737';
 export const storageKey = 'katakana-atelier-v1';
 export const emptyProgress = () => ({ version:1, completed:[], practiced:[], bestScores:{}, sound:true, voice:true });
 export function loadProgress(storage, options={}) {

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="number-bubbles" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1225,6 +1231,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <button class="bgm-button" id="bgm-button" type="button" aria-label="BGMを切り替える" aria-pressed="true">BGM ON</button>
     <button class="sound-button" id="sound-button" type="button" aria-label="効果音を切り替える" aria-pressed="true">🔊</button>
     <audio id="start-sound" src="assets/audio/otologic-fantasize08-3-high.mp3" preload="auto" hidden></audio>
@@ -1423,7 +1436,7 @@
                 audioContext: null
             };
 
-            const bgm = new Audio("assets/audio/kokage-de-yuttari-2-fast.mp3");
+            const bgm = new GameLifecycle.Audio("assets/audio/kokage-de-yuttari-2-fast.mp3");
             bgm.loop = true;
             bgm.preload = "none";
             bgm.volume = 0.3;
@@ -1433,7 +1446,7 @@
             let bgmFinished = false;
             let bgmPending = false;
             let bgmAttempt = 0;
-            try { bgmOn = localStorage.getItem(BGM_KEY) !== "false"; } catch {}
+            try { bgmOn = GameStorage.local.getItem(BGM_KEY) !== "false"; } catch {}
             function renderBgmButton() {
                 bgmButton.textContent = bgmOn ? "BGM ON" : "BGM OFF";
                 bgmButton.setAttribute("aria-pressed", String(bgmOn));
@@ -1463,7 +1476,7 @@
             }
             bgmButton.addEventListener("click", () => {
                 bgmOn = !bgmOn;
-                try { localStorage.setItem(BGM_KEY, String(bgmOn)); } catch {}
+                try { GameStorage.local.setItem(BGM_KEY, String(bgmOn)); } catch {}
                 renderBgmButton();
                 syncBgm();
             });
@@ -1486,16 +1499,16 @@
             }
 
             function schedule(callback, delay) {
-                const timer = window.setTimeout(callback, delay);
+                const timer = GameLifecycle.clock.setTimeout(callback, delay);
                 state.timers.push(timer);
                 return timer;
             }
 
             function clearRunTimers() {
-                state.timers.forEach(window.clearTimeout);
+                state.timers.forEach(GameLifecycle.clock.clearTimeout);
                 state.timers = [];
                 if (state.animationFrame !== null) {
-                    cancelAnimationFrame(state.animationFrame);
+                    GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                     state.animationFrame = null;
                 }
                 stopStartSound();
@@ -1511,14 +1524,14 @@
             }
 
             function getBest(count = state.count, mode = state.bubbleMode) {
-                const value = Number(localStorage.getItem(bestKey(count, mode)));
+                const value = GameStorage.local.readNumber(bestKey(count, mode));
                 return Number.isFinite(value) && value > 0 ? value : null;
             }
 
             function saveBest(time) {
                 const previous = getBest();
                 const isNew = previous === null || time < previous;
-                if (isNew) localStorage.setItem(bestKey(), String(time));
+                if (isNew) GameStorage.local.setItem(bestKey(), String(time));
                 return { previous, isNew };
             }
 
@@ -1532,7 +1545,7 @@
             function initAudio() {
                 if (!state.soundOn) return null;
                 if (!state.audioContext) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                     if (AudioContext) state.audioContext = new AudioContext();
                 }
                 if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -1799,17 +1812,17 @@
                 if (!state.playing || state.runMode !== "challenge") return;
                 state.elapsed = (now - state.startedAt) / 1000;
                 elements.time.textContent = formatTime(state.elapsed);
-                state.animationFrame = requestAnimationFrame(timerLoop);
+                state.animationFrame = GameLifecycle.clock.requestAnimationFrame(timerLoop);
             }
 
             function beginPlay() {
                 elements.guide.hidden = true;
                 state.playing = true;
                 state.locked = false;
-                state.startedAt = performance.now();
+                state.startedAt = GameLifecycle.clock.now();
                 state.elapsed = 0;
                 if (state.runMode === "challenge") {
-                    state.animationFrame = requestAnimationFrame(timerLoop);
+                    state.animationFrame = GameLifecycle.clock.requestAnimationFrame(timerLoop);
                 }
             }
 
@@ -1861,7 +1874,7 @@
                 }
 
                 showScreen("game");
-                requestAnimationFrame(buildBubbles);
+                GameLifecycle.clock.requestAnimationFrame(buildBubbles);
             }
 
             function startPractice() {
@@ -1905,11 +1918,11 @@
             }
 
             function finishChallenge() {
-                state.elapsed = (performance.now() - state.startedAt) / 1000;
+                state.elapsed = (GameLifecycle.clock.now() - state.startedAt) / 1000;
                 state.playing = false;
                 state.locked = true;
                 if (state.animationFrame !== null) {
-                    cancelAnimationFrame(state.animationFrame);
+                    GameLifecycle.clock.cancelAnimationFrame(state.animationFrame);
                     state.animationFrame = null;
                 }
                 playTone("clear");
@@ -1985,8 +1998,8 @@
             });
 
             window.addEventListener("resize", () => {
-                window.clearTimeout(state.resizeTimer);
-                state.resizeTimer = window.setTimeout(() => {
+                GameLifecycle.clock.clearTimeout(state.resizeTimer);
+                state.resizeTimer = GameLifecycle.clock.setTimeout(() => {
                     if (state.screen === "game") buildBubbles();
                 }, 180);
             });

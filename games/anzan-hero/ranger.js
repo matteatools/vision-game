@@ -76,7 +76,7 @@
  function closeBattleGuide(acknowledged=false){
   if(!guideBattle)return;
   if(acknowledged)multiplyGuideSeen=true;
-  if(state===guideBattle){state.paused=false;lastTick=performance.now();el('play').classList.remove('manual-paused');}
+  if(state===guideBattle){state.paused=false;lastTick=GameLifecycle.clock.now();el('play').classList.remove('manual-paused');}
   guideBattle=null;
   el('multiplyGuide').close();window.GameMusic?.sync();
   if(acknowledged)el('keypad').querySelector('[data-key="0"]')?.focus({preventScroll:true});
@@ -95,7 +95,7 @@
  function practiceError(){if(state?.practice)el('practiceMessage').textContent='だいじょうぶ。もういちど かんがえよう！ シールドは へらないよ。';}
  function practiceComplete(){state.finished=true;state.locked=true;clearAttackEffect();GameSound.play('victory');screen('practiceDone');}
  function pause(){if(!state||state.finished||state.paused)return;state.paused=true;if(state.finishing){window.FinisherEffects?.setPaused(true);GameSound.stopEffects();}else clearAttackEffect();el('play').classList.add('manual-paused');el('pauseDialog').showModal();window.GameMusic?.sync();}
- function resume(){if(state)state.paused=false;window.FinisherEffects?.setPaused(false);lastTick=performance.now();el('play').classList.remove('manual-paused');window.GameMusic?.sync();}
+ function resume(){if(state)state.paused=false;window.FinisherEffects?.setPaused(false);lastTick=GameLifecycle.clock.now();el('play').classList.remove('manual-paused');window.GameMusic?.sync();}
  el('titleStart').onclick=()=>{home();preloadEnemy(selected);};el('titlePractice').onclick=practice;
  el('closeRoster').onclick=()=>el('rosterDialog').close();
  el('rosterCards').onclick=e=>{const button=e.target.closest('[data-hero-course]');if(!button)return;course=button.dataset.heroCourse;progress.activeCourse=course;selected=0;lastAttackEffectId=null;saveProgress();window.GameUI?.resetGacha();el('rosterDialog').close();home();};

@@ -6,7 +6,7 @@ const GameSound=(()=>{
  function syncControls(){document.querySelectorAll('.sound-toggle').forEach(b=>{b.textContent=muted?'おと：オフ':'おと：オン';b.setAttribute('aria-pressed',String(!muted));});document.querySelectorAll('.offline-sound-controls input[type=range]').forEach(input=>input.value=String(Math.round(volume*100)));}
  const sources={attack:'sounds/hero/hero-punch.wav',shield:'sounds/shield.wav',victory:'sounds/victory.wav',gacha:'sounds/hero/gacha.wav'};
  for(const effect of GameModel.effects)sources['skill:'+effect.sound]='sounds/hero/'+effect.sound+'.wav';
- for(const [name,source] of Object.entries(sources)){const a=new Audio(source);a.preload='none';a.volume=volume;voices[name]=a;tokens[name]=0;}
+ for(const [name,source] of Object.entries(sources)){const a=new GameLifecycle.Audio(source);a.preload='none';a.volume=volume;voices[name]=a;tokens[name]=0;}
  function play(name){if(muted)return Promise.resolve(false);const a=voices[name];if(!a)return Promise.resolve(false);tokens[name]++;a.muted=false;a.currentTime=0;a.volume=volume;try{return Promise.resolve(a.play()).then(()=>true,()=>false);}catch{return Promise.resolve(false);}}
  let testToken=0;
  async function test(){const token=++testToken,status=document.getElementById('soundStatus');if(muted){status.textContent='おとが オフだよ。「おと：オフ」を おしてね。';return;}if(volume===0){status.textContent='おとの おおきさを あげてから、ためしてね。';return;}status.textContent='おとを ためしているよ…';const ok=await play('attack');if(token!==testToken)return;status.textContent=muted?'おとを オフに したよ。':ok?'おとが でたよ。きこえないときは、パソコンや タブレットの おとも みてね。':'もういちど「おとを ためす」を おしてね。';}

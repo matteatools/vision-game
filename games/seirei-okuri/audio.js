@@ -16,7 +16,7 @@
         undo:{file:'undo',gain:.35},error:{file:'land',gain:.16,rate:.75},
         send:{file:'send',gain:.28},clear:{file:'clear',gain:.48}
     };
-    const music=new Audio('assets/audio/bgm-stars.mp3');
+    const music=new GameLifecycle.Audio('assets/audio/bgm-stars.mp3');
     music.loop=true;music.preload='auto';
     let context,master,started=false,bgmPending=false;
     const buffers={},loading={},voices=new Set();
@@ -34,7 +34,7 @@
         started=true;
         if(!context){
             try {
-                const AudioContext=root.AudioContext||root.webkitAudioContext;
+                const AudioContext=GameLifecycle.AudioContext||GameLifecycle.AudioContext;
                 if(AudioContext){
                     context=new AudioContext();master=context.createGain();
                     const limiter=context.createDynamicsCompressor();
@@ -56,9 +56,9 @@
         const definition=definitions[name];
         if(!definition || !started || !context || settings.muted || !settings.effects || document.hidden)return;
         if(!buffers[definition.file]){
-            const requested=performance.now();
+            const requested=GameLifecycle.clock.now();
             if(loading[definition.file])loading[definition.file].then(()=>{
-                if(buffers[definition.file] && performance.now()-requested<180)effect(name,options);
+                if(buffers[definition.file] && GameLifecycle.clock.now()-requested<180)effect(name,options);
             });
             return;
         }

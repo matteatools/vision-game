@@ -200,7 +200,7 @@
 
     function ensureAudio() {
         if (!state.audioContext) {
-            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            const AudioCtor = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
             if (AudioCtor) state.audioContext = new AudioCtor();
         }
         if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -476,10 +476,10 @@
         state.quoteDeck = shuffle(ARTIST_QUOTES);
         state.windowNameDeck = [record.name];
         state.activeWindowName = record.name;
-        state.startTime = Date.now();
+        state.startTime = GameLifecycle.clock.dateNow();
         state.runToken += 1;
         clearTimer();
-        state.timerId = window.setInterval(updateTimer, 250);
+        state.timerId = GameLifecycle.clock.setInterval(updateTimer, 250);
         openGameScreen();
         loadCurrentStage();
     }
@@ -512,9 +512,9 @@
         state.quoteDeck = shuffle(ARTIST_QUOTES);
         state.windowNameDeck = shuffle(WINDOW_NAMES);
         state.runToken += 1;
-        state.startTime = Date.now();
+        state.startTime = GameLifecycle.clock.dateNow();
         clearTimer();
-        state.timerId = window.setInterval(updateTimer, 250);
+        state.timerId = GameLifecycle.clock.setInterval(updateTimer, 250);
         openGameScreen();
         loadCurrentStage();
     }
@@ -528,14 +528,14 @@
 
     function clearTimer() {
         if (state.timerId) {
-            clearInterval(state.timerId);
+            GameLifecycle.clock.clearInterval(state.timerId);
             state.timerId = null;
         }
     }
 
     function updateTimer() {
         if (state.mode === "main" || state.mode === "replay") {
-            elements.timerLabel.textContent = formatTime(Date.now() - state.startTime);
+            elements.timerLabel.textContent = formatTime(GameLifecycle.clock.dateNow() - state.startTime);
         }
     }
 
@@ -639,7 +639,7 @@
         // Refit once against that settled layout so the board never flashes outside its panel.
         updateCellSize();
         render();
-        state.stageStartedAt = Date.now();
+        state.stageStartedAt = GameLifecycle.clock.dateNow();
 
         if (state.mode === "practice") {
             showPracticeGuide();
@@ -959,7 +959,7 @@
         }
         state.transformPulseId = pieceId;
         render();
-        window.setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             if (state.transformPulseId === pieceId) state.transformPulseId = null;
         }, 150);
         if (checkAfterTransform) checkComplete();
@@ -973,7 +973,7 @@
 
     function cancelPendingBlockClick() {
         if (!state.pendingBlockClick) return;
-        window.clearTimeout(state.pendingBlockClick.timerId);
+        GameLifecycle.clock.clearTimeout(state.pendingBlockClick.timerId);
         state.pendingBlockClick = null;
     }
 
@@ -991,7 +991,7 @@
         if (
             pending &&
             pending.pieceId === pieceId &&
-            Date.now() - pending.clickedAt <= BLOCK_DOUBLE_CLICK_DELAY
+            GameLifecycle.clock.dateNow() - pending.clickedAt <= BLOCK_DOUBLE_CLICK_DELAY
         ) {
             const piece = pieceById(pieceId);
             cancelPendingBlockClick();
@@ -1009,13 +1009,13 @@
         if (!piece) return;
         const click = {
             pieceId,
-            clickedAt: Date.now(),
+            clickedAt: GameLifecycle.clock.dateNow(),
             runToken: state.runToken,
             previous: { rotation: piece.rotation, flipped: piece.flipped },
             timerId: null
         };
         transformPiece(pieceId, "rotate", false);
-        click.timerId = window.setTimeout(() => {
+        click.timerId = GameLifecycle.clock.setTimeout(() => {
             if (state.pendingBlockClick !== click) return;
             state.pendingBlockClick = null;
             if (click.runToken === state.runToken) {
@@ -1079,7 +1079,7 @@
             active: false,
             holdTimerId: null
         };
-        dragging.holdTimerId = window.setTimeout(() => {
+        dragging.holdTimerId = GameLifecycle.clock.setTimeout(() => {
             if (state.dragging === dragging) {
                 activateDrag(dragging.lastX, dragging.lastY);
             }
@@ -1092,7 +1092,7 @@
         const dragging = state.dragging;
         if (!dragging || dragging.active) return;
         dragging.active = true;
-        window.clearTimeout(dragging.holdTimerId);
+        GameLifecycle.clock.clearTimeout(dragging.holdTimerId);
         dragging.holdTimerId = null;
 
         if (state.pendingBlockClick?.pieceId === dragging.pieceId) {
@@ -1139,7 +1139,7 @@
             const isTrayScroll = (horizontal && touchAction.includes("pan-x")) ||
                 (!horizontal && touchAction.includes("pan-y"));
             if (isTrayScroll) {
-                window.clearTimeout(state.dragging.holdTimerId);
+                GameLifecycle.clock.clearTimeout(state.dragging.holdTimerId);
                 state.dragging = null;
                 return;
             }
@@ -1157,7 +1157,7 @@
         event.preventDefault();
         const dragging = state.dragging;
         const piece = pieceById(dragging.pieceId);
-        window.clearTimeout(dragging.holdTimerId);
+        GameLifecycle.clock.clearTimeout(dragging.holdTimerId);
         if (event.type === "pointercancel") {
             if (dragging.active && dragging.originalPlacement) {
                 state.placements.push(dragging.originalPlacement);
@@ -1240,7 +1240,7 @@
         state.inputLocked = true;
         sound.win();
         const token = state.runToken;
-        window.setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             if (token === state.runToken) handleStageComplete();
         }, 450);
     }
@@ -1269,7 +1269,7 @@
             return;
         }
 
-        const windowTime = Date.now() - state.stageStartedAt;
+        const windowTime = GameLifecycle.clock.dateNow() - state.stageStartedAt;
         const collectionRecord = saveCurrentWindow(windowTime);
 
         if (state.mode === "replay") {
@@ -1299,7 +1299,7 @@
         }
 
         clearTimer();
-        const finalTime = Date.now() - state.startTime;
+        const finalTime = GameLifecycle.clock.dateNow() - state.startTime;
         const isNew = saveBest(finalTime);
         const finalWindowName = currentWindowName();
         showOverlay(
@@ -1366,7 +1366,7 @@
         render();
 
         const token = state.runToken;
-        window.setTimeout(() => {
+        GameLifecycle.clock.setTimeout(() => {
             if (token !== state.runToken) return;
             piece.hinted = false;
             state.hintCells = new Set();
@@ -1413,7 +1413,7 @@
     }
 
     function wait(milliseconds) {
-        return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+        return new Promise((resolve) => GameLifecycle.clock.setTimeout(resolve, milliseconds));
     }
 
     function showOverlay(title, message, buttonText, action, isNewRecord = false) {
@@ -1435,8 +1435,8 @@
     let layoutObserver = null;
 
     function scheduleResize() {
-        if (resizeFrameId !== null) window.cancelAnimationFrame(resizeFrameId);
-        resizeFrameId = window.requestAnimationFrame(() => {
+        if (resizeFrameId !== null) GameLifecycle.clock.cancelAnimationFrame(resizeFrameId);
+        resizeFrameId = GameLifecycle.clock.requestAnimationFrame(() => {
             resizeFrameId = null;
             handleResize();
         });

@@ -59,6 +59,7 @@
   for(const b of document.querySelectorAll('[data-seconds]'))b.addEventListener('click',()=>changeSpeed(b.dataset.seconds));
   $('fullscreen').addEventListener('change',e=>{settings.fullscreen=e.target.checked;save();});
 
+  GameLifecycle.configure({isActive:()=>['countdown','numbers','answer','hero-answer'].includes(phase)});
   function screen(name){
     for(const id of ['setup','game','answer-screen','hero-answer-screen','result-screen'])$(id).hidden=id!==name;
     document.body.classList.toggle('in-session',name==='game');
@@ -70,7 +71,7 @@
     if(leave)document.exitFullscreen?.().catch(()=>{});
   }
   function back(message=''){
-    runId++;cancelAnimationFrame(raf);phase='setup';leaveFullscreen();screen('setup');
+    runId++;GameLifecycle.clock.cancelAnimationFrame(raf);phase='setup';leaveFullscreen();screen('setup');
     $('setup-notice').textContent=message;$('start').focus({preventScroll:true});
   }
   function closeTraining(e){
@@ -103,7 +104,7 @@
         else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
       }).catch(()=>{});
     }
-    startTime=performance.now();raf=requestAnimationFrame(tick);
+    startTime=GameLifecycle.clock.now();raf=GameLifecycle.clock.requestAnimationFrame(tick);
   }
   function tick(now){
     if(phase!=='countdown'&&phase!=='numbers')return;
@@ -135,11 +136,11 @@
         $('game-status').textContent=`${f.index+1} / ${core.countFor(round.settings)}`;
       }
     }
-    $('game-progress').style.transform=`scaleX(${f.progress})`;raf=requestAnimationFrame(tick);
+    $('game-progress').style.transform=`scaleX(${f.progress})`;raf=GameLifecycle.clock.requestAnimationFrame(tick);
   }
   function roundText(s=round.settings){return s.mode==='heroes'?`${s.heroCount}こ・${seconds(s.seconds)}びょうずつ`:`${s.digits}けた・${s.count}こ・${seconds(s.seconds)}びょうずつ`;}
   function finish(){
-    cancelAnimationFrame(raf);phase='answer';leaveFullscreen();
+    GameLifecycle.clock.cancelAnimationFrame(raf);phase='answer';leaveFullscreen();
     if(round.settings.mode==='heroes'){
       heroAnswer=Array(round.settings.heroCount).fill(null);heroHistory=[];activeSlot=0;
       screen('hero-answer-screen');$('hero-round-settings').textContent=roundText();renderHeroAnswer();
@@ -242,12 +243,9 @@
     }
     if(e.key==='Enter'&&phase==='setup'&&e.target===document.body){e.preventDefault();start();}
   });
-  // As in the original app, never keep showing unseen numbers in a background tab.
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&(phase==='countdown'||phase==='numbers'))back('がめんが かわったよ。もういちど はじめよう！');
-  });
+  // The shared clock preserves the current number until the player continues.
   document.addEventListener('fullscreenchange',()=>{
-    if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;if(phase==='countdown'||phase==='numbers')back();}
+    if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;if(phase==='countdown'||phase==='numbers')GameLifecycle.pause();}
   });
   renderSettings();
   if(settings.mode==='heroes')$('setup-notice').textContent='ヒーローを よびだしているよ…';

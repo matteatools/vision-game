@@ -109,11 +109,11 @@ function artwork(effect,icon=false){
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="'+(icon?'hero-skill-icon':'uf-emblem')+'" aria-hidden="true"><defs><linearGradient id="'+id+'-g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset=".5" stop-color="'+c+'"/><stop offset="1" stop-color="'+a+'"/></linearGradient></defs>'+orbit+core+spark+'</svg>';
 }
 function clear(){
- if(raf)cancelAnimationFrame(raf);raf=0;
+ if(raf)GameLifecycle.clock.cancelAnimationFrame(raf);raf=0;
  if(current){current.target.classList.remove('finisher-anchor');current.node.remove();current=null;if(typeof GameSound!=='undefined')GameSound.stopEffects();}
 }
 function setPaused(paused){
- if(!current)return;current.paused=!!paused;current.last=performance.now();
+ if(!current)return;current.paused=!!paused;current.last=GameLifecycle.clock.now();
  current.node.classList.toggle('uf-paused',current.paused||document.hidden);
 }
 function place(){
@@ -144,16 +144,16 @@ function play(effect,target=document.getElementById('sprite')){
  node.innerHTML='<div class="uf-rays">'+rays+'</div><div class="uf-ring uf-ring-one"></div><div class="uf-ring uf-ring-two"></div><div class="uf-particles">'+particles+'</div><div class="uf-art">'+artwork(effect)+'</div><div class="uf-impact"></div>'+(preview?'':'<div class="uf-banner"><small>'+combo+'コンボ！ ひっさつ！</small><strong>'+effect.name+'</strong></div>');
  if(preview)target.classList.add('finisher-anchor');
  (preview?target:document.body).appendChild(node);
- current={node,target,preview,elapsed:0,last:performance.now(),paused:false};place();
+ current={node,target,preview,elapsed:0,last:GameLifecycle.clock.now(),paused:false};place();
  function frame(now){
   if(!current)return;
   const dt=Math.min(100,Math.max(0,now-current.last));current.last=now;place();
   current.node.classList.toggle('uf-paused',current.paused||document.hidden);
   if(!current.paused&&!document.hidden)current.elapsed+=dt;
-  if(current.elapsed>=DURATION){clear();return;}raf=requestAnimationFrame(frame);
+  if(current.elapsed>=DURATION){clear();return;}raf=GameLifecycle.clock.requestAnimationFrame(frame);
  }
- raf=requestAnimationFrame(frame);return true;
+ raf=GameLifecycle.clock.requestAnimationFrame(frame);return true;
 }
-document.addEventListener('visibilitychange',()=>{if(current){current.last=performance.now();current.node.classList.toggle('uf-paused',current.paused||document.hidden);}});
+document.addEventListener('visibilitychange',()=>{if(current){current.last=GameLifecycle.clock.now();current.node.classList.toggle('uf-paused',current.paused||document.hidden);}});
 root.FinisherEffects=Object.freeze({icon:effect=>artwork(effect,true),play,clear,setPaused,durationMs:DURATION});
 })(window);

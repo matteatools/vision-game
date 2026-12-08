@@ -1290,3 +1290,8 @@ rt{font-size:.58em;font-weight:500;letter-spacing:0;line-height:1.2}
 }
 .title-park-link:hover { background: #36364a; }
 .title-park-link:focus-visible { outline: 3px solid #ffe3a2; outline-offset: 3px; }
+
+/* Deliberate selection before committing a solo story answer. */
+.practice-animal.solo-game .story-choice.selected{border-color:#6e438a;background:#eee3f6;box-shadow:0 0 0 2px #6e438a}
+.practice-animal.solo-game .story-choice-instruction,.practice-animal.solo-game .story-choice-status{font-size:16px;line-height:1.8;margin:12px 0}
+.practice-animal.solo-game .story-choice-confirm{min-height:48px;margin-top:8px}

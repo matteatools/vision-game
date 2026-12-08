@@ -1,13 +1,19 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="warikiri-code" data-game-critical></script>
+<!-- /game-support-head -->
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#041426">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="数字を割り切れるキーを選び、一になるまで割ってバグを修理する無料の算数Webゲームです。">
   <title>わりきりコード｜めとあたまのゲームパーク</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-loading-1">
+  <link rel="stylesheet" href="styles.css?v=9eae61575460" data-game-critical>
     <link rel="canonical" href="https://matteatools.github.io/vision-game/games/warikiri-code/">
     <meta property="og:site_name" content="めとあたまのゲームパーク">
     <meta property="og:title" content="わりきりコード｜めとあたまのゲームパーク">
@@ -21,6 +27,13 @@
     <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/warikiri-code.jpg">
 </head>
 <body data-view="title">
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
   <a class="skip-link" href="#main-content">ないようへ すすむ</a>
 
   <main id="main-content" class="app">
@@ -212,8 +225,8 @@
   </main>
 
   <div id="live-region" class="visually-hidden" aria-live="assertive"></div>
-  <script src="stage-data.js"></script>
-  <script src="game-core.js"></script>
-  <script src="game.js?v=20261208-loading-1"></script>
+  <script src="stage-data.js?v=1858fdb3237d" data-game-critical></script>
+  <script src="game-core.js?v=f70b6cddd5dd" data-game-critical></script>
+  <script src="game.js?v=e2cd90164a4c" data-game-critical></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 let layer=null,timer=null,serial=0;
 const kinds=new Set(['slime','bandage','ink','volt','hydra','flame','burst','beam','dragon','void','thunder','pudding','fan','slash','ice','cat','rice','punch','rush','meteor','sword','shuriken','spear','chain','tornado','phoenix','rose','hammer','rocket','banana','donut','fish','dice','clock']);
 const safeColor=(value,fallback)=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
-function clear(){root.FinisherEffects?.clear();if(timer!==null){root.clearTimeout(timer);timer=null;}if(layer){layer.remove();layer=null;}}
+function clear(){root.FinisherEffects?.clear();if(timer!==null){GameLifecycle.clock.clearTimeout(timer);timer=null;}if(layer){layer.remove();layer=null;}}
 
 function graphic(options,icon=false){
  const kind=kinds.has(options.kind)?options.kind:'burst',power=!!options.awakened;
@@ -227,7 +227,7 @@ function play(options,target=document.getElementById('sprite')){
  layer.style.setProperty('--effect-color',safeColor(options.color,'#55d5e5'));
  layer.innerHTML=graphic(options);
  const name=document.createElement('div');name.className='fx-title';name.textContent=options.name||'ヒーローパンチ';layer.appendChild(name);
- (target.closest('dialog')||document.body).appendChild(layer);timer=root.setTimeout(clear,reduced?320:760);return true;
+ (target.closest('dialog')||document.body).appendChild(layer);timer=GameLifecycle.clock.setTimeout(clear,reduced?320:760);return true;
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.querySelector('.ultimate-stage'))clear();});
 root.AttackEffects=Object.freeze({play,clear,icon:options=>options?.ultimate&&root.FinisherEffects?root.FinisherEffects.icon(options):graphic(options||{},true),durationMs:760});

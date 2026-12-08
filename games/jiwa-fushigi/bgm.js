@@ -1,8 +1,8 @@
 const gameRoot = document.getElementById("root");
 const musicStorageKey = "jiwa_fushigi_music_v1";
-let musicEnabled = window.localStorage.getItem(musicStorageKey) !== "off";
+let musicEnabled = GameStorage.local.getItem(musicStorageKey) !== "off";
 
-const bgm = new Audio("./assets/audio/otologic-tsumetai-kehai-slow.mp3");
+const bgm = new GameLifecycle.Audio("./assets/audio/otologic-tsumetai-kehai-slow.mp3");
 bgm.id = "jiwa-bgm";
 bgm.loop = true;
 bgm.preload = "auto";
@@ -57,7 +57,7 @@ function updateMusicButtons() {
 
 function toggleMusic() {
   musicEnabled = !musicEnabled;
-  window.localStorage.setItem(musicStorageKey, musicEnabled ? "on" : "off");
+  GameStorage.local.setItem(musicStorageKey, musicEnabled ? "on" : "off");
   updateMusicButtons();
   syncMusic();
 }
@@ -157,7 +157,7 @@ function ensureMusicControls() {
 let syncFrame = 0;
 function scheduleSync() {
   if (syncFrame) return;
-  syncFrame = window.requestAnimationFrame(() => {
+  syncFrame = GameLifecycle.clock.requestAnimationFrame(() => {
     syncFrame = 0;
     ensureMusicControls();
     syncMusic();

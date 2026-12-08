@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="pyoko-harvest" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="pyoko-harvest" data-title="index.html" data-session-keys="pyoko-harvest:online" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1076,6 +1083,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <button class="bgm-button" id="bgm-button" type="button" aria-label="BGMを切り替える" aria-pressed="true">BGM ON</button>
     <button class="sound-button" id="sound-button" type="button" aria-label="効果音を切り替える" aria-pressed="true">🔊</button>
 
@@ -1293,9 +1307,9 @@
                 combo: 0,
                 bestCombo: 0,
                 bests: {
-                    4: Number.parseInt(localStorage.getItem(`${BEST_PREFIX}-4`) || "0", 10) || 0,
-                    9: Number.parseInt(localStorage.getItem(`${BEST_PREFIX}-9`) || "0", 10) || 0,
-                    16: Number.parseInt(localStorage.getItem(`${BEST_PREFIX}-16`) || "0", 10) || 0
+                    4: GameStorage.local.readNumber(`${BEST_PREFIX}-4`),
+                    9: GameStorage.local.readNumber(`${BEST_PREFIX}-9`),
+                    16: GameStorage.local.readNumber(`${BEST_PREFIX}-16`)
                 },
                 activeIndex: -1,
                 lastIndex: -1,
@@ -1325,7 +1339,7 @@
                 syncBgm();
             }
 
-            const bgm = new Audio("assets/dotabata-panic-2-slow.mp3");
+            const bgm = new GameLifecycle.Audio("assets/dotabata-panic-2-slow.mp3");
             bgm.loop = true;
             bgm.preload = "none";
             bgm.volume = 0.3;
@@ -1334,7 +1348,7 @@
             let bgmOn = true;
             let bgmPending = false;
             let bgmAttempt = 0;
-            try { bgmOn = localStorage.getItem(BGM_KEY) !== "false"; } catch {}
+            try { bgmOn = GameStorage.local.getItem(BGM_KEY) !== "false"; } catch {}
             function renderBgmButton() {
                 bgmButton.textContent = bgmOn ? "BGM ON" : "BGM OFF";
                 bgmButton.setAttribute("aria-pressed", String(bgmOn));
@@ -1364,7 +1378,7 @@
             }
             bgmButton.addEventListener("click", () => {
                 bgmOn = !bgmOn;
-                try { localStorage.setItem(BGM_KEY, String(bgmOn)); } catch {}
+                try { GameStorage.local.setItem(BGM_KEY, String(bgmOn)); } catch {}
                 renderBgmButton();
                 syncBgm();
             });
@@ -1377,11 +1391,11 @@
             renderBgmButton();
 
             function clearTimers() {
-                window.clearTimeout(state.spawnTimer);
-                window.clearTimeout(state.transitionTimer);
-                window.clearTimeout(state.messageTimer);
-                window.clearTimeout(state.countdownTimer);
-                window.clearInterval(state.clockTimer);
+                GameLifecycle.clock.clearTimeout(state.spawnTimer);
+                GameLifecycle.clock.clearTimeout(state.transitionTimer);
+                GameLifecycle.clock.clearTimeout(state.messageTimer);
+                GameLifecycle.clock.clearTimeout(state.countdownTimer);
+                GameLifecycle.clock.clearInterval(state.clockTimer);
                 state.spawnTimer = null;
                 state.transitionTimer = null;
                 state.messageTimer = null;
@@ -1391,7 +1405,7 @@
 
             function getAudioContext() {
                 if (!state.audioContext) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                     if (AudioContext) state.audioContext = new AudioContext();
                 }
                 if (state.audioContext?.state === "suspended") state.audioContext.resume();
@@ -1499,8 +1513,8 @@
             }
 
             function spawnFriend(delay = 100) {
-                window.clearTimeout(state.spawnTimer);
-                state.spawnTimer = window.setTimeout(() => {
+                GameLifecycle.clock.clearTimeout(state.spawnTimer);
+                state.spawnTimer = GameLifecycle.clock.setTimeout(() => {
                     if (!state.playing || state.locked) return;
                     hideActive();
 
@@ -1524,7 +1538,7 @@
                     hole?.classList.add("active");
                     if (!character.vegetable) hole?.classList.add("rabbit-active");
 
-                    state.spawnTimer = window.setTimeout(() => {
+                    state.spawnTimer = GameLifecycle.clock.setTimeout(() => {
                         if (!state.playing || state.locked) return;
                         const expiredType = state.currentType;
                         if (expiredType === "rabbit") {
@@ -1537,7 +1551,7 @@
                         }
                         hideActive();
                         if (state.runMode === "practice" && state.practiceIndex >= PRACTICE_ORDER.length) {
-                            state.transitionTimer = window.setTimeout(finishPractice, 420);
+                            state.transitionTimer = GameLifecycle.clock.setTimeout(finishPractice, 420);
                             return;
                         }
                         spawnFriend(expiredType === "rabbit" ? 260 : 80);
@@ -1560,7 +1574,7 @@
                 if (!hole) return;
 
                 state.locked = true;
-                window.clearTimeout(state.spawnTimer);
+                GameLifecycle.clock.clearTimeout(state.spawnTimer);
                 const character = CHARACTERS[state.currentType];
 
                 if (character.vegetable) {
@@ -1580,7 +1594,7 @@
                 elements.score.textContent = String(state.score);
                 hole.classList.add("caught");
 
-                state.transitionTimer = window.setTimeout(() => {
+                state.transitionTimer = GameLifecycle.clock.setTimeout(() => {
                     hideActive();
                     state.locked = false;
                     spawnFriend(character.vegetable ? 70 : 240);
@@ -1639,12 +1653,12 @@
                     count -= 1;
                     if (count > 0) {
                         elements.countdown.textContent = String(count);
-                        state.countdownTimer = window.setTimeout(step, 560);
+                        state.countdownTimer = GameLifecycle.clock.setTimeout(step, 560);
                         return;
                     }
                     elements.countdown.textContent = "スタート！";
                     elements.countdown.classList.add("is-start");
-                    state.countdownTimer = window.setTimeout(() => {
+                    state.countdownTimer = GameLifecycle.clock.setTimeout(() => {
                         elements.guide.hidden = true;
                         elements.guideCard.hidden = false;
                         elements.countdown.hidden = true;
@@ -1653,7 +1667,7 @@
                     }, 480);
                 };
 
-                state.countdownTimer = window.setTimeout(step, 560);
+                state.countdownTimer = GameLifecycle.clock.setTimeout(step, 560);
             }
 
             function updateFieldBests() {
@@ -1685,22 +1699,22 @@
             function beginChallenge() {
                 state.playing = true;
                 state.locked = false;
-                state.startedAt = performance.now();
+                state.startedAt = GameLifecycle.clock.now();
                 spawnFriend(120);
-                state.clockTimer = window.setInterval(updateClock, 100);
+                state.clockTimer = GameLifecycle.clock.setInterval(updateClock, 100);
             }
 
             function showRoundMessage(text) {
                 elements.message.textContent = text;
-                window.clearTimeout(state.messageTimer);
-                state.messageTimer = window.setTimeout(() => {
+                GameLifecycle.clock.clearTimeout(state.messageTimer);
+                state.messageTimer = GameLifecycle.clock.setTimeout(() => {
                     if (state.playing) elements.message.textContent = "おやさいを タッチ！";
                 }, 1300);
             }
 
             function updateClock() {
                 if (!state.playing || state.runMode !== "challenge") return;
-                const elapsed = (performance.now() - state.startedAt) / 1000;
+                const elapsed = (GameLifecycle.clock.now() - state.startedAt) / 1000;
                 const left = Math.max(0, GAME_SECONDS - elapsed);
                 elements.time.textContent = String(Math.ceil(left));
 
@@ -1724,7 +1738,7 @@
 
                 if (state.score > state.bests[state.fieldSize]) {
                     state.bests[state.fieldSize] = state.score;
-                    localStorage.setItem(`${BEST_PREFIX}-${state.fieldSize}`, String(state.score));
+                    GameStorage.local.setItem(`${BEST_PREFIX}-${state.fieldSize}`, String(state.score));
                 }
 
                 elements.resultHeading.textContent = "30びょう おわり！";
@@ -1792,15 +1806,18 @@
             });
 
             let online, onlineEvent = null;
-            const loadOnline = async () => online ||= await import('./online.js');
+            const loadOnline = async () => online ||= await import('./online.js?v=be4bee80e823');
             document.getElementById('online-button').onclick = async () => {
                 const dialog=document.getElementById('harvest-room');
+                document.getElementById('harvest-entry').disabled=true;
                 if(!dialog.open)dialog.showModal();
                 document.getElementById('harvest-note').textContent='接続を準備しています…';
                 try { await loadOnline(); if(dialog.open) online.open(); }
-                catch { document.getElementById('harvest-note').textContent='接続を準備できません。もう一度試してね。'; }
+                catch { document.getElementById('harvest-note').textContent='接続を準備できません。「もどる」で戻って、もう一度試してね。'; }
+                finally { document.getElementById('harvest-entry').disabled=!online; }
             };
             document.getElementById('harvest-back').onclick=()=>document.getElementById('harvest-room').close();
+            GameLifecycle.configure({isRealtime:()=>state.runMode === "online" || Boolean(document.querySelector('#harvest-room[open]'))});
             window.harvestBoard = {
                 begin(size) {
                     resetRun('online',size); onlineEvent=null;
@@ -1840,7 +1857,7 @@
                 home() {state.runMode='challenge';onlineEvent=null;elements.scoreLabel.textContent='しゅうかく';returnToTitle();}
             };
             showScreen("title");
-            if(sessionStorage.getItem('pyoko-harvest:online')) {
+            if(GameStorage.session.getItem('pyoko-harvest:online')) {
                 loadOnline().then(mod=>mod.resume()).catch(()=>{document.getElementById('online-button').focus();});
             }
         })();

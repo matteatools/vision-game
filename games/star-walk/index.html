@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="star-walk" data-game-critical></script>
+<!-- /game-support-head -->
+
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2R4RYVCT21"></script>
   <script>
@@ -1152,6 +1158,13 @@
     </style>
 </head>
 <body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
     <main id="app">
         <canvas id="game-canvas" aria-label="ながれぼしを ゆびで おいかける げえむ"></canvas>
 
@@ -1392,23 +1405,23 @@
             let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
             let audioContext = null;
             let soundOn = true;
-            const savedBest = localStorage.getItem("starry-catch-shine-best-v2");
-            const oldBest = Number(localStorage.getItem("starry-catch-high-score") || 0);
+            const savedBest = GameStorage.local.getItem("starry-catch-shine-best-v2");
+            const oldBest = GameStorage.local.readNumber("starry-catch-high-score");
             const migratedNormal = savedBest === null
                 ? Math.min(100, Math.round(oldBest / 10))
-                : Number(savedBest || 0);
-            const migratedMiracle = Number(localStorage.getItem("starry-catch-miracle-best-v1") || 0);
+                : GameStorage.local.readNumber("starry-catch-shine-best-v2");
+            const migratedMiracle = GameStorage.local.readNumber("starry-catch-miracle-best-v1");
             const starRecords = {};
             const starImages = {};
 
             Object.entries(STAR_TYPES).forEach(([type, definition]) => {
-                const saved = localStorage.getItem(`${RECORD_PREFIX}${type}`);
+                const saved = GameStorage.local.getItem(`${RECORD_PREFIX}${type}`);
                 const migrated = type === "kirakira"
                     ? migratedNormal
                     : (type === "kiseki" ? migratedMiracle : 0);
-                starRecords[type] = saved === null ? migrated : Number(saved || 0);
+                starRecords[type] = saved === null ? migrated : GameStorage.local.readNumber(`${RECORD_PREFIX}${type}`);
                 if (saved === null && migrated > 0) {
-                    localStorage.setItem(`${RECORD_PREFIX}${type}`, String(migrated));
+                    GameStorage.local.setItem(`${RECORD_PREFIX}${type}`, String(migrated));
                 }
                 const image = new Image();
                 image.src = definition.image;
@@ -1416,9 +1429,9 @@
             });
 
             if (savedBest === null && oldBest > 0) {
-                localStorage.setItem("starry-catch-shine-best-v2", String(migratedNormal));
+                GameStorage.local.setItem("starry-catch-shine-best-v2", String(migratedNormal));
             }
-            let lastFrame = performance.now();
+            let lastFrame = GameLifecycle.clock.now();
 
             const game = {
                 state: "title",
@@ -1454,7 +1467,7 @@
 
             function ensureAudio() {
                 if (!audioContext) {
-                    const AudioClass = window.AudioContext || window.webkitAudioContext;
+                    const AudioClass = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
                     if (AudioClass) audioContext = new AudioClass();
                 }
                 if (audioContext && audioContext.state === "suspended") {
@@ -1628,7 +1641,7 @@
                 elements.instruction.textContent = `${STAR_TYPES[game.starType].name}に ゆびを のせて そのまままとう`;
                 elements.countdownNumber.textContent = "3";
                 elements.countdownLayer.classList.remove("hidden");
-                game.countdownEnd = performance.now() + 3000;
+                game.countdownEnd = GameLifecycle.clock.now() + 3000;
                 tone(520, 0.11, 0.05);
             }
 
@@ -1896,7 +1909,7 @@
                 const isNewRecord = finalScore > previousBest;
                 if (isNewRecord) {
                     starRecords[game.starType] = finalScore;
-                    localStorage.setItem(`${RECORD_PREFIX}${game.starType}`, String(finalScore));
+                    GameStorage.local.setItem(`${RECORD_PREFIX}${game.starType}`, String(finalScore));
                 }
 
                 const currentBest = starRecords[game.starType] || 0;
@@ -2152,7 +2165,7 @@
                 }
 
                 drawFrame(now);
-                requestAnimationFrame(animate);
+                GameLifecycle.clock.requestAnimationFrame(animate);
             }
 
             function updatePointer(event) {
@@ -2225,7 +2238,7 @@
 
             updateBestLabels();
             resizeCanvas();
-            requestAnimationFrame(animate);
+            GameLifecycle.clock.requestAnimationFrame(animate);
         })();
     </script>
 </body>

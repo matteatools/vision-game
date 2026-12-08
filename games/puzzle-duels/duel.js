@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import {getAuth,setPersistence,browserSessionPersistence,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import {getDatabase,ref,child,get,set,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
-import {DURATIONS,makeQuestions,initialState,transition} from './model.js';
+import {getDatabase,ref,child,get,set,onValue,onDisconnect,serverTimestamp,runTransaction} from '../../assets/online-firebase.js?v=6232b62f13cb';
+import {DURATIONS,makeQuestions,initialState,transition} from './model.js?v=516e9fceddea';
 
 export function createDuel(adapter) {
   const game=adapter.game,duration=DURATIONS[game],key='puzzle-duel:'+game;
@@ -23,16 +23,16 @@ export function createDuel(adapter) {
   const message=t=>{$('duel-note').textContent=t;status.textContent=t;};
   async function initialize(){const response=await fetch('../firebase-room-test/firebase-config.json');if(!response.ok)throw Error('通信設定を読み込めません。');const app=initializeApp(await response.json(),'duel-'+game),auth=getAuth(app);await setPersistence(auth,browserSessionPersistence);await auth.authStateReady();const user=auth.currentUser||(await signInAnonymously(auth)).user;return {db:getDatabase(app),uid:user.uid};}
   function open(){if(session)return;$('duel-entry').hidden=false;$('duel-number').textContent='';message('同じゲームで、同じ4けたの番号を入れてね。');lobby.showModal();}
-  function close(s){clearInterval(s.timer);s.stops.forEach(f=>f());s.disconnect?.cancel().catch(()=>{});set(child(s.room,'online/'+s.seat),false).catch(()=>{});if(session===s)session=null;}
+  function close(s){clearInterval(s.timer);s.stops.forEach(f=>f());set(child(s.room,'online/'+s.seat),false).then(()=>s.disconnect?.cancel()).catch(()=>{});GameOnline.end();if(session===s)session=null;}
   const now=s=>Date.now()+s.offset;
   const start=s=>s.data.guest.at+3000;
   async function enter(create,resume){
     if(entering||session)return;
     let code=resume?.code||$('duel-code').value.normalize('NFKC').trim();
     if(!create&&!/^\d{4}$/.test(code)){message('4けたの番号を入れてね。');return;}
-    entering=true;$('duel-entry').disabled=true;message('接続しています…');let s;
+    GameOnline.begin();entering=true;$('duel-entry').disabled=true;message('接続しています…');let s;
     try{
-      client??=initialize().catch(e=>{client=null;throw e;});const {db,uid}=await client;
+      client??=GameOnline.track(initialize).catch(e=>{client=null;throw e;});const {db,uid}=await client;
       const token=resume?.token||crypto.randomUUID();let room,seat=resume?.seat;
       const path='puzzleRooms/'+game+'/';
       if(resume)room=ref(db,path+code);
@@ -45,14 +45,14 @@ export function createDuel(adapter) {
         if(seat===undefined)throw Error('部屋を作れませんでした。もう一度試してね。');
       }else{room=ref(db,path+code);try{await set(child(room,'guest'),{uid,token,at:serverTimestamp()});seat=1;}catch(e){if(/permission/i.test(e.code))throw Error('番号を確認してね。満室・終了した部屋には入れません。');throw e;}}
       const data=(await get(room)).val();if(data?.[seat===0?'host':'guest']?.uid!==uid||data?.[seat===0?'host':'guest']?.token!==token)throw Error('入り直せません。新しい部屋を作ってね。');
-      s=session={room,code,seat,token,data,offset:0,connected:false,stops:[],pending:false,shown:false,finished:false,finalizing:false,painted:-1,feedbackUntil:0};
-      sessionStorage.setItem(key,JSON.stringify({code,seat,token}));$('duel-entry').hidden=true;$('duel-number').textContent=code;
+      GameOnline.watchRoom(()=>get(room));s=session={room,code,seat,token,data,offset:0,connected:false,stops:[],pending:false,shown:false,finished:false,finalizing:false,painted:-1,feedbackUntil:0};
+      GameStorage.session.setItem(key,JSON.stringify({code,seat,token}));$('duel-entry').hidden=true;$('duel-number').textContent=code;
       s.stops.push(onValue(ref(db,'.info/serverTimeOffset'),snap=>s.offset=snap.val()||0));
       const presence=child(room,'online/'+seat);s.disconnect=onDisconnect(presence);
       s.stops.push(onValue(ref(db,'.info/connected'),async snap=>{s.connected=false;if(!snap.val()||session!==s)return;try{await s.disconnect.set(false);if(session!==s)return;await set(presence,true);if(session===s)s.connected=true;}catch{message('接続を確認しています…');}}));
-      s.stops.push(onValue(room,snap=>{if(session!==s)return;const previous=s.data.state;s.data=snap.val();if(!s.data){message('部屋が終了しました。');return;}const state=s.data.state;if(s.shown&&state.action==='claim'&&state.round!==previous.round){adapter.feedback?.(state.by===s.seat,previous.round);s.feedbackUntil=now(s)+650;message(state.by===s.seat?'せいかい！ ＋1':'あいてが せいかい！');}render(s);},()=>{s.connected=false;message('部屋の通信を確認しています…');}));
+      s.stops.push(onValue(room,snap=>{if(session!==s)return;const previous=s.data.state;s.data=snap.val();if(!s.data){s.connected=false;GameOnline.fail({status:404});message('部屋が終了しました。');return;}const state=s.data.state;if(s.shown&&state.action==='claim'&&state.round!==previous.round){adapter.feedback?.(state.by===s.seat,previous.round);s.feedbackUntil=now(s)+650;message(state.by===s.seat?'せいかい！ ＋1':'あいてが せいかい！');}render(s);},()=>{s.connected=false;message('部屋の通信を確認しています…');}));
       s.timer=setInterval(()=>render(s),80);render(s);
-    }catch(e){if(s)close(s);if(resume)sessionStorage.removeItem(key);message(e.message||'通信を確認してね。');}
+    }catch(e){if(s)close(s);else GameOnline.end();if(resume)GameStorage.session.removeItem(key);message(e.message||'通信を確認してね。');}
     finally{entering=false;$('duel-entry').disabled=false;}
   }
   function render(s){
@@ -94,10 +94,10 @@ export function createDuel(adapter) {
     }catch(e){if(session===s&&!tick){s.feedbackUntil=now(s)+700;message(/permission/i.test(e.code)?'あと一歩！ つぎの問題をみてね。':'送信できませんでした。通信を確認してね。');}}
     finally{if(session===s){s.pending=false;render(s);}}
   }
-  async function finish(s){if(s.finalizing||!s.connected)return;s.finalizing=true;message('結果を確認しています…');try{const data=(await get(s.room)).val();if(session!==s)return;if(!data)throw Error();s.data=data;s.finished=true;const a=data.state.score0,b=data.state.score1,winner=data.forfeit!=null?1-data.forfeit:a===b?null:a>b?0:1;sessionStorage.removeItem(key);close(s);adapter.end?.();hud.hidden=true;status.hidden=true;$('duel-result-title').textContent=winner===null?'ひきわけ！':winner===s.seat?'あなたの かち！':'あいての かち！';$('duel-result-score').textContent=`あなた ${s.seat===0?a:b}点 ／ あいて ${s.seat===0?b:a}点`+(data.forfeit!=null?'（途中で退出しました）':'');result.showModal();}catch{if(session===s){s.finalizing=false;message('結果の通信を確認しています…');}}}
-  async function leave(){if(entering)return;const s=session;if(s){try{if(!s.data.guest||now(s)<start(s)+duration)await set(child(s.room,'forfeit'),s.seat);}catch(e){if(!/permission/i.test(e.code)){message('通信が戻ってから、もう一度退出を押してね。');return;}}close(s);}sessionStorage.removeItem(key);lobby.close();result.close();hud.hidden=true;status.hidden=true;adapter.home();}
+  async function finish(s){if(s.finalizing||!s.connected)return;s.finalizing=true;message('結果を確認しています…');try{const data=(await get(s.room)).val();if(session!==s)return;if(!data)throw Error();s.data=data;s.finished=true;const a=data.state.score0,b=data.state.score1,winner=data.forfeit!=null?1-data.forfeit:a===b?null:a>b?0:1;GameStorage.session.removeItem(key);close(s);adapter.end?.();hud.hidden=true;status.hidden=true;$('duel-result-title').textContent=winner===null?'ひきわけ！':winner===s.seat?'あなたの かち！':'あいての かち！';$('duel-result-score').textContent=`あなた ${s.seat===0?a:b}点 ／ あいて ${s.seat===0?b:a}点`+(data.forfeit!=null?'（途中で退出しました）':'');result.showModal();}catch{if(session===s){s.finalizing=false;message('結果の通信を確認しています…');}}}
+  async function leave(){if(entering||(session&&!GameOnline.state.connected))return GameOnline.exit();const s=session;if(s){try{if(!s.data.guest||now(s)<start(s)+duration)await set(child(s.room,'forfeit'),s.seat);}catch(e){if(!/permission/i.test(e.code)){message('通信が戻ってから、もう一度退出を押してね。');return;}}close(s);}GameStorage.session.removeItem(key);lobby.close();result.close();hud.hidden=true;status.hidden=true;adapter.home();}
   $('duel-create').onclick=()=>enter(true);$('duel-join').onsubmit=e=>{e.preventDefault();enter(false);};$('duel-back').onclick=leave;$('duel-leave').onclick=leave;$('duel-home').onclick=leave;$('duel-again').onclick=async()=>{await leave();open();};lobby.oncancel=result.oncancel=e=>{e.preventDefault();leave();};
   adapter.bind(answer,leave);
-  async function resume(){let saved;try{saved=JSON.parse(sessionStorage.getItem(key));}catch{}if(saved){open();await enter(false,saved);}}
+  async function resume(){const saved=GameStorage.session.readRoomSession(key);if(saved){open();await enter(false,saved);}}
   return {open,resume,answer,leave};
 }

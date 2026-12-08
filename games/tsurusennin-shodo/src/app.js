@@ -1,13 +1,13 @@
-import { createVoicePlayer } from './voice.js';
-import { recordedWordIds as katakanaAudio } from './audio-manifest.js';
-import { recordedWordIds as hiraganaAudio } from './hiragana-audio-manifest.js';
-import * as katakanaData from './data.js';
-import * as hiraganaData from './hiragana-data.js';
+import { createVoicePlayer } from './voice.js?v=b6c6bbaf0f3a';
+import { recordedWordIds as katakanaAudio } from './audio-manifest.js?v=66eab614ae1a';
+import { recordedWordIds as hiraganaAudio } from './hiragana-audio-manifest.js?v=1892ccf56ccb';
+import * as katakanaData from './data.js?v=45b7a55e4737';
+import * as hiraganaData from './hiragana-data.js?v=f716b81bd886';
 const {illustration}=katakanaData;
-import { master as katakanaMaster } from './master.js';
-import { master as hiraganaMaster } from './hiragana-master.js';
-import { recognize as recognizeBase, suggestCharacters as suggestBase, evaluateWord, gradeHandwriting as gradeBase, handwritingIssue as issueBase } from './recognizer.js';
-import { loadProgress as loadProgressBase, storageKey as katakanaStorageKey, allWordsCompleted as allWordsCompletedBase } from './progress.js';
+import { master as katakanaMaster } from './master.js?v=d4f5139cb3df';
+import { master as hiraganaMaster } from './hiragana-master.js?v=4ca06590ba96';
+import { recognize as recognizeBase, suggestCharacters as suggestBase, evaluateWord, gradeHandwriting as gradeBase, handwritingIssue as issueBase } from './recognizer.js?v=5ee616a04736';
+import { loadProgress as loadProgressBase, storageKey as katakanaStorageKey, allWordsCompleted as allWordsCompletedBase } from './progress.js?v=6d05d6bcb99e';
 
 const app=document.querySelector('#app');
 const kanaFont='600 106px "KanaReference","Noto Sans JP"';
@@ -162,7 +162,7 @@ function setupCanvas() {
 }
 function sound(kind='stroke') {
  if(!progress.sound)return;
- try{const Audio=window.AudioContext||window.webkitAudioContext;const context=new Audio();const gain=context.createGain();gain.connect(context.destination);gain.gain.setValueAtTime(.06,context.currentTime);const duration=kind==='complete'?1.1:.5;gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+duration);(kind==='complete'?[523,659,784,1047]:[523,659,784]).forEach((f,i)=>{const o=context.createOscillator();o.frequency.value=f;o.connect(gain);o.start(context.currentTime+i*(kind==='complete'?.15:.09));o.stop(context.currentTime+duration);});setTimeout(()=>context.close(),(duration+.2)*1000);}catch{}
+ try{const Audio=GameLifecycle.AudioContext||GameLifecycle.AudioContext;const context=new Audio();const gain=context.createGain();gain.connect(context.destination);gain.gain.setValueAtTime(.06,context.currentTime);const duration=kind==='complete'?1.1:.5;gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+duration);(kind==='complete'?[523,659,784,1047]:[523,659,784]).forEach((f,i)=>{const o=context.createOscillator();o.frequency.value=f;o.connect(gain);o.start(context.currentTime+i*(kind==='complete'?.15:.09));o.stop(context.currentTime+duration);});GameLifecycle.clock.setTimeout(()=>context.close(),(duration+.2)*1000);}catch{}
 }
 function speak() {
  if(!progress.voice){feedback='よみあげは せっていで オンに できるよ。';render();return;}
@@ -252,8 +252,8 @@ async function animate() {
   pen.setAttribute('opacity','1');
   await new Promise(resolve=>{
    let start;
-   const tick=now=>{if(id!==animationId){resolve();return;}start??=now;const t=Math.min(1,(now-start)/1000);path.style.strokeDashoffset=length*(1-t);const p=path.getPointAtLength(length*t);pen.setAttribute('cx',p.x);pen.setAttribute('cy',p.y);if(t<1)requestAnimationFrame(tick);else resolve();};
-   requestAnimationFrame(tick);
+   const tick=now=>{if(id!==animationId){resolve();return;}start??=now;const t=Math.min(1,(now-start)/1000);path.style.strokeDashoffset=length*(1-t);const p=path.getPointAtLength(length*t);pen.setAttribute('cx',p.x);pen.setAttribute('cy',p.y);if(t<1)GameLifecycle.clock.requestAnimationFrame(tick);else resolve();};
+   GameLifecycle.clock.requestAnimationFrame(tick);
   });
  }
  if(id===animationId){pen.setAttribute('opacity','0');for(const p of outlines)p.setAttribute('opacity','1');for(const p of paths)p.setAttribute('opacity','0');}

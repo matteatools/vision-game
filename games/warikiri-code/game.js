@@ -109,7 +109,7 @@
       if (typeof Audio === "function") {
         Object.entries(SOUND_FILES).forEach(([name, config]) => {
           const players = Array.from({ length: config.pool }, () => {
-            const player = new Audio(config.src);
+            const player = new GameLifecycle.Audio(config.src);
             player.preload = "none";
             player.playsInline = true;
             return player;
@@ -123,7 +123,7 @@
     unlock() {
       if (!state.soundEnabled) return;
       if (!this.audioContext) {
-        const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
+        const AudioContext = GameLifecycle.AudioContext || GameLifecycle.AudioContext;
         if (AudioContext) this.audioContext = new AudioContext();
       }
       if (this.audioContext && this.audioContext.state === "suspended") this.audioContext.resume().catch(() => {});
@@ -206,7 +206,7 @@
       this.ducked = false;
       this.currentRate = 1;
       if (typeof Audio === "function") {
-        this.player = new Audio(BGM_FILE.src);
+        this.player = new GameLifecycle.Audio(BGM_FILE.src);
         this.player.preload = "none";
         this.player.loop = true;
         this.player.playsInline = true;
@@ -314,7 +314,7 @@
 
   function schedule(action, delay) {
     const token = state.runToken;
-    window.setTimeout(() => {
+    GameLifecycle.clock.setTimeout(() => {
       if (state.runToken === token) action();
     }, delay);
   }
@@ -326,7 +326,7 @@
     dom.playScreen.hidden = name !== "play";
     dom.resultScreen.hidden = name !== "result";
     if (name === "play") {
-      requestAnimationFrame(() => {
+      GameLifecycle.clock.requestAnimationFrame(() => {
         resizeCanvas();
         dom.gameCanvas.focus?.({ preventScroll: true });
       });
@@ -357,7 +357,7 @@
     state.particles = [];
     state.targetId = null;
     state.inputLocked = false;
-    state.lastTimestamp = performance.now();
+    state.lastTimestamp = GameLifecycle.clock.now();
     state.practiceStep = 0;
     state.practiceTask = 0;
     state.fractionIndex = 0;
@@ -366,7 +366,7 @@
     state.flash = 0;
     state.lastHud = Object.create(null);
     pendingMissionAction = null;
-    clearTimeout(calloutTimer);
+    GameLifecycle.clock.clearTimeout(calloutTimer);
     dom.centerCallout.hidden = true;
     dom.bossBanner.hidden = true;
     dom.picoTip.hidden = true;
@@ -970,7 +970,7 @@
   }
 
   function showCallout(message, className = "", duration = 700) {
-    clearTimeout(calloutTimer);
+    GameLifecycle.clock.clearTimeout(calloutTimer);
     if (state.mode === "main" || state.mode === "practice") {
       dom.centerCallout.hidden = true;
       setPicoMessage(message);
@@ -980,7 +980,7 @@
     dom.centerCallout.className = `center-callout${className ? ` ${className}` : ""}`;
     dom.centerCallout.hidden = false;
     setText(dom.liveRegion, message);
-    calloutTimer = window.setTimeout(() => {
+    calloutTimer = GameLifecycle.clock.setTimeout(() => {
       dom.centerCallout.hidden = true;
     }, duration);
   }
@@ -1002,7 +1002,7 @@
     if (state.phase !== "paused") return;
     dom.pauseOverlay.hidden = true;
     state.phase = "running";
-    state.lastTimestamp = performance.now();
+    state.lastTimestamp = GameLifecycle.clock.now();
     music.sync();
     updateKeys();
   }
@@ -1158,7 +1158,7 @@
       button.classList.toggle("is-hint", Boolean(practicePrefer && practicePrefer === factor && active));
       if (unlockSet.has(factor)) {
         button.classList.remove("is-unlocking");
-        requestAnimationFrame(() => button.classList.add("is-unlocking"));
+        GameLifecycle.clock.requestAnimationFrame(() => button.classList.add("is-unlocking"));
         schedule(() => button.classList.remove("is-unlocking"), 760);
       }
     });
@@ -1220,7 +1220,7 @@
     });
     state.width = width;
     state.height = height;
-    draw(performance.now());
+    draw(GameLifecycle.clock.now());
   }
 
   function stationaryTargetY(height) {
@@ -1270,7 +1270,7 @@
       update(delta);
       draw(timestamp);
     }
-    frameHandle = requestAnimationFrame(frame);
+    frameHandle = GameLifecycle.clock.requestAnimationFrame(frame);
   }
 
   function draw(timestamp) {
@@ -1696,9 +1696,7 @@
     });
     dom.gameCanvas.addEventListener("pointerup", canvasSelect);
     document.addEventListener("keydown", keyboardFactor);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && state.view === "play" && state.phase === "running") togglePause();
-    });
+    GameLifecycle.configure({isActive:()=>state.view === "play",isPaused:()=>state.phase === "paused"});
     window.addEventListener("resize", () => {
       resizeCanvas();
       syncMissionSurface();
@@ -1719,9 +1717,9 @@
     dom.bgmButton.setAttribute("aria-label", state.bgmEnabled ? "BGMを きる" : "BGMを だす");
     attachEvents();
     showScreen("title");
-    cancelAnimationFrame(frameHandle);
-    state.lastTimestamp = performance.now();
-    frameHandle = requestAnimationFrame(frame);
+    GameLifecycle.clock.cancelAnimationFrame(frameHandle);
+    state.lastTimestamp = GameLifecycle.clock.now();
+    frameHandle = GameLifecycle.clock.requestAnimationFrame(frame);
   }
 
   globalThis.WarikiriGame = Object.freeze({
