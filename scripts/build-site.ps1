@@ -4,6 +4,8 @@ $Root = Split-Path -Parent $PSScriptRoot
 $SiteBase = "https://matteatools.github.io/vision-game/"
 $DataPath = Join-Path $Root "data\games.json"
 $QualificationPath = Join-Path $Root "data\qualification.json"
+$AudioCreditsPath = Join-Path $Root "data\audio-credits.json"
+$AudioCredits = Get-Content -Raw -Encoding UTF8 $AudioCreditsPath | ConvertFrom-Json
 
 function Write-Utf8NoBom([string]$Path, [string]$Content) {
     $directory = Split-Path -Parent $Path
@@ -298,6 +300,19 @@ $guidePage = Expand-Template $pageTemplate @{
 Write-Utf8NoBom (Join-Path $Root "guide\index.html") $guidePage
 
 foreach ($game in $Published) {
+    $creditEntry = $AudioCredits.PSObject.Properties[[string]$game.slug]
+    $audioSection = ''
+    if ($null -ne $creditEntry) {
+        # The checked-in data contains original, site-owned attribution markup.
+        $attributions = @($creditEntry.Value | ForEach-Object { "        $_" }) -join "`n"
+        $audioSection = @"
+      <section id="audio-credits" aria-labelledby="audio-credits-heading">
+        <h2 id="audio-credits-heading">音楽・効果音のクレジット</h2>
+$attributions
+      </section>
+"@
+        $audioSection += "`n"
+    }
     $activityItems = @($game.activities | ForEach-Object { "          <li>$(Encode $_)</li>" }) -join "`n"
     $relatedCards = @($game.related | ForEach-Object {
         $related = $GameBySlug[[string]$_]
@@ -368,7 +383,7 @@ $activityItems
 $relatedCards
         </div>
       </section>
-      <div class="bottom-actions"><a class="secondary-button" href="../">ゲームガイド一覧へ</a><a class="primary-button" href="../../$($game.href)" data-guide-play data-game-slug="$(Encode $game.slug)">このゲームであそぶ</a></div>
+${audioSection}      <div class="bottom-actions"><a class="secondary-button" href="../">ゲームガイド一覧へ</a><a class="primary-button" href="../../$($game.href)" data-guide-play data-game-slug="$(Encode $game.slug)">このゲームであそぶ</a></div>
     </article>
   </main>
   <footer><a href="../../">めとあたまのゲームパークへ戻る</a><p>© めとあたまのゲームパーク</p></footer>
