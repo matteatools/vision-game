@@ -73,6 +73,21 @@ $topHtml = Get-Content -Raw -Encoding UTF8 (Join-Path $Root "index.html")
 if ($topHtml -notmatch 'href="guide/"') { Error "Top page has no normal link to the guide index." }
 if ($topHtml -notmatch 'data/games\.generated\.js') { Error "Top page does not load generated game data." }
 
+$audioCredits = Get-Content -Raw -Encoding UTF8 (Join-Path $Root "data\audio-credits.json") | ConvertFrom-Json
+$audioIndex = Get-Content -Raw -Encoding UTF8 (Join-Path $Root "guide\audio-credits.html")
+if (-not $topHtml.Contains('href="guide/audio-credits.html"')) { Error "Top page has no audio-credit index link." }
+foreach ($entry in $audioCredits.PSObject.Properties) {
+    $slug = $entry.Name
+    if ($slug -notin $slugs) { Error "Audio credits refer to unpublished or unknown game: $slug"; continue }
+    if (-not $audioIndex.Contains(('href="{0}/#audio-credits"' -f $slug))) { Error "${slug}: audio-credit index link is missing." }
+    $creditGuide = Get-Content -Raw -Encoding UTF8 (Join-Path $Root ("guide\" + $slug + "\index.html"))
+    $section = [regex]::Match($creditGuide, '(?s)<section id="audio-credits"[^>]*>(.*?)</section>')
+    if (-not $section.Success) { Error "${slug}: audio credits section is missing."; continue }
+    foreach ($attribution in $entry.Value) {
+        if (-not $section.Groups[1].Value.Contains([string]$attribution)) { Error "${slug}: audio attribution is missing or out of sync." }
+    }
+}
+
 $guideIndex = Join-Path $Root "guide\index.html"
 if (-not (Test-Path $guideIndex)) {
     Error "Guide index is missing."
