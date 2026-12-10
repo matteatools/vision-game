@@ -951,6 +951,8 @@ body:has(.practice-animal.solo-game){overflow:hidden;background:#211e35}
 .your-departure-message { padding: 12px 16px; margin-top: 16px; background: #413c43; color: #fff8e9; border-radius: 6px; }
 .your-departure-message>strong { font-size: 23px; line-height: 2; }
 .your-departure-message p { margin: 5px 0 0; }
+.your-departure-message .departure-guidance { text-wrap: balance; }
+.departure-guidance>span,.departure-phrase { display: inline-block; white-space: nowrap; }
 .notice-timer { text-align: center; font-size: 14px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
 @media(min-width:740px) and (min-height:560px) {
   .online-mode .lobby-waiting { min-height: 270px; }
@@ -1051,6 +1053,28 @@ body:has(.practice-animal.solo-game){overflow:hidden;background:#211e35}
 .online-mode .wolf-decision .central-result-message { padding: 10px; }
 .online-mode .wolf-decision .central-result-private, .online-mode .wolf-decision .central-result-day { margin: 4px 0; }
 .online-mode .wolf-decision .central-result-footnote { margin: 8px 0 0; }
+.online-mode .school-tab.result-access { color: #35261b; background: #ffe9b1; border: 2px solid #e9bc61; font-weight: 800; }
+.online-mode .school-tab.result-access:hover { background: #fff3d1; }
+.online-mode .seer-result-wait { color: #382a1b; background: #fff0c7; border: 2px solid #d7ac56; border-radius: 10px; padding: 12px 14px; margin: 10px 0; text-align: center; }
+.online-mode .seer-result-wait strong { display: block; color: #382a1b; font-size: 21px; line-height: 2; text-wrap: balance; }
+.online-mode .seer-result-wait p { color: #594326; font-size: 15px; line-height: 2; margin-top: 4px; }
+.online-mode .result-history-guide, .online-mode .result-history-empty, .online-mode .pending-divination-target { color: #49351f; line-height: 2; margin-bottom: 12px; }
+.online-mode .result-history-empty { background: #fff0c7; padding: 14px; border-radius: 10px; }
+.online-mode .result-history-guide { font-size: 14px; }
+.online-mode .seer-result-wait.in-announcement { padding: 8px 10px; margin: 10px 0 4px; }
+.online-mode .seer-result-wait.in-announcement strong { font-size: 18px; line-height: 1.9; }
+.online-mode .seer-result-wait.in-announcement p { font-size: 13px; margin: 0; }
+@media (max-height:650px) and (min-width:740px) {
+  .online-mode .modal:has(.seer-result-wait.in-announcement) { width: min(600px,calc(100vw - 32px)); }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .departure-icon { display: none; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .departure-announcement { padding: 2px 0; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .departure-announcement h3 { font-size: 21px; line-height: 1.8; margin: 6px 0; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .departure-name { font-size: 30px; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .your-departure-message { padding: 7px 10px; margin-top: 8px; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .your-departure-message>strong { font-size: 20px; line-height: 1.8; }
+  .online-mode .modal:has(.seer-result-wait.in-announcement) .departure-announcement p { font-size: 14px; line-height: 1.8; margin: 5px 0; }
+  .online-mode .seer-result-wait.in-announcement { margin: 6px 0 2px; padding: 5px 10px; }
+}
 @media (min-width: 740px) {
   .online-mode .wolf-partner-choice { font-size: 14px; margin: 2px 0; padding: 3px 8px; }
   .online-mode .online-night:has(.wolf-partner-choice) .online-night-instruction { font-size: 13px; margin: 2px 0; }
