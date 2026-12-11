@@ -162,11 +162,20 @@ body[data-screen="title"] .title-records { border-color:transparent; background:
 #disconnect-overlay .signal-icon { display:none; }
 #disconnect-overlay .signal-message > h2.mission-failed,
 #disconnect-overlay[data-elimination="true"] .signal-message > h2.mission-failed {
-  margin:0 0 20px; color:#ff514b; font-size:clamp(42px,15vw,150px); font-weight:900;
-  line-height:1.12; letter-spacing:.06em; text-shadow:0 0 28px #e9352940;
+  display:grid; justify-items:center; gap:9px; margin:0 0 20px;
 }
-.mission-failed > span { display:block; white-space:nowrap; }
-.mission-failed > span:last-child { font-size:1.35em; margin-top:8px; }
+.mission-failed-code {
+  display:flex; align-items:center; justify-content:center; gap:clamp(7px,2vw,16px);
+  font:700 clamp(26px,5.5vw,54px)/1 var(--mono); letter-spacing:.14em;
+  color:#ff796a; white-space:nowrap;
+}
+.mission-failed-code::before, .mission-failed-code::after {
+  content:""; width:clamp(12px,4vw,42px); height:1px; background:#ff796a80;
+}
+.mission-failed-title {
+  font:700 clamp(22px,4.5vw,42px)/1.35 var(--display);
+  letter-spacing:.035em; color:#f5e6de;
+}
 #disconnect-overlay #elimination-identity { max-width:680px; margin:0 auto; padding-top:12px; }
 #disconnect-overlay #elimination-name { font-size:clamp(26px,5vw,48px); margin:8px 0 12px; }
 #disconnect-overlay .elimination-verdict { color:#f29283; border-color:#c65348; }
@@ -190,8 +199,8 @@ body[data-screen="title"] .title-records { border-color:transparent; background:
   .title-records, .title-park-link { min-height:36px; }
   .training-game { height:calc(100svh - 115px); }
   #disconnect-overlay .signal-message > h2.mission-failed,
-  #disconnect-overlay[data-elimination="true"] .signal-message > h2.mission-failed { font-size:30px; margin-bottom:10px; }
-  .mission-failed > span { display:inline-block; }
-  .mission-failed > span:last-child { font-size:1.2em; margin:0 0 0 16px; }
+  #disconnect-overlay[data-elimination="true"] .signal-message > h2.mission-failed { gap:4px; margin-bottom:10px; }
+  .mission-failed-code { font-size:clamp(26px,4.5vw,36px); }
+  .mission-failed-title { font-size:clamp(20px,3.1vw,26px); }
   #disconnect-overlay #elimination-name { font-size:27px; margin:3px 0 5px; }
 }

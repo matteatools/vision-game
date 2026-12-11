@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="battle-report.css?v=98ca57e92e0d" data-game-critical>
   <link rel="stylesheet" href="language.css?v=22e114956489" data-game-critical>
   <link rel="stylesheet" href="typography.css?v=026f3fc93ce0" data-game-critical>
-  <link rel="stylesheet" href="interface.css?v=b5f8d74ffb04" data-game-critical>
+  <link rel="stylesheet" href="interface.css?v=5a6dedbb0af4" data-game-critical>
   <script defer src="assets-data.js?v=6ad85b6b364b" data-game-critical></script>
   <script defer src="item-readings.js?v=ee9a1fdc2fad" data-game-critical></script>
   <script defer src="engine.js?v=14590ff08af2" data-game-critical></script>
@@ -73,7 +73,11 @@
   </div>
   <div id="disconnect-overlay" hidden aria-hidden="true">
     <div class="signal-shade"></div><div class="signal-interference"></div><div class="signal-line"></div><div class="signal-dot"></div>
-    <div class="signal-message"><span class="signal-icon"></span><h2 class="mission-failed"><span>ミッション</span><span>しっぱい</span></h2>
+    <div class="signal-message"><span class="signal-icon"></span>
+      <h2 class="mission-failed">
+        <span class="mission-failed-code" lang="en" aria-hidden="true">MISSION FAILED</span>
+        <span class="mission-failed-title">ミッション しっぱい</span>
+      </h2>
       <div id="elimination-identity" hidden><p id="elimination-seat"></p><h3 id="elimination-name" data-language-ignore></h3><span class="elimination-verdict">だつらく</span></div>
       <p id="disconnect-detail">きろくを かくにんせよ</p><p id="elimination-next" hidden></p>
     </div>
