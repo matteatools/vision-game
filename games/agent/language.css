@@ -1,0 +1,11 @@
+.top-right { gap:12px; }
+#text-mode-button { white-space:nowrap; font-size:12px; padding:8px 10px; }
+.text-settings { margin-top:20px; padding:18px 0; border-top:1px solid #a2956a55; }
+.text-settings p { margin:8px 0 0; font-size:12px; }
+@media(max-width:760px) {
+  .top-right { gap:6px; }
+  .topbar { gap:8px; }
+  .topbar .brand img { width:100px; height:auto; }
+  #text-mode-button { font-size:11px; padding:7px; }
+  .topbar #sound-button { font-size:11px; padding:7px; white-space:nowrap; }
+}

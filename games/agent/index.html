@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=3b69e6bc36eb" data-ready-selector="#app #practice"></script>
+<script src="../../assets/game-storage.js?v=c84391b3d319" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=8bbfd827af61" data-game="agent" data-game-critical></script>
+<!-- /game-support-head -->
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10191d">
+  <meta name="description" content="順に現れる証拠品を覚えて候補から探す無料の記憶ゲーム。1人用と、同じ端末で遊ぶ2〜8人対戦に対応します。">
+  <title>エージェント｜めとあたまのゲームパーク</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310191d'/%3E%3Cpath d='M12 49L32 12L52 49M22 35H42' fill='none' stroke='%23bfd6a1' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="fonts/agent-fonts.css?v=6de98aba2ed8" data-game-critical>
+  <link rel="stylesheet" href="styles.css?v=7e2f500127ca" data-game-critical>
+  <link rel="stylesheet" href="title.css?v=8f025dbcded3" data-game-critical>
+  <link rel="stylesheet" href="mission.css?v=13dfa2178d09" data-game-critical>
+  <link rel="stylesheet" href="effects.css?v=8d46f8da3038" data-game-critical>
+  <link rel="stylesheet" href="training.css?v=2f9e37070e85" data-game-critical>
+  <link rel="stylesheet" href="battle.css?v=ddc2e57b4778" data-game-critical>
+  <link rel="stylesheet" href="appointment.css?v=17f0943a898d" data-game-critical>
+  <link rel="stylesheet" href="handoff.css?v=0e503c25126d" data-game-critical>
+  <link rel="stylesheet" href="victory.css?v=b4793955f180" data-game-critical>
+  <link rel="stylesheet" href="elimination.css?v=0ca659bb6bfa" data-game-critical>
+  <link rel="stylesheet" href="battle-report.css?v=98ca57e92e0d" data-game-critical>
+  <link rel="stylesheet" href="language.css?v=22e114956489" data-game-critical>
+  <link rel="stylesheet" href="typography.css?v=026f3fc93ce0" data-game-critical>
+  <link rel="stylesheet" href="interface.css?v=b5f8d74ffb04" data-game-critical>
+  <script defer src="assets-data.js?v=6ad85b6b364b" data-game-critical></script>
+  <script defer src="item-readings.js?v=ee9a1fdc2fad" data-game-critical></script>
+  <script defer src="engine.js?v=14590ff08af2" data-game-critical></script>
+  <script defer src="training.js?v=ca125eb97c9c" data-game-critical></script>
+  <script defer src="solo-records.js?v=ad2d4ae11cc1" data-game-critical></script>
+  <script defer src="agent-names.js?v=be6f67942b50" data-game-critical></script>
+  <script defer src="item-vocabulary.js?v=2b2dd9064298" data-game-critical></script>
+  <script defer src="language.js?v=4db00f74c216" data-game-critical></script>
+  <script defer src="battle.js?v=2c4382ff689e" data-game-critical></script>
+  <script defer src="audio-data.js?v=ad8c46a3f81d" data-game-critical></script>
+  <script defer src="audio.js?v=37b037e16941" data-game-critical></script>
+  <script defer src="effects.js?v=94b046e96c58" data-game-critical></script>
+  <script defer src="appointment.js?v=40ea59e3859e" data-game-critical></script>
+  <script defer src="app.js?v=9e6a672b9494" data-game-critical></script>
+    <link rel="canonical" href="https://matteatools.github.io/vision-game/games/agent/">
+    <meta property="og:site_name" content="めとあたまのゲームパーク">
+    <meta property="og:title" content="エージェント｜めとあたまのゲームパーク">
+    <meta property="og:description" content="順に現れる証拠品を覚えて候補から探す無料の記憶ゲーム。1人用と、同じ端末で遊ぶ2〜8人対戦に対応します。">
+    <meta property="og:url" content="https://matteatools.github.io/vision-game/games/agent/">
+    <meta property="og:image" content="https://matteatools.github.io/vision-game/assets/og/agent.jpg">
+    <meta property="og:image:alt" content="エージェントのゲーム画面">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="エージェント｜めとあたまのゲームパーク">
+    <meta name="twitter:description" content="順に現れる証拠品を覚えて候補から探す無料の記憶ゲーム。1人用と、同じ端末で遊ぶ2〜8人対戦に対応します。">
+    <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/agent.jpg">
+</head>
+<body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="エージェントの はじめの がめんへ"><img src="art/title-logo.webp" alt="AGENT" width="162" height="54"></a>
+      <div class="top-right"><span class="room-label"><i aria-hidden="true"></i>ひみつの さくせんしつ</span><button id="text-mode-button" class="quiet-button" type="button" data-language-ignore aria-pressed="false">もじ：ひらがな</button><button id="sound-button" class="quiet-button" type="button" aria-pressed="true">おと あり</button></div>
+    </header>
+    <nav class="corner-nav" aria-label="がめんの いどう"><button id="home-corner" class="quiet-button" type="button">← はじめに もどる</button></nav>
+    <main id="app"></main>
+    <footer class="footer"><span>きみの きおくを しんじろ。</span><span>きおくと けつだん</span></footer>
+  </div>
+  <div id="disconnect-overlay" hidden aria-hidden="true">
+    <div class="signal-shade"></div><div class="signal-interference"></div><div class="signal-line"></div><div class="signal-dot"></div>
+    <div class="signal-message"><span class="signal-icon"></span><h2 class="mission-failed"><span>ミッション</span><span>しっぱい</span></h2>
+      <div id="elimination-identity" hidden><p id="elimination-seat"></p><h3 id="elimination-name" data-language-ignore></h3><span class="elimination-verdict">だつらく</span></div>
+      <p id="disconnect-detail">きろくを かくにんせよ</p><p id="elimination-next" hidden></p>
+    </div>
+  </div>
+  <dialog id="solo-records-dialog" aria-labelledby="solo-records-title"></dialog>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="complete-overlay" hidden aria-hidden="true">
+    <div class="completion-card">
+      <div class="completion-scan"></div>
+      <p class="completion-channel"><i></i><span id="complete-channel">つうしん りょうこう</span></p>
+      <div class="completion-seal"><svg viewBox="0 0 100 100"><path class="completion-honor" d="M50 1 93 25V75L50 99 7 75V25Z"/><path class="completion-frame" d="M50 6 88 28V72L50 94 12 72V28Z"/><path class="completion-check" d="m30 50 14 14 28-31"/></svg></div>
+      <div class="victory-crest" aria-hidden="true"><svg viewBox="0 0 120 80"><path class="victory-wings" d="M42 18H8l12 12h20M40 38H24l12 12h12M78 18h34l-12 12H80M80 38h16L84 50H72"/><path class="victory-badge" d="m60 5 24 15v29L60 74 36 49V20Z"/><path class="victory-tick" d="m47 36 10 11 17-24"/></svg></div>
+      <div id="victory-identity" hidden><p id="victory-seat" class="victory-seat"></p><h2 id="victory-name" data-language-ignore></h2></div>
+      <h2 id="complete-heading">さくせん たっせい</h2>
+      <p id="complete-detail" class="completion-detail"></p>
+      <div class="completion-transmission"><span>XXX</span><p id="complete-message"></p></div>
+    </div>
+  </div>
+  <noscript>この ゲームで あそぶには、JavaScript を オンに してね。</noscript>
+</body>
+</html>

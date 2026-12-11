@@ -256,7 +256,12 @@
             }
             gameGrid.hidden = !active;
             const ordered = [...games];
-            if (currentView === "new") ordered.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+            if (currentView === "new") {
+                ordered.sort((a, b) => {
+                    const highlightOrder = Number(Boolean(a.newLast)) - Number(Boolean(b.newLast));
+                    return highlightOrder || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
+                });
+            }
             if (currentView === "online") ordered.sort((a, b) => (a.onlineOrder ?? Infinity) - (b.onlineOrder ?? Infinity));
             let count = 0;
             ordered.forEach((game) => {

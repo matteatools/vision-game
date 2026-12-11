@@ -166,7 +166,7 @@ Write-Utf8NoBom (Join-Path $Root "data\games.generated.js") "window.GAME_DATA = 
 $topPath = Join-Path $Root "index.html"
 $topHtml = Get-Content -Raw -Encoding UTF8 $topPath
 $gameDataVersion = (Get-FileHash -LiteralPath (Join-Path $Root 'data\games.generated.js') -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
-$topHtml = [regex]::Replace($topHtml, 'src="data/games\.generated\.js(?:\?[^"]*)?"', "src=`"data/games.generated.js?v=$gameDataVersion`"")
+$topHtml = [regex]::Replace($topHtml, '(data-games-src)="data/games\.generated\.js(?:\?[^"]*)?"', ('$1="data/games.generated.js?v=' + $gameDataVersion + '"'))
 $catalogVersion = (Get-FileHash -LiteralPath (Join-Path $Root 'assets\catalog.js') -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
 $topHtml = [regex]::Replace($topHtml, 'src="assets/catalog\.js(?:\?[^"]*)?"', "src=`"assets/catalog.js?v=$catalogVersion`"")
 if ($topHtml -notmatch 'id="game-catalog"' -or $topHtml -notmatch 'data-games-src="data/games\.generated\.js') {

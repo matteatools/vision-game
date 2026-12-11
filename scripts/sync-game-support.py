@@ -171,6 +171,8 @@ def main():
             selector = "#titleStart"
         if page.parent.name == "robot-factory":
             selector = "#root .title-overlay button"
+        if page.parent.name == "agent":
+            selector = "#app #practice"
         integrate(page, selector)
     refresh_urls(entries)
     print(f"Game recovery shells and cache URLs: {len(entries)} pages")

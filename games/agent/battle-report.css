@@ -1,0 +1,58 @@
+.agent-records { margin:26px 0 24px; }
+.agent-records-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px 22px; margin-bottom:14px; }
+.agent-records-heading h2 { font-size:21px; margin:0; color:#344834; }
+.agent-records-heading p { margin:0; color:#62674e; font-size:12px; }
+.agent-record-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.agent-record { min-width:0; padding:17px 19px; border:1px solid #a4aa8d; border-top:3px solid #718369; background:#f1edda90; }
+.agent-record.winner { border-color:#a28c4c; border-top-color:#8d7135; background:#e8dcae88; }
+.agent-record.out { border-top-color:#9c6951; }
+.agent-record-top { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; border-bottom:1px solid #a6a28266; padding-bottom:12px; margin-bottom:13px; }
+.agent-record-person { min-width:0; padding-top:3px; }
+.agent-record-person > small { display:block; font:10px var(--mono); color:#606650; letter-spacing:.1em; margin-bottom:7px; }
+.agent-record-person h3 { margin:0; color:#2f4332; font-size:clamp(18px,2.2vw,24px); line-height:1.5; overflow-wrap:anywhere; text-wrap:balance; }
+.agent-record-count { display:grid; justify-items:center; min-width:65px; flex-shrink:0; padding-left:13px; border-left:1px solid #a6a28266; }
+.agent-record-count > span { font-size:10px; color:#5a614a; line-height:1.4; }
+.agent-record-count strong { font:32px var(--mono); color:#304630; line-height:1.3; }
+.agent-record-count strong small { font:12px var(--sans); margin-left:3px; }
+.agent-record-state { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.agent-record-stamp { display:inline-block; border:1px solid #718369; color:#485c40; padding:4px 10px; font-size:12px; font-weight:600; letter-spacing:.05em; }
+.agent-record.out .agent-record-stamp { border-color:#a57055; color:#80472f; }
+.agent-record.winner .agent-record-stamp { border-color:#9a7c35; color:#71551f; background:#c6ae5e22; }
+.agent-record-state > small { font-size:10px; color:#65634f; }
+.agent-record-reason { font-size:13px; line-height:1.8; color:#414b3b; margin:10px 0 0; }
+.agent-record-evidence { display:flex; align-items:center; gap:13px; margin:13px 0 0; padding:9px 11px; border:1px solid #b7a58b; background:#e3dac844; }
+.agent-record-evidence img { display:block; flex-shrink:0; width:62px; height:62px; object-fit:contain; filter:drop-shadow(0 2px 2px #564c3522); }
+.agent-record-evidence figcaption { min-width:0; color:#694d3a; line-height:1.6; font-size:12px; overflow-wrap:anywhere; }
+.agent-record-evidence figcaption small { display:block; color:#7c6c56; font-size:10px; margin-bottom:3px; }
+.agent-records-note { margin:13px 0 0; font-size:12px; line-height:1.8; color:#5d644e; }
+.battle-timeline .battle-log { border-top:1px solid #aaa181; }
+.battle-timeline .battle-log-entry { display:flex; align-items:center; gap:18px; padding:14px 13px; border-left:3px solid #8b9774; }
+.battle-timeline .battle-log-entry.out { border-left-color:#aa7559; }
+.battle-timeline .battle-log-entry.winner { border-left-color:#a88b41; }
+.battle-log-entry > div { min-width:0; }
+.battle-log-turn { color:#686953; font-size:10px; }
+.battle-log-agent { display:block; color:#354b36; font-size:16px; margin:4px 0; overflow-wrap:anywhere; }
+.battle-log-entry p { margin:0; color:#4d5543; line-height:1.8; font-size:12px; overflow-wrap:anywhere; }
+.battle-log-captures { min-width:88px; text-align:right; color:#42533a; font-size:11px; }
+.battle-log-captures small { display:block; font-size:10px; margin-bottom:4px; color:#666a50; }
+.battle-log-captures b { font:25px var(--mono); margin-right:3px; }
+@media(max-width:760px) {
+  .agent-records { margin:22px 0 20px; }
+  .agent-records-heading { display:block; margin-bottom:12px; }
+  .agent-records-heading h2 { font-size:19px; }
+  .agent-records-heading p { margin-top:6px; font-size:11px; }
+  .agent-record-grid { grid-template-columns:1fr; gap:11px; }
+  .agent-record { padding:14px; }
+  .agent-record-person h3 { font-size:21px; }
+  .agent-record-count { min-width:60px; padding-left:10px; }
+  .agent-record-count strong { font-size:30px; }
+  .agent-record-reason { font-size:12px; }
+  .agent-record-evidence { gap:11px; }
+  .agent-record-evidence img { width:56px; height:56px; }
+  .agent-records-note { font-size:11px; }
+  .battle-timeline .battle-log-entry { padding:13px 9px; gap:10px; align-items:flex-start; }
+  .battle-log-agent { font-size:15px; }
+  .battle-log-captures { min-width:70px; }
+  .battle-log-captures small { font-size:9px; }
+  .battle-log-entry p { font-size:11px; }
+}

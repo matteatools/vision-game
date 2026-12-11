@@ -1,0 +1,68 @@
+/* A confidential appointment: every code name receives the same formal treatment. */
+.battle-handoff.agent-identity { position:relative; max-width:720px; margin:18px auto; padding:22px 30px 18px; border:1px solid #b8ab75; border-top:3px solid var(--player-color); background:linear-gradient(135deg,#354b3426,transparent 55%),#11271ff5; }
+.agent-identity .agent-file-meta { margin-bottom:14px; padding-bottom:12px; color:#bdc6aa; font:11px var(--mono); letter-spacing:.08em; }
+.agent-channel { display:flex; align-items:center; gap:8px; }
+.agent-channel i { width:5px; height:5px; background:#c7c99b; box-shadow:0 0 6px #c7c99b44; }
+.agent-clearance { width:56px; height:56px; margin:0 auto 10px; color:#baa978; }
+.agent-clearance svg { display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.2; }
+.agent-clearance svg path:nth-child(2) { stroke-width:2; }
+.agent-clearance-orbit { opacity:.45; }
+.agent-identity > .eyebrow { margin-bottom:8px; font-size:11px; }
+.battle-handoff.agent-identity h1 { margin:0; font-size:clamp(15px,2.5vw,20px); font-weight:400; letter-spacing:.06em; }
+.agent-name-window { display:grid; place-items:center; position:relative; isolation:isolate; min-height:88px; margin-top:16px; padding:12px 10px; border-block:1px solid #b5aa7977; background:linear-gradient(90deg,transparent,#c4c5980a,transparent); overflow:hidden; }
+.agent-identity .agent-assigned-name { margin:0; padding:0; border:0; font-size:clamp(24px,4.8vw,44px); line-height:1.35; font-weight:800; color:#f1e6bd; letter-spacing:.04em; overflow-wrap:anywhere; text-shadow:0 2px 12px #bfa35a22; }
+.agent-assigned-name[hidden] { display:none; }
+.agent-name-mask { display:flex; justify-content:center; gap:10px; }
+.agent-name-mask i { width:17px; height:25px; border:1px solid #919f7866; background:#a2ad801a; }
+.agent-name-scan { position:absolute; z-index:1; inset:0 auto 0 0; width:28%; opacity:0; pointer-events:none; background:linear-gradient(90deg,transparent,#d2ddb02a); border-right:1px solid #dae3b2aa; }
+.agent-identity .agent-name-ending { margin:5px 0 8px; height:22px; font-size:16px; line-height:22px; visibility:hidden; }
+.agent-authorization { display:flex; align-items:center; justify-content:center; gap:12px; min-height:36px; }
+.agent-authorization p { margin:0; padding:5px 14px; min-width:192px; color:#9eaf99; font-size:11px; letter-spacing:.1em; border:1px solid transparent; }
+.agent-authorization-line { width:42px; height:1px; background:#9b95684d; }
+.agent-directive { display:flex; align-items:center; justify-content:center; gap:15px; margin:14px 0 0; }
+.agent-directive > span { color:#baa978; border-right:1px solid #a2956a55; padding-right:15px; font:12px var(--mono); }
+.agent-directive p { margin:0; text-align:left; font-size:13px; line-height:1.8; color:#d0d9c1; }
+.agent-identity .agent-confirm-progress { margin:18px 0 12px; gap:8px; flex-wrap:wrap; }
+.agent-identity .action-group { display:grid; grid-template-columns:1.2fr 1fr; gap:10px; margin-top:12px; }
+.agent-identity .action-group button { min-width:0; min-height:48px; font-size:14px; padding:10px 8px; }
+.agent-identity .primary:disabled { opacity:.46; cursor:wait; }
+.battle-handoff.agent-identity .handoff-note { margin:14px 0 0; padding-top:10px; font-size:11px; line-height:1.6; }
+.agent-identity[data-appointment="receiving"] .agent-channel i { animation:appointment-contact .35s ease-out both; }
+.agent-identity[data-appointment="verifying"] .agent-name-scan { animation:appointment-scan .55s linear both; }
+.agent-identity:is([data-appointment="revealed"],[data-appointment="appointed"],[data-appointment="accepted"]) .agent-name-mask { display:none; }
+.agent-identity:is([data-appointment="revealed"],[data-appointment="appointed"],[data-appointment="accepted"]) .agent-assigned-name { animation:appointment-name .24s ease-out both; }
+.agent-identity:is([data-appointment="revealed"],[data-appointment="appointed"],[data-appointment="accepted"]) .agent-name-ending { visibility:visible; }
+.agent-identity:is([data-appointment="appointed"],[data-appointment="accepted"]) .agent-authorization p { color:#e4d6a5; border-color:#cbbb7e; background:#c6bb7e0a; animation:appointment-seal .22s ease-out both; }
+.agent-identity[data-appointment="accepted"] .agent-authorization p { color:#182b20; background:#d5d6ac; }
+.agent-identity[data-appointment="accepted"] .agent-clearance { color:#e5e5bd; }
+.agent-identity[data-appointment="accepted"] .agent-confirm-progress .checking { background:#c8d0a2; color:#1a3125; }
+@keyframes appointment-contact { from { opacity:.2; } to { opacity:1; } }
+@keyframes appointment-scan { 0% { opacity:0; transform:translateX(-110%); } 12%,85% { opacity:1; } 100% { opacity:0; transform:translateX(370%); } }
+@keyframes appointment-name { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@keyframes appointment-seal { from { opacity:0; transform:scale(1.09); } to { opacity:1; transform:scale(1); } }
+@media(max-width:760px) {
+  .battle-handoff.agent-identity { margin:12px auto; padding:16px 16px 12px; }
+  .agent-identity .agent-file-meta { margin-bottom:10px; padding-bottom:9px; font-size:10px; }
+  .agent-clearance { width:42px; height:42px; margin-bottom:8px; }
+  .agent-identity > .eyebrow { margin-bottom:6px; }
+  .agent-name-window { min-height:66px; margin-top:12px; padding:8px 4px; }
+  .agent-name-mask { gap:7px; }
+  .agent-name-mask i { width:13px; height:22px; }
+  .agent-directive { gap:10px; margin-top:10px; }
+  .agent-directive > span { padding-right:10px; }
+  .agent-directive p { font-size:11px; }
+  .agent-identity .agent-confirm-progress { margin:13px 0 10px; }
+  .agent-identity .agent-confirm-progress li { width:26px; height:26px; font-size:12px; }
+  .agent-identity .action-group { gap:8px; margin-top:10px; }
+  .agent-identity .action-group button { font-size:12px; min-height:46px; letter-spacing:0; }
+  .agent-authorization { gap:8px; }
+  .agent-authorization-line { flex:1; }
+  .battle-handoff.agent-identity .handoff-note { margin-top:10px; padding-top:8px; font-size:10px; }
+}
+@media(max-height:480px) and (orientation:landscape) {
+  .battle-handoff.agent-identity { margin:8px auto; padding:12px 18px; }
+  .agent-clearance { width:30px; height:30px; margin-bottom:6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .agent-identity *, .agent-identity *::before, .agent-identity *::after { animation:none!important; transition:none!important; }
+}

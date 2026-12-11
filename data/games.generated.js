@@ -1063,5 +1063,47 @@ window.GAME_DATA = [
       "guideDescription": "きょうしつじんろうの部屋の作り方や投票のしかたと、一人用「放課後の教室」の遊び方を紹介します。"
     },
     "quickImage": "assets/home/quick/classroom-werewolf.webp?v=e14b59781ae9"
+  },
+  {
+    "slug": "agent",
+    "title": "エージェント",
+    "published": true,
+    "publishedAt": "2026-12-11",
+    "newLast": true,
+    "href": "games/agent/",
+    "guideHref": "guide/agent/",
+    "titleImage": "assets/home/title-agent.webp",
+    "playImage": "assets/home/play-agent.webp",
+    "ogImage": "assets/og/agent.jpg",
+    "description": "しょうこひんを おぼえて、あとから みつけよう。ひとりでも、おなじ たんまつを じゅんばんに つかって 2〜8人でも あそべるよ。",
+    "skills": [
+      "おぼえる",
+      "みつける",
+      "えらぶ"
+    ],
+    "group": "remember",
+    "activities": [
+      "順に現れる証拠品を覚える",
+      "候補から覚えた証拠品を選ぶ"
+    ],
+    "guideSummary": "エージェントになり、覚えた証拠品を候補から探して確保する「AGENT — 記憶と決断」です。",
+    "overview": "「ひみつどうぐ」「みぢかなもの」からテーマを選び、順に現れる証拠品を覚えます。一人用では一度間違えるとミッション終了。確保数と、覚えた時間・選んだ時間が同じブラウザーに残ります。対戦では2〜8人で同じ端末を順番に操作します。",
+    "howToPlay": "練習では3個を覚えます。本番では12個・24個・36個から選び、候補の中から覚えた証拠品をタップします。対戦では1個以上確保すると交代でき、最後の証拠品を取るか、最後の一人まで残ると勝ちです。",
+    "seeingGuide": true,
+    "isVisionTraining": false,
+    "related": [
+      "color-ghosts",
+      "light-window",
+      "robot-factory"
+    ],
+    "sitemap": true,
+    "newDescription": "おぼえた しょうこひんを かくほせよ！",
+    "seo": {
+      "playTitle": "エージェント｜めとあたまのゲームパーク",
+      "playDescription": "順に現れる証拠品を覚えて候補から探す無料の記憶ゲーム。1人用と、同じ端末で遊ぶ2〜8人対戦に対応します。",
+      "guideTitle": "エージェントの遊び方｜証拠品を覚えて選ぶ記憶ゲーム",
+      "guideDescription": "練習と本番で覚える証拠品の数や、一人用の記録、同じ端末で順番に遊ぶ対戦のルールを紹介します。"
+    },
+    "quickImage": "assets/home/quick/agent.webp?v=3a493ae352ba"
   }
 ];

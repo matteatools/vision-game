@@ -19,7 +19,7 @@ const startIds = {
     'yarn-path': 'practice-button', 'color-ghosts': 'practice-button', 'most-candy': 'practice-button',
     'light-window': 'practice-button', 'star-walk': 'practice-button', 'post-office': 'practice-button',
     'world-zoo': 'practiceButton', 'kemono-karate': 'practiceBtn', 'warikiri-code': 'practice-start-button',
-    'anzan-hero': 'titlePractice', 'pan-socks': 'practice-button'
+    'anzan-hero': 'titlePractice', 'pan-socks': 'practice-button', 'agent': 'practice'
 };
 function failureURL(game, base) {
     const html = fs.readFileSync(path.join(root, 'games', game.slug, 'index.html'), 'utf8');
@@ -103,6 +103,10 @@ async function enterPlayableRound(page, game) {
     if (game.slug === 'warikiri-code') await page.locator('#mission-go-button:visible,#mobile-pico-go-button:visible').click();
     if (game.slug === 'alien-search') await page.locator('.stage-list-item').first().click();
     if (game.slug === 'jiwa-fushigi') await page.locator('.practice-actions button').first().click();
+    if (game.slug === 'agent') {
+        await page.locator('#training-start').click();
+        await page.locator('#training-pause').waitFor({ state: 'visible' });
+    }
     if (game.slug === 'kamesennin-cards') {
         await page.locator('[data-action="course"]').first().click();
         await page.locator('[data-action="mode"][data-value="auto"]').click();

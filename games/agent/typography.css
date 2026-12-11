@@ -1,0 +1,47 @@
+/* Angular Japanese display type with condensed instrument-style numerals. */
+:root {
+  --sans: 'Agent JP', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --display: 'Agent JP', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  --mono: 'Agent Codes', 'Agent JP', 'Consolas', monospace;
+}
+body { font-weight:450; }
+h1, h2, h3 { font-family:var(--display); font-weight:800; font-feature-settings:'palt'; }
+.primary, .secondary, .title-settings { font-family:var(--display); font-weight:750; font-feature-settings:'palt'; }
+.title-actions button { font-weight:850; letter-spacing:.14em; }
+.training-briefing h1, .practice-complete h1 { font-weight:850; letter-spacing:.06em; }
+.eyebrow, .report-meta, .stage-top, .agent-file-meta, .handoff-meta,
+.agent-authorization p, .handoff-status { font-weight:600; }
+.command-source strong, .agent-directive > span, .handoff-order > span,
+.completion-transmission > span, .victory-signed span {
+  font-family:var(--mono); font-weight:700; letter-spacing:.16em;
+}
+.command-source { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; }
+.command-source strong { font-size:24px; line-height:1.2; }
+.command-source small { margin:0; }
+.agent-identity .agent-assigned-name, .handoff-name,
+.battle-active-agent h1 > span, #complete-overlay #victory-name,
+#elimination-name, .battle-report .victory-report .winner-name {
+  font-family:var(--display); font-weight:850; letter-spacing:.055em;
+  font-feature-settings:'palt';
+}
+.battle-player strong, .battle-owner, .battle-log-agent, .agent-record-person h3 {
+  font-family:var(--display); font-weight:750; font-feature-settings:'palt';
+}
+.training-score b, .training-sequence b, .battle-progress b,
+.handoff-remaining strong, .result-score strong, .agent-record-count strong,
+.battle-log-captures b, .countdown-number {
+  font-family:var(--mono); font-weight:700; font-variant-numeric:lining-nums tabular-nums;
+  letter-spacing:.02em;
+}
+.capture-mark, .agent-record-stamp, .victory-verdict, .elimination-verdict {
+  font-family:var(--display); font-weight:800; letter-spacing:.08em;
+}
+@media(max-width:760px) {
+  .training-briefing h1, .practice-complete h1 { letter-spacing:.03em; }
+  .title-actions button { letter-spacing:.1em; }
+  .battle-active-agent h1 > span, .battle-player strong, .battle-owner { letter-spacing:.02em; }
+  .command-source strong { font-size:21px; }
+}
+@media(max-width:360px) {
+  body { min-width:0; }
+}

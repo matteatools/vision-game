@@ -1,0 +1,10 @@
+AGENT — 記憶と決断
+
+Fonts
+Noto Sans JP / Agent JP
+Rajdhani Bold / Agent Codes
+Both fonts are distributed under SIL Open Font License 1.1.
+License and copyright notices: fonts/NotoSansJP-OFL.txt and fonts/Rajdhani-OFL.txt
+The subset web fonts are embedded in fonts/agent-fonts.css.
+
+Music and sound effects were synthesized specifically for this game.
