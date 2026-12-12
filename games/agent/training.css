@@ -126,3 +126,17 @@ body[data-screen="training"] { min-width:0; }
     grid-template: minmax(0,1fr) / minmax(0,1fr);
   }
 }
+
+/* Center the digits in the stage independently of the practice instructions. */
+.training-countdown {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+}
+.training-countdown .countdown-number { margin:0; }
+.training-countdown p {
+  position:absolute;
+  inset:auto 16px 8px;
+  margin:0;
+}
