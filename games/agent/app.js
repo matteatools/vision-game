@@ -30,6 +30,7 @@
   const recordBook=new AgentRecords.RecordBook(recordStorage);
   let soloAttempt=null;
   let trainingMode = 'solo', battlePlayerCount = 2, battleFirstPlayer = 0;
+  let rematchNames = null;
   const isBattle = () => training instanceof AgentBattle.MemoryBattle;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const items = () => catalog.themes[settings.theme].items;
@@ -92,6 +93,7 @@
     dialog.querySelector('#record-count').addEventListener('change',e=>renderSoloRecords(theme,e.target.value));
   }
   function renderHome() {
+    rematchNames = null;
     stopTimers(); effects.cancel(); soloAttempt=null; phase = 'home'; trainingPractice = false; screen('title'); sound.setScene('lobby');
     app.innerHTML = `<section class="title-screen" aria-labelledby="title">
       <h1 id="title" class="title-logo" data-language-ignore><img src="art/title-logo-kanji-ruby-v2.webp" alt="AGENT — 記憶と決断（きおくとけつだん）" width="1983" height="793"></h1>
@@ -202,13 +204,17 @@
     app.innerHTML = `<section class="training-briefing mission-setup"><p class="eyebrow">ミッション せってい</p><h1>ミッションの じゅんび</h1>
       <div class="training-mode-switch" role="group" aria-label="あそびかた"><button id="training-solo" class="secondary" aria-pressed="${trainingMode === 'solo'}">ひとりで</button><button id="training-battle" class="secondary" aria-pressed="${trainingMode === 'battle'}">みんなで たいせん</button></div>
       <div class="training-setup"><label for="training-size">おぼえる かず<select id="training-size">${AgentTraining.modes.map(({count})=>`<option value="${count}" ${count === trainingCount ? 'selected' : ''}>${count}こ</option>`).join('')}</select></label><div class="training-sequence"><b id="training-preview-count">${trainingCount}</b><span>おぼえる</span><i aria-hidden="true">→</i><b id="training-preview-choices">${mode.choices}</b><span>から えらぶ</span></div></div>
-      ${trainingMode === 'battle' ? `<div class="battle-setup"><label for="battle-players">あそぶ にんずう<select id="battle-players">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===battlePlayerCount?'selected':''}>${n}にん</option>`).join('')}</select></label><label for="battle-first">はじめの ひと<select id="battle-first">${Array.from({length:battlePlayerCount},(_,i)=>`<option value="${i}" ${i===battleFirstPlayer?'selected':''}>プレイヤー ${i+1}</option>`).join('')}</select></label></div>` : ''}
-      <div class="action-group"><button id="training-start" class="primary">${trainingMode === 'battle' ? 'ネームを うけとる' : 'ミッションを はじめる'}</button></div><p id="loading-status" role="status"></p></section>`;
-    for (const mode of ['solo','battle']) bind(`#training-${mode}`, 'click', () => { trainingMode=mode; renderTrainingIntro(); app.querySelector(`#training-${mode}`).focus({preventScroll:true}); });
+      ${trainingMode === 'battle' ? `<div class="battle-setup"><label for="battle-players">あそぶ にんずう<select id="battle-players">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===battlePlayerCount?'selected':''}>${n}にん</option>`).join('')}</select></label><label for="battle-first">はじめの ひと<select id="battle-first">${Array.from({length:battlePlayerCount},(_,i)=>`<option value="${i}" ${i===battleFirstPlayer?'selected':''}>${rematchNames ? escape(rematchNames[i]) : `プレイヤー ${i+1}`}</option>`).join('')}</select></label>${rematchNames ? '<button id="battle-new-members" class="quiet-button">メンバーを かえる</button>' : ''}</div>` : ''}
+      <div class="action-group"><button id="training-start" class="primary">${trainingMode === 'battle' ? (rematchNames ? 'おなじ メンバーで はじめる' : 'ネームを うけとる') : 'ミッションを はじめる'}</button></div><p id="loading-status" role="status"></p></section>`;
+    for (const mode of ['solo','battle']) bind(`#training-${mode}`, 'click', () => { trainingMode=mode; if(mode==='solo') rematchNames=null; renderTrainingIntro(); app.querySelector(`#training-${mode}`).focus({preventScroll:true}); });
     bind('#battle-players', 'change', event => {
       const count=Number(event.target.value); if (!Number.isInteger(count)||count<2||count>8) return;
+      if(count!==battlePlayerCount) rematchNames=null;
       battlePlayerCount=count; battleFirstPlayer=Math.min(battleFirstPlayer,count-1);
       renderTrainingIntro(); app.querySelector('#battle-players').focus({preventScroll:true});
+    });
+    bind('#battle-new-members', 'click', () => {
+      rematchNames=null; renderTrainingIntro(); app.querySelector('#battle-players').focus({preventScroll:true});
     });
     bind('#battle-first', 'change', event => { const index=Number(event.target.value); if(Number.isInteger(index)&&index>=0&&index<battlePlayerCount) battleFirstPlayer=index; });
     bind('#training-size', 'change', event => {
@@ -231,12 +237,12 @@
     try {
       void sound.unlock(); await preloadTheme(); if (token !== loadingToken) return;
       training = !trainingPractice && trainingMode === 'battle'
-        ? new AgentBattle.MemoryBattle(items().map(item => item.id), {count:trainingCount,players:battlePlayerCount,firstPlayer:battleFirstPlayer})
+        ? new AgentBattle.MemoryBattle(items().map(item => item.id), {count:trainingCount,players:battlePlayerCount,firstPlayer:battleFirstPlayer,agentNames:rematchNames})
         : new AgentTraining.MemoryTraining(items().map(item => item.id), {count:trainingCount,practice:trainingPractice});
       trainingPage = 0;
       soloAttempt=!trainingPractice&&!isBattle()?new AgentRecords.SoloAttempt({count:trainingCount,theme:settings.theme,now:clock.now}):null;
       soloAttempt?.setVisible(!document.hidden);
-      if (isBattle()) renderBattleIdentity();
+      if (isBattle() && training.phase==='identifying') renderBattleIdentity();
       else { startTrainingCountdown(); if (document.hidden) background(); }
     } catch { if(trainingPractice) renderPracticeIntro(); else renderTrainingIntro(); app.querySelector('#loading-status').textContent = 'しょうこひんを よみこめなかった。もういちど ためしてね。'; }
   }
@@ -534,7 +540,11 @@
       <div class="result-actions"><p>つぎは はじめの ひとを かえて、もういちど。</p><div class="action-group"><button id="battle-again" class="primary">はじめの ひとを かえて もういちど</button></div></div>
       <section class="battle-timeline" aria-labelledby="battle-log-title"><h2 id="battle-log-title" class="battle-log-heading">たいせんの ながれ</h2><ol class="battle-log">${training.turnHistory.map(entry=>`<li class="battle-log-entry ${entry.outcome==='wrong'||entry.outcome==='no-capture'?'out':entry.outcome==='last'?'winner':''}"><div><small class="battle-log-turn">${entry.turn}ばんめの てばん / プレイヤー ${entry.player+1}</small><strong class="battle-log-agent" data-language-ignore>${escape(training.players[entry.player].name)}</strong><p>${escape(battleTurnDescription(entry))}</p></div><span class="battle-log-captures"><small>この ばんの かくほ</small><b>${entry.captures}</b>こ</span></li>`).join('')}</ol></section>
       <section class="history"><h2>でてきた ${training.maxScore}この しょうこひん</h2><p>でた じゅんばんと、かくほした ひとの きろく。</p><div class="training-history">${training.sequence.map((id,index)=>`<figure class="training-evidence ${training.secured.has(id)?'taken':''}">${picture(byId(id))}<figcaption>${index+1}<span>${training.secured.has(id)?training.players[training.claimedBy.get(id)].name:'とっていない'}</span></figcaption></figure>`).join('')}</div></section></section>`;
-    bind('#battle-again','click',()=>{battleFirstPlayer=(training.firstPlayer+1)%training.players.length;renderTrainingIntro();});
+    bind('#battle-again','click',()=>{
+      rematchNames=training.players.map(player=>player.name);
+      battleFirstPlayer=(training.firstPlayer+1)%training.players.length;
+      renderTrainingIntro();
+    });
     
     window.scrollTo({top:0,behavior:'instant'});announce(`${winner.name}の かち。${last?'さいごの しょうこひんを かくほ。':'さいごまで のこった。'}`);
     app.querySelector('#victory-result-title').focus({preventScroll:true});

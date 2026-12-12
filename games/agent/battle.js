@@ -3,12 +3,13 @@
   const { MemoryTraining } = typeof module !== 'undefined' && module.exports ? require('./training.js?v=ca125eb97c9c') : root.AgentTraining;
   const { assign } = typeof module !== 'undefined' && module.exports ? require('./agent-names.js?v=be6f67942b50') : root.AgentNames;
   class MemoryBattle extends MemoryTraining {
-    constructor(ids, { count=12, players=2, firstPlayer=0, random=Math.random }={}) {
+    constructor(ids, { count=12, players=2, firstPlayer=0, agentNames=null, random=Math.random }={}) {
       super(ids,{count,random});
       if (!Number.isInteger(players) || players<2 || players>8) throw new Error('Choose two to eight players.');
       if (!Number.isInteger(firstPlayer) || firstPlayer<0 || firstPlayer>=players) throw new Error('Invalid first player.');
-      this.players=assign(players,random).map((name,id)=>({id,name,confirmed:false,active:true,captures:0,reason:null}));
-      this.confirmIndex=0; this.phase='identifying';
+      const reuseNames=Array.isArray(agentNames) && agentNames.length===players && agentNames.every(name=>typeof name==='string' && name.trim()) && new Set(agentNames).size===players;
+      this.players=(reuseNames?agentNames:assign(players,random)).map((name,id)=>({id,name,confirmed:reuseNames,active:true,captures:0,reason:null}));
+      this.confirmIndex=reuseNames?players:0; this.phase=reuseNames?'ready':'identifying';
       this.firstPlayer=firstPlayer; this.turnIndex=firstPlayer; this.turnNumber=1;
       this.turnCaptures=0; this.claimedBy=new Map(); this.rejected=new Set();
       this.turnHistory=[]; this.winner=null; this.winReason=null;
