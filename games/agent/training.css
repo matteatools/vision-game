@@ -119,3 +119,10 @@ body[data-screen="training"] { min-width:0; }
   .training-hint { margin:4px 0; }
   .training-pager { margin-top:8px; }
 }
+
+/* Keep the image inside the fixed-height touch target, not an intrinsic-size grid track. */
+@media (max-width:760px), (max-height:480px) and (orientation:landscape) {
+  .training-items .item {
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+  }
+}
