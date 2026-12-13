@@ -20,7 +20,7 @@ ONLINE_KEYS = {"magic-gems": "puzzle-duel:gems", "post-office": "puzzle-duel:pos
                "pyoko-harvest": "pyoko-harvest:online", "color-ghosts": "",
                "total-ten": "", "classroom-werewolf": "",
                "anzan-hero-online": "anzan-coop-session", "kemono-karate-online": "kemono-karate:pending-room"}
-OPTIONAL = {"online.js", "bgm.js", "title-park-link.js", "text-flow-fixes.js", "gameplay-fixes.js"}
+OPTIONAL = {"online.js", "bgm.js", "title-park-link.js", "text-flow-fixes.js", "gameplay-fixes.js", "game-analytics.js"}
 
 
 def read(path):

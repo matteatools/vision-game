@@ -45,6 +45,8 @@
 - [ ] canonicalとOGP画像が正式URL・実在画像を指す
 - [ ] 画像altは内容を簡潔に表し、装飾画像は空にした
 
+- [ ] [アクセス計測の手順](GAME_ANALYTICS.md)に沿って、初回表示とプレイ開始を確認した
+
 ## 生成と確認
 
 - [ ] `python scripts/build-home-thumbnails.py`で一覧用の軽量画像を生成した（Python・Pillowが必要）
