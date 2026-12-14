@@ -46,7 +46,7 @@
   MODES[10].tip = 'かぞくのぶんも、ひとくみずつ。';
   MODES[19].name = 'またくつしたをすくうひ';
   MODES[29].name = 'またまたくつしたをすくうひ';
-  const HAZARD_TIMING = { firstDelay: 5000, repeatDelay: 10000, incidentCooldown: 5000 };
+  const HAZARD_TIMING = { firstDelay: 5000, repeatDelay: 10000, incidentCooldown: 8000 };
   const INCIDENTS = {
     ghost: { name: 'ゆうれい', duration: 18000, message: 'あの くつした、こんどは どこへ いくのかな。' },
     hole: { name: 'ブラックホール', duration: 20000, message: 'あれ、まんなかに あつまっていく。' },
