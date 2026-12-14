@@ -1,0 +1,10 @@
+{
+  "name": "beaver-waterworks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "node tests/browser.cjs"
+  }
+}

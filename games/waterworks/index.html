@@ -11,13 +11,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#173f35" />
     <title>ビーバーおやかたの すいどうこうじ｜めとあたまのゲームパーク</title>
-    <meta name="description" content="パイプの向きとつながりを考え、すべての家へ水が届く道を作る無料・登録不要のWebパズルです。">
+    <meta name="description" content="パイプを回転・交換して、すべての家へ水を届ける無料・登録不要の修理パズルです。形と向きを見極め、水もれのない配管に挑戦。">
     <link rel="canonical" href="https://matteatools.github.io/vision-game/games/waterworks/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ja_JP">
     <meta property="og:site_name" content="めとあたまのゲームパーク">
     <meta property="og:title" content="ビーバーおやかたの すいどうこうじ｜めとあたまのゲームパーク">
-    <meta property="og:description" content="パイプの向きとつながりを考え、すべての家へ水が届く道を作る無料・登録不要のWebパズルです。">
+    <meta property="og:description" content="パイプを回転・交換して、すべての家へ水を届ける無料・登録不要の修理パズルです。形と向きを見極め、水もれのない配管に挑戦。">
     <meta property="og:url" content="https://matteatools.github.io/vision-game/games/waterworks/">
     <meta property="og:image" content="https://matteatools.github.io/vision-game/assets/og/waterworks.jpg">
     <meta property="og:image:secure_url" content="https://matteatools.github.io/vision-game/assets/og/waterworks.jpg">
@@ -27,12 +27,13 @@
     <meta property="og:image:alt" content="ビーバーおやかたの すいどうこうじのゲーム画面">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="ビーバーおやかたの すいどうこうじ｜めとあたまのゲームパーク">
-    <meta name="twitter:description" content="パイプの向きとつながりを考え、すべての家へ水が届く道を作る無料・登録不要のWebパズルです。">
+    <meta name="twitter:description" content="パイプを回転・交換して、すべての家へ水を届ける無料・登録不要の修理パズルです。形と向きを見極め、水もれのない配管に挑戦。">
     <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/waterworks.jpg">
     <meta name="twitter:image:alt" content="ビーバーおやかたの すいどうこうじのゲーム紹介画像">
-    <script type="module" crossorigin src="./assets/index-D0Rb-uP0.js?v=1be2788129f4" data-game-critical></script>
+    <script type="module" src="./assets/repair.js?v=5.1" data-game-critical></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DxMEXQI4.css?v=ab88ea639bd3" data-game-critical>
     <link rel="stylesheet" href="./text-flow-fixes.css?v=2086d917e52b" data-game-critical>
+    <link rel="stylesheet" href="./assets/waterworks.css?v=5" data-game-critical>
   <script defer src="../../assets/game-analytics.js?v=48e4afcab9df" data-game="waterworks"></script>
   </head>
   <body>
@@ -44,24 +45,5 @@
 <!-- /game-support-panel -->
 
     <div id="root"></div>
-    <script>
-      (() => {
-        const root = document.querySelector("#root");
-        if (!root) return;
-
-        const fixTitleLogo = () => {
-          const logo = root.querySelector(".title-logo-image");
-          if (logo && !logo.src.endsWith("/games/waterworks/title-logo-waterworks-v1.png")) {
-            logo.src = "./title-logo-waterworks-v1.png";
-          }
-        };
-
-        new MutationObserver(fixTitleLogo).observe(root, {
-          childList: true,
-          subtree: true
-        });
-        fixTitleLogo();
-      })();
-    </script>
   </body>
 </html>

@@ -46,6 +46,7 @@
   MODES[10].tip = 'かぞくのぶんも、ひとくみずつ。';
   MODES[19].name = 'またくつしたをすくうひ';
   MODES[29].name = 'またまたくつしたをすくうひ';
+  const HAZARD_TIMING = { firstDelay: 5000, repeatDelay: 10000, incidentCooldown: 5000 };
   const INCIDENTS = {
     ghost: { name: 'ゆうれい', duration: 18000, message: 'あの くつした、こんどは どこへ いくのかな。' },
     hole: { name: 'ブラックホール', duration: 20000, message: 'あれ、まんなかに あつまっていく。' },
@@ -74,9 +75,9 @@
       this.state = this.practice ? 'practice' : 'playing'; this.time = 0; this.obstacleTime = 0;
       this.selected = []; this.pending = null; this.matched = 0; this.attempts = 0;
       this.combo = 0; this.lastMatch = -Infinity; this.dragged = false; this.dragging = null;
-      this.nextCat = 15000; this.nextBaby = 20000;
+      this.nextCat = HAZARD_TIMING.firstDelay; this.nextBaby = HAZARD_TIMING.firstDelay;
       this.catRun = null; this.babyShown = false;
-      this.effect = null; this.nextIncident = 14000;
+      this.effect = null; this.nextIncident = HAZARD_TIMING.firstDelay;
       this.events = []; this.maxZ = 100; this.restored = 0;
       this.rescueActive = !!this.mode.rescue && !this.practice; this.rescueStart = 0; this.rescuePhase = 0;
     }
@@ -125,9 +126,10 @@
       if (this.rescueActive) { const phase = Math.floor((this.time - this.rescueStart) / 1000); if (phase !== this.rescuePhase) { this.rescuePhase = phase; this.emit('rescueSwap'); } }
       this.advanceCat();
       this.advanceEffect();
-      if (this.practice || this.pending || this.dragging !== null || this.selected.length) return;
-      if (this.mode.cat && this.obstacleTime >= this.nextCat) { this.scatter(); this.nextCat = this.obstacleTime + 15000; }
-      if (this.mode.baby && this.obstacleTime >= this.nextBaby) { this.restore(); this.nextBaby = this.obstacleTime + 20000; }
+      // Input must not postpone visitors; each effect protects selected/dragged socks.
+      if (this.practice) return;
+      if (this.mode.cat && this.obstacleTime >= this.nextCat) { this.scatter(); this.nextCat = this.obstacleTime + HAZARD_TIMING.repeatDelay; }
+      if (this.mode.baby && this.obstacleTime >= this.nextBaby) { this.restore(); this.nextBaby = this.obstacleTime + HAZARD_TIMING.repeatDelay; }
       if (this.mode.incident && !this.effect && this.time >= this.nextIncident) this.startIncident();
     }
     resolve() {
@@ -207,7 +209,7 @@
           c.x = flight.x + (flight.tx - flight.x) * eased; c.y = flight.y + (flight.ty - flight.y) * eased;
         }
       }
-      if (this.time >= e.end) { this.effect = null; this.nextIncident = this.time + 14000; this.emit('incidentEnd', { incident: e.type }); }
+      if (this.time >= e.end) { this.effect = null; this.nextIncident = this.time + HAZARD_TIMING.incidentCooldown; this.emit('incidentEnd', { incident: e.type }); }
     }
     scatter() {
       if (!this.active || this.catRun) return;
@@ -232,12 +234,11 @@
     restore(limit = 3) {
       if (!this.active) return;
       const keys = shuffle([...new Set(this.cards.filter(c => c.matched).map(c => c.key))], this.rng).slice(0, limit);
-      if (!keys.length) return;
       this.cards.forEach(c => { if (keys.includes(c.key)) { c.matched = false; c.x = .15 + this.rng() * .7; c.y = .15 + this.rng() * .7; c.z = ++this.maxZ; } });
       this.matched -= keys.length; this.restored += keys.length; this.emit('baby', { count: keys.length });
     }
   }
-  const api = { COLORS, PATTERNS, MODES, INCIDENTS, Game, random, makeCards };
+  const api = { COLORS, PATTERNS, MODES, HAZARD_TIMING, INCIDENTS, Game, random, makeCards };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Socks = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

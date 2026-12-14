@@ -179,8 +179,8 @@
     $('matched-label').textContent = game.matched; $('total-label').textContent = game.cards.length / 2;
     $('time-label').textContent = game.practice ? '—' : fmt(Math.ceil(Math.max(0, game.limit - game.time) / 1000) * 1000);
     $('time-label').classList.toggle('urgent', !game.practice && game.limit - game.time <= 10000);
-    const period = game.mode.baby ? 20000 : game.mode.cat ? 15000 : 14000;
     const next = game.mode.baby ? game.nextBaby : game.mode.cat ? game.nextCat : game.nextIncident;
+    const period = next === Socks.HAZARD_TIMING.firstDelay ? Socks.HAZARD_TIMING.firstDelay : game.mode.baby || game.mode.cat ? Socks.HAZARD_TIMING.repeatDelay : Socks.HAZARD_TIMING.incidentCooldown;
     const fraction = game.effect ? (game.effect.end - game.time) / (game.effect.end-game.effect.start) : 1 - (next - game.time) / period;
     $('incident-progress').style.transform = 'scaleX(' + Math.min(1,Math.max(0,fraction)) + ')';
     $('incident-status').textContent = game.effect ? 'あと ' + Math.ceil((game.effect.end-game.time)/1000) + 'びょう' : '';
@@ -202,7 +202,7 @@
       if (e.type === 'match') { say(e.combo > 1 ? `${e.combo}くみ れんぞく。こつこつ、いいちょうし。` : 'ひとくみ、そろった。いいちょうし。', 2200); expression('happy'); }
       if (e.type === 'cat' || e.type === 'baby') {
         const el = $('visitor-' + e.type); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); if (e.type === 'baby') visitors.baby = game.time + 2700;
-        say(e.type === 'cat' ? 'あっ、ねこが かけぬける！' : game.practice ? defaultMessage() : `あかちゃんが ${e.count}くみ もどしたよ。もういちど、こつこつ。`, 4000); expression('thinking'); game.cards.forEach(clamp);
+        say(e.type === 'cat' ? 'あっ、ねこが かけぬける！' : game.practice ? defaultMessage() : e.count ? `あかちゃんが ${e.count}くみ もどしたよ。もういちど、こつこつ。` : 'あかちゃんが あそびに きたよ。', 4000); expression('thinking'); game.cards.forEach(clamp);
       }
       if (e.type === 'incident' || e.type === 'incidentEnd') {
         const on = e.type === 'incident', type = e.incident;
