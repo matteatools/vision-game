@@ -46,7 +46,7 @@
   MODES[10].tip = 'かぞくのぶんも、ひとくみずつ。';
   MODES[19].name = 'またくつしたをすくうひ';
   MODES[29].name = 'またまたくつしたをすくうひ';
-  const HAZARD_TIMING = { firstDelay: 5000, repeatDelay: 10000, incidentCooldown: 8000 };
+  const HAZARD_TIMING = { firstDelay: 5000, repeatDelay: 10000, babyRepeatDelay: 15000, incidentCooldown: 8000 };
   const INCIDENTS = {
     ghost: { name: 'ゆうれい', duration: 18000, message: 'あの くつした、こんどは どこへ いくのかな。' },
     hole: { name: 'ブラックホール', duration: 20000, message: 'あれ、まんなかに あつまっていく。' },
@@ -129,7 +129,7 @@
       // Input must not postpone visitors; each effect protects selected/dragged socks.
       if (this.practice) return;
       if (this.mode.cat && this.obstacleTime >= this.nextCat) { this.scatter(); this.nextCat = this.obstacleTime + HAZARD_TIMING.repeatDelay; }
-      if (this.mode.baby && this.obstacleTime >= this.nextBaby) { this.restore(); this.nextBaby = this.obstacleTime + HAZARD_TIMING.repeatDelay; }
+      if (this.mode.baby && this.obstacleTime >= this.nextBaby) { this.restore(); this.nextBaby = this.obstacleTime + HAZARD_TIMING.babyRepeatDelay; }
       if (this.mode.incident && !this.effect && this.time >= this.nextIncident) this.startIncident();
     }
     resolve() {
