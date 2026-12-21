@@ -1398,6 +1398,12 @@
             let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
             let audioContext = null;
             let soundOn = true;
+            const CHALLENGE_BGM_URL = "assets/hoshi-no-aida-30s-v1.mp3";
+            const CHALLENGE_BGM_GAIN = 0.30;
+            let challengeBgmBuffer = null;
+            let challengeBgmLoad = null;
+            let challengeBgm = null;
+            let challengeBgmStarted = false;
             const savedBest = GameStorage.local.getItem("starry-catch-shine-best-v2");
             const oldBest = GameStorage.local.readNumber("starry-catch-high-score");
             const migratedNormal = savedBest === null
@@ -1464,8 +1470,83 @@
                     if (AudioClass) audioContext = new AudioClass();
                 }
                 if (audioContext && audioContext.state === "suspended") {
-                    audioContext.resume();
+                    audioContext.resume().catch(() => {});
                 }
+            }
+
+            function prepareChallengeBgm() {
+                if (!audioContext || challengeBgmBuffer || challengeBgmLoad) return;
+                challengeBgmLoad = fetch(CHALLENGE_BGM_URL)
+                    .then(response => {
+                        if (!response.ok) throw new Error("BGM unavailable");
+                        return response.arrayBuffer();
+                    })
+                    .then(bytes => audioContext.decodeAudioData(bytes))
+                    .then(buffer => { challengeBgmBuffer = buffer; })
+                    .catch(() => { /* The game and existing sound effects still work. */ })
+                    .finally(() => { challengeBgmLoad = null; });
+            }
+
+            function stopChallengeBgm() {
+                if (!challengeBgm) return;
+                const { source, gain } = challengeBgm;
+                challengeBgm = null;
+                const at = audioContext.currentTime;
+                gain.gain.cancelScheduledValues(at);
+                gain.gain.setTargetAtTime(0, at, 0.009);
+                try { source.stop(at + 0.034); } catch (_) {}
+            }
+
+            function syncChallengeBgm() {
+                if (!soundOn || game.state !== "playing" || !challengeBgmBuffer
+                    || audioContext?.state !== "running" || GameLifecycle.suspended
+                    || document.hidden) return;
+                const pos = game.elapsed / 1000;
+                if (pos >= Math.min(GAME_DURATION / 1000, challengeBgmBuffer.duration) - 0.04) return;
+                const now = audioContext.currentTime;
+                if (!challengeBgm) {
+                    if (challengeBgmStarted) return;
+                    const source = audioContext.createBufferSource();
+                    const gain = audioContext.createGain();
+                    source.buffer = challengeBgmBuffer;
+                    source.loop = false;
+                    source.connect(gain);
+                    gain.connect(audioContext.destination);
+                    gain.gain.setValueAtTime(0, now);
+                    gain.gain.linearRampToValueAtTime(CHALLENGE_BGM_GAIN, now + 0.035);
+                    const track = { source, gain, offset: pos, sampledAt: now, gameAt: pos, rate: 1 };
+                    source.onended = () => {
+                        if (challengeBgm === track) challengeBgm = null;
+                        source.disconnect();
+                        gain.disconnect();
+                    };
+                    source.start(now, pos);
+                    challengeBgm = track;
+                    challengeBgmStarted = true;
+                    return;
+                }
+
+                // Follow the existing game clock without changing points, motion, or round rules.
+                // Smooth over a short window so normal frame jitter doesn't modulate the tune.
+                const track = challengeBgm;
+                const dt = now - track.sampledAt;
+                if (dt < 0.20) return;
+                const progress = pos - track.gameAt;
+                const predicted = track.offset + dt * track.rate;
+                // After a long stall, re-anchor with a short fade instead of chasing several beats.
+                if (Math.abs(pos - predicted) > 0.75) {
+                    stopChallengeBgm();
+                    challengeBgmStarted = false;
+                    syncChallengeBgm();
+                    return;
+                }
+                const rate = Math.max(0.33, Math.min(1.12, progress / dt + (pos - predicted) * 0.85));
+                const nextRate = Math.abs(rate - 1) < 0.025 ? 1 : rate;
+                track.source.playbackRate.setValueAtTime(nextRate, now);
+                track.offset = predicted;
+                track.sampledAt = now;
+                track.gameAt = pos;
+                track.rate = nextRate;
             }
 
             function tone(frequency, duration = 0.1, volume = 0.05, delay = 0) {
@@ -1534,6 +1615,8 @@
             }
 
             function resetSession() {
+                stopChallengeBgm();
+                challengeBgmStarted = false;
                 game.elapsed = 0;
                 game.caught = 0;
                 game.shine = 0;
@@ -1623,6 +1706,7 @@
             function startChallenge(type = "kirakira") {
                 ensureAudio();
                 resetSession();
+                prepareChallengeBgm();
                 game.mode = "challenge";
                 game.starType = STAR_TYPES[type] ? type : "kirakira";
                 game.state = "countdown";
@@ -1647,9 +1731,11 @@
                 tone(760, 0.11, 0.055);
                 tone(980, 0.18, 0.05, 0.11);
                 lastFrame = now;
+                syncChallengeBgm();
             }
 
             function returnToTitle() {
+                stopChallengeBgm();
                 game.state = "title";
                 game.input.active = false;
                 hideCoach();
@@ -1873,6 +1959,7 @@
 
                 addTrailPoint(delta);
                 if (game.elapsed >= GAME_DURATION) finishChallenge();
+                else syncChallengeBgm();
             }
 
             function addTrailPoint(delta = 16) {
@@ -1895,6 +1982,7 @@
             }
 
             function finishChallenge() {
+                stopChallengeBgm();
                 game.state = "result";
                 game.input.active = false;
                 const finalScore = Math.max(0, Math.min(100, Math.round(game.shine)));
@@ -2219,7 +2307,21 @@
                 soundOn = !soundOn;
                 elements.sound.textContent = soundOn ? "🔊" : "🔇";
                 elements.sound.setAttribute("aria-pressed", String(soundOn));
-                if (soundOn) tone(720, 0.12, 0.05);
+                if (soundOn) {
+                    tone(720, 0.12, 0.05);
+                    if (game.state === "countdown" || game.state === "playing") {
+                        prepareChallengeBgm();
+                        syncChallengeBgm();
+                    }
+                } else {
+                    stopChallengeBgm();
+                    challengeBgmStarted = false;
+                }
+            });
+
+            window.addEventListener("game-suspended", () => {
+                stopChallengeBgm();
+                challengeBgmStarted = false;
             });
 
             window.addEventListener("resize", resizeCanvas);

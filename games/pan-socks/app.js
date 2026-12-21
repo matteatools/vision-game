@@ -180,7 +180,7 @@
     $('time-label').textContent = game.practice ? '—' : fmt(Math.ceil(Math.max(0, game.limit - game.time) / 1000) * 1000);
     $('time-label').classList.toggle('urgent', !game.practice && game.limit - game.time <= 10000);
     const next = game.mode.baby ? game.nextBaby : game.mode.cat ? game.nextCat : game.nextIncident;
-    const period = next === Socks.HAZARD_TIMING.firstDelay ? Socks.HAZARD_TIMING.firstDelay : game.mode.baby || game.mode.cat ? Socks.HAZARD_TIMING.repeatDelay : Socks.HAZARD_TIMING.incidentCooldown;
+    const period = next === Socks.HAZARD_TIMING.firstDelay ? Socks.HAZARD_TIMING.firstDelay : game.mode.baby ? Socks.HAZARD_TIMING.babyRepeatDelay : game.mode.cat ? Socks.HAZARD_TIMING.repeatDelay : Socks.HAZARD_TIMING.incidentCooldown;
     const fraction = game.effect ? (game.effect.end - game.time) / (game.effect.end-game.effect.start) : 1 - (next - game.time) / period;
     $('incident-progress').style.transform = 'scaleX(' + Math.min(1,Math.max(0,fraction)) + ')';
     $('incident-status').textContent = game.effect ? 'あと ' + Math.ceil((game.effect.end-game.time)/1000) + 'びょう' : '';
