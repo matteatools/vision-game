@@ -171,18 +171,26 @@
                 .replace(/[\s\p{P}\p{S}]/gu, "");
         }
 
-        function isRecentlyPublished(game) {
-            if (game.showAsNew === false) return false;
-            if (!game.publishedAt) return false;
-            const publishedAt = new Date(`${game.publishedAt}T00:00:00+09:00`).getTime();
+        function isRecent(date) {
+            const dateAtMidnight = Date.parse(date + "T00:00:00+09:00");
             const eightWeeks = 56 * 24 * 60 * 60 * 1000;
-            return Number.isFinite(publishedAt) && Date.now() >= publishedAt && Date.now() < publishedAt + eightWeeks;
+            return Date.now() >= dateAtMidnight && Date.now() < dateAtMidnight + eightWeeks;
+        }
+
+        function isRecentlyPublished(game) {
+            return game.showAsNew !== false && isRecent(game.publishedAt);
+        }
+
+        function recentReleaseDate(game) {
+            if (isRecent(game.updatedAt)) return game.updatedAt;
+            return isRecentlyPublished(game) ? game.publishedAt : "";
         }
 
         function gameCardMarkup(game, index) {
             const group = gameGroups.find((item) => item.id === game.group);
             const notes = [game.deviceNote, game.featureNote].filter(Boolean);
-            const badges = (isRecentlyPublished(game) ? '<span class="new-badge">NEW</span>' : "")
+            const badges = (isRecent(game.updatedAt) ? '<span class="renewal-badge">リニューアル</span>'
+                : isRecentlyPublished(game) ? '<span class="new-badge">NEW</span>' : "")
                 + (game.onlineOrder ? `<span class="online-badge" data-online-label="${escapeHtml(game.onlineLabel ?? "")}">オンライン${game.onlineLabel ? `・${escapeHtml(game.onlineLabel)}` : ""}</span>` : "");
             return `
                 <article class="game-card" data-slug="${escapeHtml(game.slug)}" data-game-group="${game.group}">
@@ -209,7 +217,9 @@
                 data-open-game="${escapeHtml(game.slug)}" aria-label="${escapeHtml(game.title)}の せつめいを みる">
                 <span class="quick-visual"><img src="${escapeHtml(game.quickImage ?? game.titleImage)}"
                     data-fallback-src="${escapeHtml(game.titleImage)}" alt="" width="320" height="200"
-                    loading="${index < 8 ? "eager" : "lazy"}" decoding="async"></span>
+                    loading="${index < 8 ? "eager" : "lazy"}" decoding="async">
+                    ${isRecent(game.updatedAt) ? '<span class="renewal-badge quick-renewal">リニューアル</span>' : ""}
+                </span>
                 <span class="quick-title">${escapeHtml(game.title)}</span>
             </a></li>`;
         }
@@ -228,7 +238,7 @@
             });
             viewButtons.forEach((button) => {
                 const view = button.dataset.catalogView;
-                const count = games.filter((game) => view === "new" ? isRecentlyPublished(game) : view === "online" ? game.onlineOrder : true).length;
+                const count = games.filter((game) => view === "new" ? recentReleaseDate(game) : view === "online" ? game.onlineOrder : true).length;
                 button.querySelector(".view-count").textContent = count;
             });
             searchIndex.clear();
@@ -259,13 +269,14 @@
             if (currentView === "new") {
                 ordered.sort((a, b) => {
                     const highlightOrder = Number(Boolean(a.newLast)) - Number(Boolean(b.newLast));
-                    return highlightOrder || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
+                    return highlightOrder || recentReleaseDate(b).localeCompare(recentReleaseDate(a))
+                        || Number(isRecentlyPublished(b)) - Number(isRecentlyPublished(a));
                 });
             }
             if (currentView === "online") ordered.sort((a, b) => (a.onlineOrder ?? Infinity) - (b.onlineOrder ?? Infinity));
             let count = 0;
             ordered.forEach((game) => {
-                const visible = active && (currentView !== "new" || isRecentlyPublished(game))
+                const visible = active && (currentView !== "new" || recentReleaseDate(game))
                     && (currentView !== "online" || Boolean(game.onlineOrder))
                     && (currentGroup === "all" || game.group === currentGroup)
                     && (currentFilter === "all" || game.skills.includes(currentFilter))
@@ -365,7 +376,8 @@
             }
             dialogDescription.textContent = game.description;
             dialogNotes.replaceChildren();
-            [game.deviceNote, game.featureNote].filter(Boolean).forEach((note) => {
+            const renewalNote = isRecent(game.updatedAt) ? "リニューアル" : "";
+            [renewalNote, game.deviceNote, game.featureNote].filter(Boolean).forEach((note) => {
                 const item = document.createElement("span");
                 item.textContent = note;
                 dialogNotes.append(item);

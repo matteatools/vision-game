@@ -1,6 +1,7 @@
 (function(root){
 const D=typeof module!=='undefined'?require('./data.js'):root.GameData;
 const N=typeof module!=='undefined'?require('./navigation.js'):root.GameNavigation;
+const now = () => root.GameLifecycle?.clock.dateNow() ?? Date.now();
 const sum=a=>a.reduce((n,c)=>n+c.value,0);
 function changeBreakdown(amount){const out=[];for(const value of D.denominations){const count=Math.floor(amount/value);if(count){out.push({value,count});amount-=value*count;}}return out;}
 const changeCount=amount=>changeBreakdown(amount).reduce((n,c)=>n+c.count,0);
@@ -9,11 +10,11 @@ class Game {
  constructor(stage,practice=false,mode='cash'){this.mode=mode==='card'?'card':'cash';this.stage=stage;this.practice=practice;this.bag={};this.wallet=[];this.tray=[];this.visible=[];this.cart={};this.location='home';this.nextId=0;this.extra=0;this.started=null;this.finished=null;this.failedAt=null;this.stats={moves:0,shuffles:0,changes:0,changeCoins:0,exact:0,returns:0};this.addMoney(Math.ceil(this.total(stage.order)/1000)*1000+500);for(const v of [100,50,10,10,5,1,1,1])this.addMoney(v);}
  total(items){return Object.entries(items).reduce((n,[id,q])=>n+D.products[id].price*q,0);}
  addMoney(amount){this.drawn=null;for(const value of D.denominations){while(amount>=value){this.wallet.push({id:++this.nextId,value});amount-=value;}}}
- start(){if(this.started===null)this.started=Date.now();}
- elapsed(){const now=this.finished??this.failedAt??Date.now(),t=this.travel;return this.started===null?0:((t?t.start:now)-this.started)/1000+this.extra+(t?t.cost*Math.min(1,(now-t.start)/t.duration):0);}
+ start(){if(this.started===null)this.started=now();}
+ elapsed(){const end=this.finished??this.failedAt??now(),t=this.travel;return this.started===null?0:((t?t.start:end)-this.started)/1000+this.extra+(t?t.cost*Math.min(1,(end-t.start)/t.duration):0);}
  distance(id){return N.distance(this.location,id);}
- beginTravel(id){if(this.travel)return false;const cost=this.distance(id);this.travel={id,from:this.location,start:Date.now(),cost,duration:Math.max(650,Math.min(6000,cost*430))};return true;}
- endTravel(){if(!this.travel)return false;const t=this.travel;this.started+=Date.now()-t.start;this.travel=null;this.move(t.id);return true;}
+ beginTravel(id){if(this.travel)return false;const cost=this.distance(id);this.travel={id,from:this.location,start:now(),cost,duration:Math.max(650,Math.min(6000,cost*430))};return true;}
+ endTravel(){if(!this.travel)return false;const t=this.travel;this.started+=now()-t.start;this.travel=null;this.move(t.id);return true;}
  move(id){this.cancel();const t=this.distance(id);this.extra+=t;this.stats.moves+=Number(t>0);this.location=id;this.cart={};return t;}
  openWallet(){this.cancel();if(!this.drawn)this.sample();else this.visible=this.drawn.filter(id=>this.wallet.some(c=>c.id===id));}
  sample(){const coins=this.wallet.filter(c=>c.value<1000);for(let i=coins.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[coins[i],coins[j]]=[coins[j],coins[i]];}this.visible=coins.map(c=>c.id);this.drawn=[...this.visible];}
@@ -27,7 +28,8 @@ class Game {
  refund(id,qty){if(!Number.isInteger(qty)||qty<1||qty>(this.bag[id]||0)||D.products[id].shop!==this.location)return false;this.bag[id]-=qty;if(!this.bag[id])delete this.bag[id];this.addMoney(D.products[id].price*qty);this.extra+=D.penalties.refund;this.stats.returns++;return true;}
  shrine(){if(this.location!=='shrine')return null;const returned={};for(const [id,q]of Object.entries(this.bag)){const extra=q-(this.stage.order[id]||0);if(extra>0){returned[id]=extra;this.bag[id]-=extra;if(!this.bag[id])delete this.bag[id];}}const refund=this.total(returned);this.addMoney(refund);this.extra+=D.penalties.shrine;if(refund)this.stats.returns++;return {returned,refund};}
  differences(){return [...new Set([...Object.keys(this.stage.order),...Object.keys(this.bag)])].filter(id=>(this.stage.order[id]||0)!==(this.bag[id]||0)).map(id=>({id,want:this.stage.order[id]||0,have:this.bag[id]||0}));}
- finish(){if(this.failedAt!==null)return false;if(this.finished!==null)return true;if(this.location!=='home'||this.differences().length)return false;this.finished=Date.now();return true;}
+ fail(){this.failedAt??=now();}
+ finish(){if(this.failedAt!==null)return false;if(this.finished!==null)return true;if(this.location!=='home'||this.differences().length)return false;this.finished=now();return true;}
 }
 class Week {
  constructor(mode='cash',stages=null){this.mode=mode==='card'?'card':'cash';this.results=[];this.stages=JSON.parse(JSON.stringify(stages||D.makeCourse()));this.game=new Game(this.stages[0],false,this.mode);}
@@ -51,7 +53,7 @@ class Rush extends Game {
  completePurchase(result){
   if(!result.ok||!this.current||this.bag[this.current.id]!==1)return false;
   this.lastPurchase={...result,item:this.current};this.index++;
-  if(this.index===rushItems.length)this.finished=Date.now();else this.prepare();
+  if(this.index===rushItems.length)this.finished=now();else this.prepare();
   return true;
  }
 }

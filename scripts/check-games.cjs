@@ -98,7 +98,8 @@ async function gameplayText(page) {
 async function enterPlayableRound(page, game) {
     if (game.slug === 'magic-gems') await page.getByRole('button', { name: 'やってみる', exact: true }).click();
     if (game.slug === 'total-ten') await page.locator('#help-modal button[onclick="startPractice()"]:visible').click();
-    if (['post-office', 'waterworks'].includes(game.slug)) await page.getByRole('button', { name: /^れんしゅう\s*スタート$/ }).click();
+    if (game.slug === 'post-office') await page.getByRole('button', { name: /^れんしゅう\s*スタート$/ }).click();
+    if (game.slug === 'waterworks') await page.locator('.game-screen [data-cell]').first().waitFor({ state: 'visible' });
     if (game.slug === 'tsurusennin-shodo') await page.getByRole('button', { name: /やってみよう/ }).click();
     if (game.slug === 'warikiri-code') await page.locator('#mission-go-button:visible,#mobile-pico-go-button:visible').click();
     if (game.slug === 'alien-search') await page.locator('.stage-list-item').first().click();
@@ -107,6 +108,7 @@ async function enterPlayableRound(page, game) {
         await page.locator('#training-start').click();
         await page.locator('#training-pause').waitFor({ state: 'visible' });
     }
+    if (game.slug === 'otsukai-quest') await page.locator('[data-action="depart"]').click();
     if (game.slug === 'kamesennin-cards') {
         await page.locator('[data-action="course"]').first().click();
         await page.locator('[data-action="mode"][data-value="auto"]').click();

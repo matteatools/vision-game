@@ -368,27 +368,28 @@
     "slug": "waterworks",
     "title": "ビーバーおやかたの すいどうこうじ",
     "published": true,
+    "updatedAt": "2026-12-20",
     "href": "games/waterworks/",
     "guideHref": "guide/waterworks/",
     "titleImage": "assets/home/title-waterworks.webp",
-    "playImage": "assets/home/play-waterworks.webp",
-    "ogImage": "assets/og/waterworks.jpg",
-    "description": "パイプの むきと つながりを かんがえて、すべての いえに みずが とどく すいどうを つくろう。",
+    "playImage": "assets/home/play-waterworks-renewal.webp",
+    "ogImage": "assets/og/waterworks-renewal.jpg",
+    "description": "パイプを まわしたり、いれかえたり。しずくと はっぱの しるしを みて、すべての いえに みずを とどけよう。",
     "skills": ["くらべる", "つなぐ", "かんがえる"],
     "group": "think",
-    "activities": ["パイプの向きと接続を見比べる", "すべての家へ届く道をつなぐ"],
-    "guideSummary": "パイプの向きを考え、すべての家へ水が届く道を作るパズルです。",
-    "overview": "さまざまな形のパイプを回し、取水口からすべての家へ水が届くようにつなぎます。パイプの入口と出口、全体の道筋を見比べて考えます。",
-    "howToPlay": "パイプを選んで向きを変え、切れ目のない水道を作ります。条件に合う道が完成したら、水が流れるかを確認します。",
+    "activities": ["パイプを回転・交換して、すべての家とパイプへ水を通す", "しずくと葉の印を見比べ、水源と家をつなぐ"],
+    "guideSummary": "パイプの回転と交換で、すべての家とパイプに水を届けるパズルです。",
+    "overview": "改修版は練習5問、本編25問。後半の問題では青いしずくと緑の葉の印を手がかりに、2系統の水を混ぜずに、それぞれの家へ届けます。「まち」と「こうじょう」では、印の付いたパイプを交換する操作も加わります。",
+    "howToPlay": "パイプをタップして90度回転させます。交換できる問題では「こうかん」を選び、紫の印があるパイプを2本選びます。「みずを ながす」で確かめ、すべての家とパイプに水が届けばクリアです。",
     "seeingGuide": true,
     "isVisionTraining": false,
     "related": ["light-window", "total-ten", "yarn-path"],
     "sitemap": true,
     "seo": {
       "playTitle": "ビーバーおやかたの すいどうこうじ｜めとあたまのゲームパーク",
-      "playDescription": "パイプの向きとつながりを考え、すべての家へ水が届く道を作る無料・登録不要のWebパズルです。",
+      "playDescription": "パイプを回したり交換したりして、すべての家とパイプへ水を届ける無料Webパズルです。練習5問と本編25問が遊べます。",
       "guideTitle": "すいどうこうじ｜パイプの向きを考えて道をつなぐ無料パズル",
-      "guideDescription": "パイプの入口と出口を見比べて向きを変え、すべての家へ水が届く道をつなぐパズルの遊び方を紹介します。"
+      "guideDescription": "パイプの回転・交換、2系統の水と家のつなぎ方、通水で完成を確認する手順を紹介します。"
     }
   },
   {
@@ -778,6 +779,35 @@
       "playDescription": "順に現れる証拠品を覚えて候補から探す無料の記憶ゲーム。1人用と、同じ端末で遊ぶ2〜8人対戦に対応します。",
       "guideTitle": "エージェントの遊び方｜証拠品を覚えて選ぶ記憶ゲーム",
       "guideDescription": "練習と本番で覚える証拠品の数や、一人用の記録、同じ端末で順番に遊ぶ対戦のルールを紹介します。"
+    }
+  },
+  {
+    "slug": "otsukai-quest",
+    "title": "おつかいクエスト",
+    "published": true,
+    "publishedAt": "2026-12-20",
+    "href": "games/otsukai-quest/",
+    "guideHref": "guide/otsukai-quest/",
+    "titleImage": "assets/home/title-otsukai-quest.webp",
+    "playImage": "assets/home/play-otsukai-quest.webp",
+    "ogImage": "assets/og/otsukai-quest.jpg",
+    "description": "ポーくんと しょうてんがいへ。たのまれた しょくざいを えらんで、おかねを はらい、おうちへ とどけよう。",
+    "skills": ["かぞえる", "かんがえる", "おぼえる"],
+    "group": "math",
+    "activities": ["頼まれた食材とその数を覚え、商店街で探す", "代金に合わせて硬貨や紙幣を選び、支払う"],
+    "guideSummary": "こぶたのポーくんと商店街を回り、食材の数をそろえて代金を支払う買い物ゲームです。",
+    "overview": "本番では月曜から水曜までの3日間、料理に必要な食材を買いに行きます。カード払いと現金払いが選べます。現金払いでは、おつりの枚数がタイムに加わるので、ちょうどの金額を作る工夫も楽しめます。",
+    "howToPlay": "出発前に買い物の内容を確認します。お店で必要な数を選び、会計して家に帰ると答え合わせです。練習では操作のヒントが表示されます。「ひたすらおかいもの」では、次々に出る10品を現金で買い、タイムの記録に挑戦します。",
+    "seeingGuide": true,
+    "isVisionTraining": false,
+    "related": ["kamesennin-cards", "total-ten", "anzan-hero"],
+    "sitemap": true,
+    "newDescription": "たのまれた しょくざいを そろえて、おかいけい！",
+    "seo": {
+      "playTitle": "おつかいクエスト｜めとあたまのゲームパーク",
+      "playDescription": "ポーくんと商店街で頼まれた食材をそろえ、現金やカードを使って代金を支払う無料の買い物ゲームです。",
+      "guideTitle": "おつかいクエストの遊び方｜食材とお金の買い物ゲーム",
+      "guideDescription": "食材をそろえる3日間のおつかい、現金とカードの支払い方、10品を買うタイムアタックを紹介します。"
     }
   }
 ]

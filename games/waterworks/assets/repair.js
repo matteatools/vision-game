@@ -1,6 +1,6 @@
-import {analyze,degree,Network,hintFor} from './network-core.js?v=7';
-import {COURSES,LEVELS,PRACTICE} from './network-levels.js?v=7';
-import {cellArt} from './network-art.js?v=6';
+import {analyze,degree,Network,hintFor} from './network-core.js?v=24c583b600fc';
+import {COURSES,LEVELS,PRACTICE} from './network-levels.js?v=5000ac37c19a';
+import {cellArt} from './network-art.js?v=29e842bcc837';
 
 const root=document.getElementById('root'), storage=window.GameStorage.local;
 const STORAGE_KEY='beaver-waterworks-progress-v7', clock=window.GameLifecycle.clock;

@@ -1,5 +1,5 @@
-import {makeLevel,rotate} from './network-core.js?v=7';
-import {DATA} from './network-data.js?v=7';
+import {makeLevel,rotate} from './network-core.js?v=24c583b600fc';
+import {DATA} from './network-data.js?v=0e39c31056d2';
 export const COURSES=[
   {id:'forest',name:'もり',icon:'🌲',color:'#4f8052',theme:'はなれた みちを ひとつに'},
   {id:'mountain',name:'やま',icon:'⛰️',color:'#637f91',theme:'わっかと つながりを よもう'},

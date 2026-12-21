@@ -2,6 +2,12 @@ const D=GameData, {Game,Week,Rush,sum,changeBreakdown,changeCount,recordKey}=Gam
 let game=null,screen='title',previous='map',notice='',returnMode=false,sound=false,audioCtx;
 let receipt=null,renderedScreen=null,shrineReceipt=null,returnFrom='map';
 const N=GameNavigation;
+const lifecycle = window.GameLifecycle;
+const clock = lifecycle?.clock ?? window;
+lifecycle?.configure({
+ isActive: () => ['map', 'shop', 'checkout', 'receipt', 'bag', 'shrine', 'return-confirm'].includes(screen),
+ cancelInput: stopSounds
+});
 let week=null,paymentMode='cash';
 try{sound=localStorage.getItem('otsukai-quest-sound')==='on';}catch{}
 let albumFrom='title',collection={};
@@ -44,7 +50,7 @@ function stopSounds(){for(const voice of soundVoices){try{voice.osc.stop();voice
 function beep(kind='click'){
  if(!sound)return;
  try{
-  audioCtx??=new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx??=new(lifecycle?.AudioContext || window.AudioContext || window.webkitAudioContext)();
   const resumed=audioCtx.resume();if(resumed?.catch)resumed.catch(()=>{});
   stopSounds();
   const start=audioCtx.currentTime+.01;
@@ -199,7 +205,7 @@ function checkHome(){
   screen='result';beep('success');GameRewards.award(game,collection);
   if(game.reward){try{localStorage.setItem(GameRewards.key,JSON.stringify(collection));}catch{notice='スタンプを ほぞんできなかったよ。';}}
   if(week){week.completeDay();if(week.complete){const key=week.key,t=week.total();if(best(key)===null||t<best(key)){records[key]=t;try{localStorage.setItem('otsukai-sanpo-week-best-v1',JSON.stringify(records));notice='3にちかんの じこベスト！';}catch{notice='クリア！ きろくを ほぞんできなかったよ。';}}}}
- }else {game.failedAt??=Date.now();beep('failure');screen='failure';notice='もういちど、はじめから ちょうせんしよう。';}
+ }else {game.fail();beep('failure');screen='failure';notice='もういちど、はじめから ちょうせんしよう。';}
 }
 function start(practice,stages=null){week=practice?null:new Week(paymentMode,stages);if(week)week.previousBest=best(week.key);game=week?week.game:new Game(D.practiceStage,true,paymentMode);screen='home';notice='';receipt=null;returnMode=false;render();}
 function completePurchase(r,items){if(game.rush){if(game.completePurchase(r)){beep(game.finished!==null?(r.change===0?'exact-success':'success'):(r.change===0?'exact':'purchase'));notice=game.lastPurchase.item.name+'を かったよ！';if(game.finished!==null){screen='rush-result';saveRushRecord();}else screen='checkout';}return;}if(r.ok){receipt={...r,items};screen='receipt';notice=r.card?'カードで ピッ！ ありがとう！':r.change?`ありがとう！ おつりは ${yen(r.change)}。${r.changePieces}まいで ＋${r.changeSeconds}びょう`:'ぴったり！ ＋0びょうで おかいけい！';beep(!r.card&&r.change===0?'exact':'purchase');}}
@@ -246,7 +252,7 @@ app.addEventListener('click',e=>{
  }
  render();
 });
-setInterval(()=>{const t=document.getElementById('timer');if(t&&game)t.textContent=time(game.elapsed());const wt=document.getElementById('week-timer');if(wt&&week)wt.textContent=time(week.total()+(week.results.length>game.stage.day?0:game.elapsed()));const target=document.getElementById('target');if(target&&game)target.textContent=game.elapsed()>game.stage.target?'じかんを すぎても だいじょうぶ':`ごほうびまで ${time(Math.max(0,game.stage.target-game.elapsed()))}`;},100);
+clock.setInterval(()=>{const t=document.getElementById('timer');if(t&&game)t.textContent=time(game.elapsed());const wt=document.getElementById('week-timer');if(wt&&week)wt.textContent=time(week.total()+(week.results.length>game.stage.day?0:game.elapsed()));const target=document.getElementById('target');if(target&&game)target.textContent=game.elapsed()>game.stage.target?'じかんを すぎても だいじょうぶ':`ごほうびまで ${time(Math.max(0,game.stage.target-game.elapsed()))}`;},100);
 render();
 
 
@@ -258,7 +264,7 @@ function rushItem(){const p=game.current;return `<section class="rush-item" aria
 function saveRushRecord(){const key=game.key,t=game.elapsed();if(best(key)===null||t<best(key)){records[key]=t;try{localStorage.setItem('otsukai-sanpo-week-best-v1',JSON.stringify(records));notice='10ぴんの じこベスト！';}catch{notice='クリア！ きろくを ほぞんできなかったよ。';}}}
 function rushResult(){return `<section class="panel result result-content"><div class="result-overview"><h1>10ぴん コンプリート！</h1><div class="result-time-label">10ぴんの ごうけいタイム</div><div class="big-time">${time(game.elapsed())}</div><p>ベスト：${time(best(game.key)??game.elapsed())}</p></div>${exactPraiseView()}${resultDetails()}</section>${resultActions(btn('もういちど','again','primary'))}`;}
 
-function titleView(){return `<section class="title title-redesign title-illustrated title-quest"><picture class="title-painting" aria-hidden="true"><source media="(max-aspect-ratio: 3/4)" srcset="assets/ui/title-scene-portrait.webp"><img src="assets/ui/title-scene-wide.webp" alt="" fetchpriority="high"></picture><h1 class="game-logo"><img src="assets/ui/title-logo-quest.webp" alt="おつかいクエスト" width="800" height="400"></h1><div class="title-menu ${screen==='mode'?'payment-selection':'four-buttons'}">${screen==='mode'?`<h2>はらいかたを えらぼう</h2>${btn('カードばらい <small>（かんたん）</small>','choose-mode:card','secondary')}${btn('げんきんばらい <small>（おすすめ）</small>','choose-mode:cash','primary')}${btn('もどる','title','quiet')}`:`${btn('れんしゅう','practice','secondary')}${btn('スタート','start','primary')}${btn('スタンプ帳','album','secondary')}${btn('ひたすらおかいもの','rush-start','secondary')}`}</div><a class="park-return" href="https://matteatools.github.io/vision-game/">ゲームパークへ もどる</a></section>`;}
+function titleView(){return `<section class="title title-redesign title-illustrated title-quest"><picture class="title-painting" aria-hidden="true"><source media="(max-aspect-ratio: 3/4)" srcset="assets/ui/title-scene-portrait.webp"><img src="assets/ui/title-scene-wide.webp" alt="" fetchpriority="high"></picture><h1 class="game-logo"><img src="assets/ui/title-logo-quest.webp" alt="おつかいクエスト" width="800" height="400"></h1><div class="title-menu ${screen==='mode'?'payment-selection':'four-buttons'}">${screen==='mode'?`<h2>はらいかたを えらぼう</h2>${btn('カードばらい <small>（かんたん）</small>','choose-mode:card','secondary')}${btn('げんきんばらい <small>（おすすめ）</small>','choose-mode:cash','primary')}${btn('もどる','title','quiet')}`:`${btn('れんしゅう','practice','secondary')}${btn('スタート','start','primary')}${btn('スタンプ帳','album','secondary')}${btn('ひたすらおかいもの','rush-start','secondary')}`}</div><a class="park-return" href="../../index.html#games">ゲームパークへ もどる</a></section>`;}
 
 function checkoutView(){
  const total=game.total(game.cart),paid=sum(game.tray),coins=game.wallet.filter(c=>game.visible.includes(c.id)),bills=game.wallet.filter(c=>c.value===1000),change=Math.max(0,paid-total),pieces=changeCount(change);

@@ -97,8 +97,14 @@ def integrate(page, selector):
 def refresh_urls(paths):
     # Hash normalized dependency trees, so circular module imports stay stable.
     sources, edges = {}, {}
-    quoted = re.compile(r'(?<!\\)(["\'`])([^"\'`\\\s<>]+\.(?:js|css)(?:\?[^"\'`\\\s<>]*)?)\1')
+    quoted = re.compile(
+        r'\brequire\s*\(\s*["\'][^"\']*["\']\s*\)|'
+        r'(?<!\\)(["\'`])([^"\'`\\\s<>]+\.(?:js|css)(?:\?[^"\'`\\\s<>]*)?)\1'
+    )
     def target_for(path, value):
+        # CommonJS resolves filenames, so leave require() paths alone.
+        if value is None:
+            return None
         url = urlsplit(value)
         if url.scheme or url.netloc or not url.path or "${" in url.path:
             return None
@@ -173,6 +179,8 @@ def main():
             selector = "#root .title-overlay button"
         if page.parent.name == "agent":
             selector = "#app #practice"
+        if page.parent.name == "otsukai-quest":
+            selector = "#app [data-action=practice]"
         integrate(page, selector)
     refresh_urls(entries)
     print(f"Game recovery shells and cache URLs: {len(entries)} pages")
