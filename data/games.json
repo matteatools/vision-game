@@ -809,5 +809,34 @@
       "guideTitle": "おつかいクエストの遊び方｜食材とお金の買い物ゲーム",
       "guideDescription": "食材をそろえる3日間のおつかい、現金とカードの支払い方、10品を買うタイムアタックを紹介します。"
     }
+  },
+  {
+    "slug": "monster-line",
+    "title": "モンスターライン",
+    "published": true,
+    "publishedAt": "2026-12-22",
+    "href": "games/monster-line/",
+    "guideHref": "guide/monster-line/",
+    "titleImage": "assets/home/title-monster-line.webp",
+    "playImage": "assets/home/play-monster-line.webp",
+    "ogImage": "assets/og/monster-line.jpg",
+    "description": "あいての てふだを みて、つぎの いってを よもう。モンスターを たて・よこ・ななめに ３まい ならべたら かち！",
+    "skills": ["くらべる", "かんがえる", "えらぶ"],
+    "group": "logic",
+    "activities": ["相手の手札と盤面を見比べ、次に置ける場所を予想する", "モンスターの能力を使い、相手のラインを防ぎながら自分の3枚をそろえる"],
+    "guideSummary": "お互いの手札を見ながら、3×3のマスに自分の色のモンスターを3枚並べる対戦カードゲームです。",
+    "overview": "1から9までのモンスターには、それぞれ違う能力があります。相手のカードの上に、より大きい数字を重ねてマスを取れます。同じ強さなら両方とも場から出ます。CPUの強さは5段階。「つよい」に勝つと「めちゃつよ」が、「めちゃつよ」に勝つと「さいきょう」が選べます。同じ端末で2人でも遊べます。",
+    "howToPlay": "まず先攻、次に後攻が判定カードを1枚ずつ選んで公開します。自分の番が来たら手札を選び、置くマスを決めましょう。中央の鍵穴を開けられるのは「1」です。縦・横・斜めのどれかに自分の色が3枚並べば勝ち。最後までラインができなければ、判定カードの数字が大きいほうが勝ちです。",
+    "seeingGuide": true,
+    "isVisionTraining": false,
+    "related": ["peko-bento", "kamesennin-cards", "light-window"],
+    "sitemap": true,
+    "newDescription": "あいての てふだを よんで、３まい ならべよう！",
+    "seo": {
+      "playTitle": "モンスターライン｜めとあたまのゲームパーク",
+      "playDescription": "相手の手札と盤面を見ながらモンスターを3枚並べる無料の対戦カードゲーム。5段階のCPU対戦と、同じ端末での2人対戦が楽しめます。",
+      "guideTitle": "モンスターラインの遊び方｜モンスターを3枚並べる対戦カードゲーム",
+      "guideDescription": "判定カードの選び方、中央の鍵穴の開け方、カードを重ねるルールやCPUの強さを解放する条件を紹介します。"
+    }
   }
 ]
