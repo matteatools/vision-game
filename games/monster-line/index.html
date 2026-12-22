@@ -26,10 +26,11 @@
     <meta name="twitter:image" content="https://matteatools.github.io/vision-game/assets/og/monster-line.jpg">
   <style>
     .park-return:focus-visible{outline:3px solid #ffdf56;outline-offset:3px}
+    .title-park-return{display:none}
     @media (max-width:960px),(max-aspect-ratio:4/5){
-      .park-return{width:auto;height:44px;padding:0 10px;gap:5px;font-size:12px}
-      .park-return span{display:inline;white-space:nowrap}
-      .park-return svg{width:17px;height:17px}
+      body:has(.at-title) .park-return{display:none}
+      .title-menu .title-park-return{display:flex;grid-column:1/-1;align-items:center;justify-content:center;justify-self:center;min-height:44px;padding-inline:12px;color:#fff;font:700 14px/1.4 sans-serif;text-decoration:underline;text-underline-offset:.2em;text-shadow:0 1px 4px #080b24,0 1px 4px #080b24}
+      .title-menu .title-park-return:focus-visible{outline:3px solid #ffdf56;outline-offset:2px}
     }
   </style>
 </head>
@@ -43,6 +44,23 @@
 
   <div id="app" role="presentation"><p style="padding:2em;text-align:center">モンスターラインを よみこんでいます…<br>このまま<ruby>動<rt>うご</rt></ruby>かないときは、Edge または Chrome で<ruby>開<rt>ひら</rt></ruby>いてください。</p></div>
   <a class="park-return" href="../../index.html#games" aria-label="ゲームパークへ もどる" title="ゲームパークへ もどる"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M2 11 12 2l10 9v2h-3v9h-5v-7h-4v7H5v-9H2Z"/></svg><span>ゲームパークへ もどる</span></a>
+  <script>
+    (() => {
+      const app = document.getElementById('app');
+      // The game recreates the title menu after leaving a mode.
+      const addReturnLink = () => {
+        const menu = app.querySelector('.title-screen > .title-menu');
+        if (!menu || menu.querySelector('.title-park-return')) return;
+        const link = document.createElement('a');
+        link.className = 'title-park-return';
+        link.href = document.querySelector('a.park-return').getAttribute('href');
+        link.textContent = 'ゲームパークへ もどる';
+        menu.append(link);
+      };
+      new MutationObserver(addReturnLink).observe(app, {childList:true,subtree:true});
+      addReturnLink();
+    })();
+  </script>
   <script src="./app.js?v=4c0f371353b9" data-game-critical></script>
   <script>window.GameLifecycle?.configure({isActive:()=>!!document.querySelector('.play-screen:not(:has(.result-sheet)),.lesson-screen')});</script>
   <script defer src="../../assets/game-analytics.js?v=f1132d204d67" data-game="monster-line"></script>
