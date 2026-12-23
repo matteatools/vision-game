@@ -1,0 +1,270 @@
+<!doctype html><html lang="ja"><head>
+<!-- game-support-head -->
+<script src="../../assets/game-boot.js?v=75e330165b0c" data-ready-selector="button"></script>
+<script src="../../assets/game-storage.js?v=dbfdae68de62" data-game-critical></script>
+<script src="../../assets/game-lifecycle.js?v=54411c1b54c6" data-game="jankenman" data-game-critical></script>
+<script src="../../assets/game-online.js?v=47454aa74415" data-game="jankenman" data-title="index.html" data-session-keys="jankenman.online,jankenman.demo" data-game-critical></script>
+<!-- /game-support-head -->
+<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ジャンケンマン｜めとあたまのゲームパーク</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;background:radial-gradient(#24355b 1.5px,transparent 1.7px) 0 0/15px 15px,radial-gradient(ellipse at top,#20396f,#090f29 80%);min-height:100svh;font:900 18px/1.45 "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;text-align:center}
+button,input,select{font:inherit;touch-action:manipulation;border-radius:15px;min-height:50px;max-width:100%}button{cursor:pointer;color:#14204a;background:#ffda47;border:3px solid #191d40;box-shadow:inset 0 3px #fff9,0 5px #cc7123;padding:9px 21px;margin:4px 2px 9px;transition:transform .12s}button:hover{filter:brightness(1.09);transform:translateY(-2px)}button:active{transform:translateY(3px)}button:disabled{opacity:.46;cursor:default;transform:none}input,select{background:#f5f8ff;color:#12264c;border:3px solid #a3b8eb;text-align:center;width:100%;padding:5px}select{width:auto}small,.hint{font-size:15px;color:#c6d6f5}strong,.gold{color:#ffe15b}em{color:#58f6e5;font-style:normal}p,h2,h3{margin:8px 0}h2{font-size:clamp(22px,3.2vw,40px)}header,.line,.row,.stats{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:8px 3%;background:#0b1332;border-bottom:2px solid #354578;font-size:15px}header b{font-size:19px;letter-spacing:-1px}header button,.sub{color:#e5eeff;border:2px solid #59699a;background:#1a2950;min-height:37px;padding:6px 14px;margin:0;box-shadow:none;font-size:15px}.sub{margin:6px}main{max-width:1130px;margin:auto;padding:14px}section,details{background:#172957;border:2px solid #4261a1;box-shadow:0 6px #070f29;border-radius:22px;padding:18px;margin:12px auto}details{max-width:800px;font-size:16px;text-align:left;line-height:1.8}summary{cursor:pointer;text-align:center;color:#66efef}.big{width:100%;font-size:clamp(22px,2vw,29px)}.blue{background:#5af3ed;box-shadow:inset 0 3px #fff9,0 5px #14789a}.red{background:#ff6572;color:white;box-shadow:inset 0 3px #fff9,0 5px #9b2541;text-shadow:1px 2px #9f2743}.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:center}.grid section{width:100%;margin:9px 0}.home{margin-top:clamp(4px,4vh,55px)}.home section{padding:20px 26px}.home input{margin:5px auto;font-size:21px}.home label{display:block;margin:10px 0}.logo{font-size:clamp(30px,5.2vw,64px);letter-spacing:-.09em;font-weight:1000;color:#fff270;text-shadow:0 4px #fe674b,0 8px #a52248,0 12px #121335;transform:skew(-9deg) rotate(-4deg);margin:8px auto 24px;-webkit-text-stroke:1.4px #ffed63}.logo span{color:white;-webkit-text-stroke:1px white}
+.arcade{position:relative;width:100%;margin:auto;border-radius:38px;background:#ed414e;border:5px solid #ff9593;box-shadow:0 8px #8b2045,0 12px #080d24,inset 0 -5px #bd2743;padding:15px;isolation:isolate;margin-bottom:19px}.arcade:before{content:'';position:absolute;inset:1px;border-radius:32px;background:radial-gradient(circle,#ffffbd 3px,#ffc42d 4px,transparent 5px) center top/20px 14px repeat-x,radial-gradient(circle,#ffffbd 3px,#ffc42d 4px,transparent 5px) center bottom/20px 14px repeat-x;z-index:-1}
+.wheel{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto 1fr 1fr auto;gap:5px;background:#101534;padding:9px;border-radius:23px;min-height:clamp(300px,51vh,510px);border:3px solid #ffa547}.tile{background:#264278;border:2px solid #5273ad;color:#bbebff;border-radius:13px;display:grid;place-items:center;min-height:44px;font-size:clamp(18px,2.4vw,34px);font-weight:1000;text-shadow:0 2px #081639}.t3{background:#823153;color:#ffe16c;border-color:#e95c84}.t1{background:#106071;border-color:#27a49e}.t2{background:#513995;border-color:#8864de}.lit{background:#fff670!important;color:#a53022;text-shadow:none;box-shadow:0 0 22px #ffd929,inset 0 0 0 4px #ffa323;z-index:2;border-color:white;transform:scale(1.05)}.screen{grid-area:2/2/4/4;border-radius:17px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:repeating-conic-gradient(#172e60 0deg 12deg,#112452 12deg 24deg);position:relative;overflow:hidden}.screen svg{width:94%;height:clamp(145px,26vh,280px);filter:drop-shadow(0 6px #07112c)}.screen b{font-size:clamp(17px,2.3vw,30px);color:#ffeb74}.pop{animation:pop .35s ease-out}.jack{animation:rainbow 1s infinite alternate}.jack .screen{background:repeating-conic-gradient(#ce451f 0deg 10deg,#ff921e 10deg 20deg)}
+@keyframes rainbow{to{box-shadow:0 0 42px gold;background:orange}}@keyframes pop{0%{transform:scale(.6) rotate(-12deg)}65%{transform:scale(1.08) rotate(5deg)}}.spark{position:fixed;pointer-events:none;top:-12vh;animation:drop 2.4s linear forwards;color:gold;font-size:30px;z-index:10}@keyframes drop{to{transform:translateY(125vh) rotate(600deg)}}
+.num{font:bold clamp(52px,8vw,97px)/1.15 monospace;letter-spacing:.08em;color:#ffdc4d;text-shadow:0 0 18px #e37b25}.tag,.names span{display:inline-block;border-radius:12px;padding:4px 11px;background:#253e75;margin:3px}.names{max-height:26vh;overflow:auto}.meter{height:18px;background:#081432;border-radius:20px;overflow:hidden;margin:16px auto}.meter i{display:block;background:repeating-linear-gradient(110deg,#43dbce 0 12px,#76f3cf 12px 24px);height:100%;transition:width .3s}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stats div,.result div{background:#0f1d40;padding:8px 3px;border-radius:13px;font-size:15px}.stats b,.result b{font-size:clamp(20px,3vw,35px);display:block}.result{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px auto}.kid{max-width:780px;margin:auto}.hands,.bets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.bets{grid-template-columns:repeat(5,1fr)}.hands button,.bets button{padding:5px 0;font-size:clamp(17px,3vw,25px);margin:2px 1px 7px}.hands svg{display:block;width:100%;height:clamp(72px,14vh,145px)}.bets button,.hands button{background:#edf5ff;box-shadow:0 4px #8198c7}.picked{background:#ffdf50!important;box-shadow:0 0 0 3px #ff9651!important}.place{border-radius:11px;padding:7px;margin:6px;background:#0b1b3c;overflow-wrap:anywhere}.place:first-child{color:#ffe269}.place b{color:#7affe9;margin-right:12px}.award{font-size:clamp(20px,3vw,34px)}.mini svg{width:95px;vertical-align:middle}.notice{position:sticky;top:0;background:#a22546;color:white;z-index:20}#net{color:#60eddc;font-size:14px}.coin{display:inline-block;background:#ffd853;color:#ae581a;border:3px solid #fff18c;border-radius:50%;box-shadow:0 3px #c77814;width:1.55em;line-height:1.3em;text-align:center;margin:0 5px;transform:rotate(-13deg)}a{color:#82eaff}#msg:not(:empty){padding:10px}dialog{background:#182957;color:white;border:3px solid #70e5ed;border-radius:20px;max-width:90%}dialog::backdrop{background:#070e28bd}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:4px}.home{margin-top:3px}.home .wheel{min-height:208px}.home .screen svg{height:95px}.wheel{min-height:250px;gap:3px}.screen svg{height:128px}.arcade{padding:12px 7px;border-radius:27px}.tile{min-height:34px}.logo{font-size:40px;margin:0 auto 18px}main{padding:9px}section,.home section{padding:12px}.stats div{font-size:13px}.stats{gap:3px}header{gap:4px;padding:6px}header b{font-size:16px}.kid section{margin:8px auto}.hands button{font-size:16px}.row{gap:4px}header button{font-size:13px;padding:6px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spark{display:none}}
+.invite{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0}.invite canvas{background:white;border-radius:12px}.invite a{font-size:15px}.invite p{margin:1px 0}.invite button{margin:0 0 6px}.invite small{display:block}#net{max-width:100%}.num{overflow-wrap:anywhere}#pending{color:#ffe15b}
+@media(max-width:480px){.num{font-size:clamp(34px,11vw,52px)}.invite{gap:6px}}
+</style>
+<script defer src="../../assets/game-analytics.js?v=f1132d204d67" data-game="jankenman"></script>
+<style>
+#park-return{display:inline-flex;align-items:center;justify-content:center;min-height:42px;color:#95f8ef;font-size:15px;text-decoration:none;padding:5px 12px;border:1px solid #5675ac;border-radius:12px}
+#park-return:hover{background:#22376c;color:white}
+header:has(#exit:not([hidden])) #park-return{display:none}
+@media(max-width:580px){#park-return{order:3;width:100%;min-height:36px}}
+#game-boot{margin:0;border:0;border-radius:0}
+</style>
+    <link rel="canonical" href="https://matteatools.github.io/vision-game/games/jankenman/">
+    <meta name="description" content="先生と最大18人の参加者で遊べる無料のオンラインじゃんけんゲーム。メダルの枚数と手を選び、共通のルーレットで勝負します。">
+    <meta property="og:site_name" content="めとあたまのゲームパーク">
+    <meta property="og:title" content="ジャンケンマン｜めとあたまのゲームパーク">
+    <meta property="og:description" content="先生と最大18人の参加者で遊べる無料のオンラインじゃんけんゲーム。メダルの枚数と手を選び、共通のルーレットで勝負します。">
+    <meta property="og:url" content="https://matteatools.github.io/vision-game/games/jankenman/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="ジャンケンマン｜めとあたまのゲームパーク">
+    <meta name="twitter:description" content="先生と最大18人の参加者で遊べる無料のオンラインじゃんけんゲーム。メダルの枚数と手を選び、共通のルーレットで勝負します。">
+</head><body>
+<!-- game-support-panel -->
+<style id="game-boot-style">#game-boot[hidden]{display:none!important}#game-boot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid #24646b;border-radius:12px;background:#fff;color:#174c53;text-decoration:none;font:bold 16px/1.5 sans-serif;box-sizing:border-box}#game-boot a:focus-visible{outline:3px solid #d47800;outline-offset:4px}</style>
+<section id="game-boot" data-state="loading" role="status" aria-live="polite" aria-label="ゲームの よみこみ" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f3faf6;color:#173b40;font:16px/1.8 sans-serif;text-align:center;overflow:auto">
+<div style="max-width:480px"><p data-boot-message style="font:inherit;color:inherit;margin:0 0 20px">ゲームを よみこんでいます。</p><nav aria-label="よみこめないとき" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a data-boot-retry href="">もういちど よみこむ</a><a data-boot-home href="../../index.html#games">ゲームパークへ もどる</a></nav><noscript><p>あそぶには JavaScriptを ゆうこうにしてね。</p></noscript></div>
+</section>
+<!-- /game-support-panel -->
+
+<header><b><span class="coin">★</span> ジャンケンマン</b><a id="park-return" href="../../index.html#games">ゲームパークへ もどる</a><span id="net"></span><div><button id="sound">音 OFF</button> <button id="exit" hidden>入口へ</button></div></header>
+<div class="notice" id="msg" role="alert"></div><div id="pending" role="status"></div><main id="app"></main><dialog id="dialog"><p id="question"></p><button id="cancel" class="sub">やめる</button><button id="yes">進める</button></dialog>
+<script src="./online.js?v=f48eb91291ed" data-online data-game-critical></script>
+<script>
+const cloud=window.jmCloud
+if(document.querySelector('script[data-online]')&&!cloud){
+ document.getElementById('msg').textContent='オンライン版を読み込めませんでした。通信を確認して、再読み込みしてください。'
+ throw Error('Firebase bundle unavailable')
+}
+const invite=code=>new URL('?room='+code,location.href).href
+const $=id=>document.getElementById(id),urls=/*LAN*/[],labels=['グー','チョキ','パー'],prizes=['5枚','×2','×3','×5']
+function glove(i){
+ const shape=[
+ 'M29 85 Q12 75 17 53 Q20 42 30 43 L31 34 Q33 22 47 26 Q55 11 69 22 Q85 18 90 32 Q106 32 107 50 L106 69 Q104 80 92 88 L91 103 H30Z',
+ 'M32 91 Q11 78 20 57 Q22 51 35 49 L22 21 Q18 4 34 5 Q41 5 46 15 L59 44 L72 12 Q78 0 90 7 Q99 11 93 25 L82 50 Q93 44 100 57 Q113 60 105 79 L91 92 V104 H32Z',
+ 'M30 91 L7 61 Q0 47 14 44 Q21 43 31 56 L22 24 Q20 9 34 12 Q41 13 46 43 L45 13 Q46 1 56 2 Q67 3 65 16 L65 42 L72 16 Q77 5 87 11 Q94 15 90 29 L84 50 L96 33 Q106 22 114 33 Q118 38 112 49 L99 80 L90 94 V104 H32Z'][i]
+ const line=['M30 43 Q61 37 63 51 Q63 62 41 62 M46 27 L45 39 M69 22 L68 46 Q70 58 84 51 L90 32 M84 51 Q89 63 104 56 M41 62 Q58 62 60 75','M34 49 Q67 43 67 59 Q64 71 39 66 M82 50 Q61 76 83 76 L99 57 M83 76 Q94 86 104 72 M39 66 Q54 66 58 78','M31 56 Q55 53 59 75 M43 51 Q65 43 82 54'][i]
+ return '<svg viewBox="0 0 122 122" aria-label="'+labels[i]+'"><g stroke="#101936" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#fff9df" d="'+shape+'"/><path fill="none" d="'+line+'"/><rect x="25" y="91" width="72" height="25" rx="10" fill="'+['#ff535b','#30d5dc','#ffbf28'][i]+'"/><path d="M35 98H82" stroke="white" stroke-width="3"/></g><path fill="#fff" d="M61 92l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/></svg>'
+}
+const pos=[11,12,13,14,24,34,44,43,42,41,31,21]
+function machine(h=0,label='ジャンケン！',jack=false){
+ return '<div class="arcade '+(jack?'jack':'')+'"><div class="wheel">'+pos.map((n,i)=>'<div id="t'+i+'" style="grid-area:'+Math.floor(n/10)+'/'+n%10+'" class="tile t'+i%4+'">'+prizes[i%4]+'</div>').join('')+'<div class="screen" id="face">'+glove(h)+'<b>'+label+'</b></div></div></div>'
+}
+
+let auth=cloud?null:JSON.parse(sessionStorage.getItem('jm')||'null'),s=null,busy=false,bet=1,hand=null,muted=true,audio,last='',offset=0,token='',blink='',motion='',onYes
+const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('')
+const mode=v=>v.mode==='manual'?'先生がえらぶ':'ランダム'
+const btn=(act,name,cls='big',attr='')=>'<button class="'+cls+'" data-a="'+act+'" '+attr+'>'+name+'</button>'
+const hands=()=>'<div class="hands">'+labels.map((n,i)=>btn('h'+i,glove(i)+n,i===hand?'picked':'')).join('')+'</div>'
+const rules='<details><summary>あそびかた ・ メダルのルール</summary>① 30枚でスタート。毎回、持っている中から1〜10枚と手をえらぼう。<br>② 全員が決めたら先生とジャンケン！ ルーレットの結果はみんな同じ。<br>③ 「5枚」はいつでも5枚。「×2・×3・×5」はえらんだ枚数の何倍かだよ。勝てばふえる、負ければへる。あいこはえらんだ枚数だけへるよ。<br>④ 0枚になったら次の回のために10枚もらえるよ。そのたびに借金が15枚ふえるよ。最後の回はもらえないよ。<br>⑤ 得点は「持ちメダル − 借金」。同じ得点は同じ順位だよ。<br>メダルはゲームの中だけで使うよ。お金にはかえられません。</details>'
+function home(){
+ $('app').innerHTML='<div class="grid home"><div><em>★　メダルスタジアム　★</em><div class="logo">ジャンケン<span>マン</span></div>'+machine(1,'みんなで 勝負！')+'</div><div><section><h2>へやに はいる</h2><input id="code" inputmode="numeric" maxlength="4" placeholder="へやの番号（4けた）" aria-label="へやの番号"><input id="name" placeholder="ニックネーム（10文字まで）" maxlength="10" aria-label="ニックネーム">'+btn('join','さんかする　▶','big blue')+'<small>本名は使わないでね</small></section><section><h3>先生用 ・ 親機</h3><label><select id="max" aria-label="回数">'+[5,10,15,20].map(n=>'<option value="'+n+'">'+n+'回</option>').join('')+'</select> <select id="mode" aria-label="親機の手"><option value="random">ランダム</option><option value="manual">先生がえらぶ</option></select></label>'+btn('create','部屋をつくる')+'</section></div></div>'+rules
+ if(cloud){
+  $('code').maxLength=6
+  $('code').placeholder='へやの番号（6けた）'
+  $('app').querySelector('h3').textContent='先生用 ・ オンライン（最大18人）'
+  $('app').querySelector('h2').textContent='オンラインで さんか'
+  $('app').querySelector('small').textContent='本名は使わないでね ・ 先生の画面に名前が出ます'
+ }
+ $('code').value=new URLSearchParams(location.search).get('room')||''
+}
+function standings(v){
+ return v.top?'<div class="'+(v.phase==='paid'?'':'award pop')+'">'+[1,2,3].filter(r=>r>=v.from).map(r=>{
+ const names=v.top.filter(p=>p.rank===r).map(p=>p.name)
+ return names.length||v.phase!=='paid'?'<div class="place"><b>'+r+'位</b>'+(names.join(' ・ ')||'該当なし')+'</div>':''
+ }).join('')+'</div>':'<p>順位は最後のお楽しみ！</p>'
+}
+const meter=v=>'<h2>入力ずみ　<em>'+v.count+' / '+v.total+' 人</em></h2><div class="meter"><i style="width:'+100*v.count/v.total+'%"></i></div>'
+const result=v=>v.results?'<div class="result">'+['かち','あいこ','まけ'].map((n,i)=>'<div>'+n+'<b>'+v.results[i]+'人</b></div>').join('')+'</div>':''
+const prize=v=>v.x===0?'固定 5枚':'×'+v.x
+const paidLabel=v=>'<h2 class="gold pop">'+(v.x===5?'★ 大当たり！ ':'')+prize(v)+'</h2>'
+function host(v){
+ let a='',f=v.phase
+ if(f==='lobby'){
+  const childLink='<a target="_blank" rel="noopener" href="?room='+v.code+'">＋ このPCで子機をひらく</a>'
+  const file=location.protocol==='file:'||(!cloud?.local&&['127.0.0.1','localhost'].includes(location.hostname))
+  const entry=file?'<p>各端末でオンライン版を開き、<br>上の6けたの番号を入れてね</p><p>'+childLink+'</p>':'<div class="invite"><canvas id="qr" aria-label="参加用QRコード"></canvas><div><p>'+(cloud?.local?'テスト用 ・ このPCのみ':'QRコードで さんか')+'</p>'+btn('copy','招待リンクをコピー','sub')+'<small>'+childLink+'</small></div></div>'
+  const sharing=cloud?entry+'<small>先生はこのタブを開いたままにしてください</small>':childLink+urls.map(u=>'<p>子機用　<em>'+u+'</em></p>').join('')
+  a='<h3>へやの番号</h3><div class="num">'+v.code+'</div>'+sharing+'<h3>参加　'+v.total+(cloud?' / 18':'')+' 人</h3><div class="names">'+v.names.map(n=>'<span>'+n+'</span>').join('')+'</div>'+btn('start','みんなで スタート！','big',v.total?'':'disabled')+'<small>開始後は新しく参加できません</small>'
+ }
+ if(f==='input')a=meter(v)+'<p>みんなの手を待っています</p>'+btn('fill','未入力の人を自動で決める','sub')
+ if(f==='choose')a=meter(v)+'<h2>先生の手をえらぼう</h2><small>全員の手は確定済みです。数字キー 1・2・3 でも選べます。</small>'+hands()
+ if(f==='show')a='<h2>いっせいに…</h2>'+meter(v)
+ if(f==='ready')a='<h2>みんなの結果</h2>'+result(v)+btn('spin','ルーレットをまわす！','big red')
+ if(f==='spin')a=result(v)+'<h2>なにが出るかな？</h2>'
+ if(f==='paid')a=paidLabel(v)+result(v)+(v.round<v.max?standings(v)+btn('next',v.round+1===v.max?'いよいよ 最後の勝負！':'つぎの勝負へ'):btn('award','結果発表　▶　3位から！'))
+ if(f==='award'||f==='end')a='<h2>★ '+(f==='end'?'おめでとう！':'第 '+v.from+' 位')+' ★</h2>'+standings(v)+(f==='end'?btn('new','新しい部屋へ','sub'):btn('award','第 '+(v.from-1)+' 位 を発表！'))
+ return '<div class="grid"><div><div class="logo">ジャンケン<span>マン</span></div>'+machine(v.hand??0,v.hand!=null?labels[v.hand]+'！':f==='lobby'?'ようこそ！':'ジャンケン…',v.x===5&&f==='paid')+'</div><section>'+a+'</section></div>'
+}
+function kid(v){
+ const p=v.me,f=v.phase
+ let a=''
+ if(f==='lobby')a='<h2>さんか できたよ！</h2><p>いま '+v.total+'人。はじまるまで まってね。</p>'
+ if(f==='input'&&p.h==null)a='<h3>① なんまいにする？　<strong>'+bet+'枚</strong></h3><div class="bets">'+Array.from({length:10},(_,i)=>btn('b'+(i+1),i+1,i+1===bet?'picked':'',i>=p.coin?'disabled':'')).join('')+'</div><h3>② 手をえらぼう</h3>'+hands()+btn('pick',hand==null?'手をえらんでね':bet+'枚・'+labels[hand]+'で けってい！','big blue',hand==null?'disabled':'')
+ if(f==='choose'||f==='input'&&p.h!=null)a='<h2>けってい！</h2><p>'+p.bet+'枚で 勝負！</p>'+meter(v)+'<p>そのまま まってね</p>'
+ if(f==='spin'||f==='show')a=machine(v.hand??0,f==='spin'?'ルーレット！':'ジャンケン…')
+ else if(v.results)a='<div class="mini">自分 '+glove(p.h)+' vs '+glove(v.hand)+' 先生</div><h2 class="pop">'+p.result+'！　'+p.bet+'枚で勝負</h2>'+(f==='ready'?'<p>ルーレットを まってね</p>':paidLabel(v)+'<h2>メダル '+(p.delta>0?'＋':'')+p.delta+' 枚</h2>'+(p.refill?'<p>復活！ メダル＋10枚 ／ 借金＋15枚</p>':'')+(f==='end'?'<h2>最終 '+p.rank+'位！ おつかれさま！</h2>':v.round===v.max?'<p>発表まで まってね</p>':''))
+ return '<div class="kid"><h3>'+p.name+' さん</h3><div class="stats">'+['メダル','借金','得点','順位 / 全員'].map((n,i)=>'<div>'+n+'<b class="'+(i===0?'gold':'')+'">'+[p.coin,p.debt,p.score,(p.rank||'？')+' / '+v.total][i]+'</b></div>').join('')+'</div><section>'+a+(p.auto?'<small>今回は自動で手を決めたよ</small>':'')+'</section></div>'
+}
+function draw(){
+ const v=s
+ $('app').innerHTML='<div class="row"><span class="tag">'+(v.host?'親機':'子機')+'　'+v.code+'</span><strong>'+(v.round?(v.round===v.max?'さいご！ ':'')+v.round+' / '+v.max+' 回':v.max+'回戦')+'</strong><small>'+mode(v)+'</small></div>'+(v.host?host(v):kid(v))+(v.phase==='lobby'?rules:'')
+ if(cloud&&$('qr'))cloud.qr($('qr'),invite(v.code)).catch(()=>$('qr')?.remove())
+ blink=''
+}
+function beep(freq,d=.1,delay=0){
+ if(muted||!audio)return
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay
+ o.type='square';o.frequency.value=freq;o.connect(g);g.connect(audio.destination)
+ g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)
+}
+$('sound').onclick=()=>{
+ audio??=new AudioContext();audio.resume();muted=!muted;$('sound').textContent=muted?'音 OFF':'音 ON';beep(680)
+}
+function light(k){
+ if(!$('t0')||blink===String(k))return
+ document.querySelector('.lit')?.classList.remove('lit');$('t'+k).classList.add('lit');blink=String(k)
+ if(s?.phase==='spin')beep(350+k*45,.06)
+}
+setInterval(()=>{
+ if(!$('face'))return
+ const left=offset-Date.now(),f=s?.phase
+ if(f==='show'||f==='input'||f==='choose'){
+  const i=f==='show'?Math.min(2,Math.max(0,Math.floor((2550-left)/850))):Math.floor(Date.now()/500)%3
+  if(motion!==f+i){motion=f+i;$('face').innerHTML=glove(i)+'<b>'+(f==='show'?['ジャン','ケン','ポン！'][i]:'どれかな？')+'</b>';if(f==='show')beep(360+180*i,.25)}
+ }
+ if(f==='spin')light(Math.floor((3650-Math.max(0,left))/89)%12)
+ else if(f==='paid'||f==='award'||f==='end')light([0,2,3,5].indexOf(s.x)+4)
+ else light(Math.floor(Date.now()/240)%12)
+},45)
+function celebrate(){
+ for(let i=0;i<36;i++){
+ const e=document.createElement('div');e.className='spark';e.textContent=['★','●','✦'][i%3];e.style.left=Math.random()*95+'%';e.style.animationDelay=Math.random()+'s';document.body.append(e);setTimeout(()=>e.remove(),3500)
+ }
+}
+function confirmRun(q,fn){$('question').textContent=q;onYes=fn;$('dialog').showModal()}
+$('cancel').onclick=()=>$('dialog').close()
+$('yes').onclick=()=>{$('dialog').close();onYes()}
+$('exit').onclick=()=>confirmRun(cloud&&s?.host?'部屋を終了すると、全員の対戦データが消えます。終了しますか？':'このタブの復帰情報が消えます。通信が切れたときは、入口に戻らず再読み込みしてください。入口へ戻りますか？',reset)
+async function reset(){
+ if(cloud&&!await cloud.leave())return
+ if(!cloud)sessionStorage.removeItem('jm')
+ const url=new URL(location.href);url.search='';url.hash='';location.replace(url.href)
+}
+async function request(action,extra={}){
+ if(cloud){
+  if(busy)return
+  busy=action
+  $('msg').textContent=''
+  if(!s)$('net').textContent='● 接続中…'
+  try{await cloud.request(action,{round:s?.round,...extra})}
+  finally{busy=false}
+  return
+ }
+ if(busy){
+  if(busy==='poll'&&action!=='poll'){
+   const round=s?.round
+   while(busy==='poll')await new Promise(r=>setTimeout(r,30))
+   if(s?.round===round&&!busy)return request(action,extra)
+  }
+  return
+ }
+ busy=action
+ const login=['create','join'].includes(action)
+ const b={action,...(auth||{key:token||=key()}),round:s?.round,...extra}
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),5500)
+ try{
+  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ctl.signal})
+  const v=await r.json()
+  $('net').textContent='● 接続中'
+  if(v.error){$('msg').dataset.net='1';$('msg').textContent=v.error;if(login)token='';return}
+  if(login){auth={key:b.key,code:v.code};sessionStorage.setItem('jm',JSON.stringify(auth))}
+  $('exit').hidden=false
+  if(action!=='poll'||$('msg').dataset.net==='1'){$('msg').textContent='';$('msg').dataset.net=''}
+  renderState(v)
+ }catch{
+  $('net').textContent='通信を確認中'
+  $('msg').dataset.net='1';$('msg').textContent=auth?'接続し直しています。このまま待ってね。':'接続できません。もう一度押してください。'
+ }finally{clearTimeout(tm);busy=false}
+}
+function renderState(v){
+  if(cloud){$('exit').hidden=false;$('msg').textContent=''}
+  offset=Date.now()+v.left
+  if(s?.round!==v.round){hand=null;bet=1}
+  const id=[v.round,v.phase,v.from].join('/')
+  const changed=id!==last
+  const update=changed||s?.ver!==v.ver
+  s=v;last=id
+  if(update){draw();motion=''}
+  if(changed){
+   if(v.phase==='ready')beep(900,.3)
+   if(v.phase==='paid'||v.phase==='end'||v.phase==='award'){
+    const win=v.phase==='end'||v.x===5&&v.phase==='paid'
+    if(win)celebrate()
+    ;(win?[523,659,784,1047,784,1047,1319,1568]:[523,659,784]).forEach((n,i)=>beep(n,.24,i*.11))
+   }
+  }
+}
+$('app').onclick=e=>{
+ const a=e.target.closest('button')?.dataset.a
+ if(!a)return
+ beep(580)
+ if(a==='create')return request(a,{max:+$('max').value,mode:$('mode').value})
+ if(a==='join')return request(a,{name:$('name').value,code:$('code').value.normalize('NFKC').trim()})
+ if(a==='copy'){
+  const url=invite(s.code),target=e.target
+  navigator.clipboard?.writeText(url).then(()=>{target.textContent='コピーしました！'}).catch(()=>{target.textContent=url})
+  if(!navigator.clipboard)target.textContent=url
+  return
+ }
+ if(a==='new')return cloud?confirmRun('今の部屋を終了して、入口へ戻りますか？',reset):reset()
+ if(!s)return
+ if(/^h\d$/.test(a)){if(s.host)return request('hand',{h:+a[1]});hand=+a[1];return draw()}
+ if(/^b\d+$/.test(a)){bet=+a.slice(1);return draw()}
+ if(a==='pick')return request(a,{bet,h:hand})
+ if(a==='award')return request(a,{from:(s.from??4)-1})
+ if(a==='fill'){const {count,total,round}=s;return confirmRun('未入力の '+(total-count)+' 人を1枚・ランダムで確定しますか？',()=>request(a,{count,round}))}
+ request(a)
+}
+document.addEventListener('keydown',e=>{if(s?.phase==='choose'&&s.host&&/^[123]$/.test(e.key)&&!$('dialog').open)request('hand',{h:+e.key-1})})
+async function poll(){
+ if(auth&&!busy)await request('poll')
+ setTimeout(poll,s&&['spin','show'].includes(s.phase)?Math.max(90,Math.min(900,offset-Date.now()+20)):550+Math.random()*200)
+}
+window.GameLifecycle?.configure({isRealtime:()=>true,isActive:()=>Boolean(s?.round)})
+if(cloud){
+ const saved=cloud.init({
+  render:renderState,
+  home:()=>{$('exit').hidden=true;home()},
+  network:text=>{$('net').textContent=text},
+  notice:text=>{$('msg').textContent=text},
+  pending:waiting=>{
+   $('pending').textContent=waiting?'先生の画面に送っています…':''
+   $('app').inert=waiting
+   if(waiting)$('exit').hidden=false
+  }
+ })
+ if(saved){$('exit').hidden=false;$('app').textContent='再接続しています…';request('resume',saved)}
+ else home()
+}else{
+ if(!auth)home();else {$('exit').hidden=false;$('app').textContent='再接続しています…'}
+ poll()
+}
+</script></body></html>
